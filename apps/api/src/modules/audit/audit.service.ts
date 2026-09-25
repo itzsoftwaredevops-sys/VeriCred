@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditAction } from '@prisma/client';
 
@@ -14,42 +14,58 @@ export interface CreateAuditLogParams {
 
 @Injectable()
 export class AuditService {
-  private readonly logger = new Logger(AuditService.name);
-
   constructor(private readonly prisma: PrismaService) {}
 
   async log(params: CreateAuditLogParams) {
     try {
+      let validPerformedById = params.performedById;
+      let validInstitutionId = params.institutionId;
+      const details = { ...(params.details ?? {}) };
+
+      // If performedById is supplied, ensure the user exists to prevent FK violation
+      if (validPerformedById) {
+        const userExists = await this.prisma.user.findUnique({
+          where: { id: validPerformedById },
+          select: { id: true },
+        });
+        if (!userExists) {
+          details.attemptedActorId = validPerformedById;
+          validPerformedById = undefined;
+        }
+      }
+
+      // If institutionId is supplied, ensure the institution exists to prevent FK violation
+      if (validInstitutionId) {
+        const institutionExists = await this.prisma.institution.findUnique({
+          where: { id: validInstitutionId },
+          select: { id: true },
+        });
+        if (!institutionExists) {
+          details.attemptedInstitutionId = validInstitutionId;
+          validInstitutionId = undefined;
+        }
+      }
+
       return await this.prisma.auditLog.create({
         data: {
           action: params.action,
-          performedById: params.performedById,
-          institutionId: params.institutionId,
+          performedById: validPerformedById,
+          institutionId: validInstitutionId,
           credentialId: params.credentialId,
           ipAddress: params.ipAddress,
           userAgent: params.userAgent,
-          details: params.details ?? {},
+          details,
         },
       });
     } catch (error) {
-      // Failsafe: Audit failure should never crash critical paths, but must be logged to stdout
-      this.logger.error(`Failed to record audit log: ${error.message}`, error.stack);
+      console.error('Failed to write audit log entry:', error);
       return null;
     }
   }
 
-  async getAuditLogs(filters: {
-    institutionId?: string;
-    action?: AuditAction;
-    limit?: number;
-    offset?: number;
-  }) {
-    const { institutionId, action, limit = 50, offset = 0 } = filters;
+  async findByInstitution(institutionId: string, limit = 50, offset = 0) {
     return this.prisma.auditLog.findMany({
-      where: {
-        ...(institutionId ? { institutionId } : {}),
-        ...(action ? { action } : {}),
-      },
+      where: { institutionId },
       orderBy: { timestamp: 'desc' },
       take: limit,
       skip: offset,
@@ -61,6 +77,32 @@ export class AuditService {
             firstName: true,
             lastName: true,
             role: true,
+          },
+        },
+      },
+    });
+  }
+
+  async findAll(limit = 100, offset = 0) {
+    return this.prisma.auditLog.findMany({
+      orderBy: { timestamp: 'desc' },
+      take: limit,
+      skip: offset,
+      include: {
+        performedBy: {
+          select: {
+            id: true,
+            email: true,
+            firstName: true,
+            lastName: true,
+            role: true,
+          },
+        },
+        institution: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
           },
         },
       },

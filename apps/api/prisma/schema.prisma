@@ -28,12 +28,6 @@ enum CredentialStatus {
 enum AuditAction {
   USER_CREATED
   USER_UPDATED
-  USER_LOGIN_SUCCESS
-  USER_LOGIN_FAILED
-  TOKEN_REFRESHED
-  TOKEN_REVOKED
-  TOKEN_REUSE_DETECTED
-  ACCESS_DENIED_CROSS_INSTITUTION
   INSTITUTION_CREATED
   ISSUER_ASSIGNED
   ISSUER_REVOKED
@@ -45,6 +39,12 @@ enum AuditAction {
   CREDENTIAL_REVOKED
   CREDENTIAL_VERIFIED_SUCCESS
   CREDENTIAL_VERIFIED_FAILURE
+  AUTH_LOGIN_SUCCESS
+  AUTH_LOGIN_FAILED
+  AUTH_LOGOUT
+  AUTH_REFRESH_SUCCESS
+  AUTH_REFRESH_REUSE_DETECTED
+  AUTH_UNAUTHORIZED_ACCESS_ATTEMPT
 }
 
 model Institution {
@@ -82,9 +82,9 @@ model User {
   institutionId String?
   institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
 
-  refreshTokens     RefreshToken[]
   issuedCredentials Credential[]   @relation("IssuedByUser")
   ownedCredentials  Credential[]   @relation("StudentCredentials")
+  refreshTokens     RefreshToken[]
   auditLogs         AuditLog[]
 
   @@index([email])
@@ -92,23 +92,21 @@ model User {
 }
 
 model RefreshToken {
-  id                  String    @id @default(uuid())
-  tokenHash           String    @unique // SHA-256 hash of the refresh token (never plaintext)
-  userId              String
-  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  isRevoked           Boolean   @default(false)
-  expiresAt           DateTime
-  replacedByTokenHash String?   // Used for reuse detection & token chains
-  createdAt           DateTime  @default(now())
-  updatedAt           DateTime  @updatedAt
+  id        String   @id @default(uuid())
+  tokenHash String   @unique // SHA-256 hash of refresh token (never stored plaintext)
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isRevoked Boolean  @default(false)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
 
   @@index([userId])
   @@index([tokenHash])
 }
 
 model Credential {
-  id               String           @id @default(uuid())
-  credentialNumber String           @unique // e.g. "VC-2026-FUTA-00192"
+  id               String           @id @default(uuid()) // Unique Credential ID (UUIDv4)
+  credentialNumber String           @unique // Human-readable cert no: "VC-2026-FUTA-00192"
   title            String           // e.g. "Bachelor of Technology in Computer Science"
   recipientName    String           // Off-chain PII
   recipientMatric  String           // Off-chain PII
@@ -117,7 +115,7 @@ model Credential {
   degreeClass      String           // e.g., "First Class Honours"
   major            String           // e.g., "Computer Science"
   gpa              Float?
-  metadata         Json?
+  metadata         Json?            // Course grades, honours, departmental attributes
 
   // Integrity & Blockchain Anchoring Fields (Zero-PII On-Chain)
   canonicalHash    String           @unique // 0x + 64 hex chars (32 bytes SHA-256)
@@ -158,7 +156,7 @@ model AuditLog {
   credential    Credential?  @relation(fields: [credentialId], references: [id], onDelete: SetNull)
   ipAddress     String?
   userAgent     String?
-  details       Json?        // Audit diff, tx hash, failure reason, token traces
+  details       Json?        // Audit diff, tx hash, failure reason
   timestamp     DateTime     @default(now())
 
   @@index([action, timestamp])

@@ -6,74 +6,77 @@ const prisma = new PrismaClient();
 async function main() {
   console.log('Seeding VeriCred development database...');
 
-  const saltRounds = 10; // Fast for seeding
-  const defaultSuperAdminPassword = await bcrypt.hash('SuperAdmin123!', saltRounds);
-  const defaultAdminPassword = await bcrypt.hash('AdminPass123!', saltRounds);
-  const defaultIssuerPassword = await bcrypt.hash('IssuerPass123!', saltRounds);
-  const defaultStudentPassword = await bcrypt.hash('StudentPass123!', saltRounds);
+  // Hash shared default dev password
+  const defaultPassword = 'Password123!';
+  const passwordHash = await bcrypt.hash(defaultPassword, 10);
 
-  // 1. Super Admin
+  // 1. Seed Super Admin
   const superAdmin = await prisma.user.upsert({
-    where: { email: 'superadmin@vericred.gov.ng' },
+    where: { email: 'admin@vericred.org' },
     update: {},
     create: {
-      email: 'superadmin@vericred.gov.ng',
-      passwordHash: defaultSuperAdminPassword,
+      email: 'admin@vericred.org',
+      passwordHash,
       firstName: 'System',
-      lastName: 'Administrator',
+      lastName: 'SuperAdmin',
       role: Role.SUPER_ADMIN,
       isActive: true,
     },
   });
+  console.log(`- Created Super Admin: ${superAdmin.email}`);
 
-  // 2. Institution 1: FUTA
+  // 2. Seed Institution 1: FUTA
   const futa = await prisma.institution.upsert({
     where: { code: 'FUTA' },
     update: {},
     create: {
       name: 'Federal University of Technology, Akure',
       code: 'FUTA',
-      issuerAddress: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', // Hardhat #1
+      issuerAddress: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8', // Hardhat Signer #1
       website: 'https://futa.edu.ng',
       isActive: true,
     },
   });
+  console.log(`- Created Institution: ${futa.name} (${futa.code})`);
 
-  // FUTA Users
+  // FUTA Admin
   const futaAdmin = await prisma.user.upsert({
     where: { email: 'admin@futa.edu.ng' },
     update: {},
     create: {
       email: 'admin@futa.edu.ng',
-      passwordHash: defaultAdminPassword,
-      firstName: 'Tunde',
-      lastName: 'Ojo',
+      passwordHash,
+      firstName: 'FUTA',
+      lastName: 'Admin',
       role: Role.INSTITUTION_ADMIN,
       institutionId: futa.id,
       isActive: true,
     },
   });
 
+  // FUTA Issuer (Academic Registrar)
   const futaIssuer = await prisma.user.upsert({
-    where: { email: 'examsofficer@futa.edu.ng' },
+    where: { email: 'registrar@futa.edu.ng' },
     update: {},
     create: {
-      email: 'examsofficer@futa.edu.ng',
-      passwordHash: defaultIssuerPassword,
-      firstName: 'Bolanle',
-      lastName: 'Balogun',
+      email: 'registrar@futa.edu.ng',
+      passwordHash,
+      firstName: 'FUTA',
+      lastName: 'Registrar',
       role: Role.ISSUER,
       institutionId: futa.id,
+      walletAddress: futa.issuerAddress,
       isActive: true,
     },
   });
 
+  // FUTA Student
   const futaStudent = await prisma.user.upsert({
-    where: { email: 'chinedu.adeleke@student.futa.edu.ng' },
+    where: { email: 'chinedu@futa.edu.ng' },
     update: {},
     create: {
-      email: 'chinedu.adeleke@student.futa.edu.ng',
-      passwordHash: defaultStudentPassword,
+      email: 'chinedu@futa.edu.ng',
+      passwordHash,
       firstName: 'Chinedu',
       lastName: 'Adeleke',
       role: Role.STUDENT,
@@ -82,100 +85,86 @@ async function main() {
       isActive: true,
     },
   });
+  console.log(`- Seeded FUTA Staff and Student (${futaStudent.email})`);
 
-  // 3. Institution 2: UNILAG (for cross-institution boundary testing)
+  // 3. Seed Institution 2: UNILAG (for cross-institution boundaries testing)
   const unilag = await prisma.institution.upsert({
     where: { code: 'UNILAG' },
     update: {},
     create: {
       name: 'University of Lagos',
       code: 'UNILAG',
-      issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC', // Hardhat #2
+      issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC', // Hardhat Signer #2
       website: 'https://unilag.edu.ng',
       isActive: true,
     },
   });
+  console.log(`- Created Institution: ${unilag.name} (${unilag.code})`);
 
+  // UNILAG Admin
   const unilagAdmin = await prisma.user.upsert({
     where: { email: 'admin@unilag.edu.ng' },
     update: {},
     create: {
       email: 'admin@unilag.edu.ng',
-      passwordHash: defaultAdminPassword,
-      firstName: 'Folashade',
-      lastName: 'Ogunsola',
+      passwordHash,
+      firstName: 'UNILAG',
+      lastName: 'Admin',
       role: Role.INSTITUTION_ADMIN,
       institutionId: unilag.id,
       isActive: true,
     },
   });
 
+  // UNILAG Issuer
   const unilagIssuer = await prisma.user.upsert({
-    where: { email: 'registrar@unilag.edu.ng' },
+    where: { email: 'exams@unilag.edu.ng' },
     update: {},
     create: {
-      email: 'registrar@unilag.edu.ng',
-      passwordHash: defaultIssuerPassword,
-      firstName: 'Kayode',
-      lastName: 'Alabi',
+      email: 'exams@unilag.edu.ng',
+      passwordHash,
+      firstName: 'UNILAG',
+      lastName: 'ExamsOfficer',
       role: Role.ISSUER,
       institutionId: unilag.id,
+      walletAddress: unilag.issuerAddress,
       isActive: true,
     },
   });
 
+  // UNILAG Student
   const unilagStudent = await prisma.user.upsert({
-    where: { email: 'aisha.bello@student.unilag.edu.ng' },
+    where: { email: 'amina@unilag.edu.ng' },
     update: {},
     create: {
-      email: 'aisha.bello@student.unilag.edu.ng',
-      passwordHash: defaultStudentPassword,
-      firstName: 'Aisha',
+      email: 'amina@unilag.edu.ng',
+      passwordHash,
+      firstName: 'Amina',
       lastName: 'Bello',
       role: Role.STUDENT,
-      matricNumber: 'ENG/2020/0551',
+      matricNumber: 'ECN/2020/2091',
       institutionId: unilag.id,
       isActive: true,
     },
   });
+  console.log(`- Seeded UNILAG Staff and Student (${unilagStudent.email})`);
 
-  // 4. Seed Audit Trail
-  await prisma.auditLog.createMany({
-    data: [
-      {
-        action: AuditAction.USER_CREATED,
-        performedById: superAdmin.id,
-        details: { description: 'System seed initialization: Super Admin created' },
+  // Log system initialization in AuditLog
+  await prisma.auditLog.create({
+    data: {
+      action: AuditAction.INSTITUTION_CREATED,
+      details: {
+        message: 'Development database seeded with initial institutions and test accounts',
       },
-      {
-        action: AuditAction.INSTITUTION_CREATED,
-        performedById: superAdmin.id,
-        institutionId: futa.id,
-        details: { code: 'FUTA', name: futa.name },
-      },
-      {
-        action: AuditAction.INSTITUTION_CREATED,
-        performedById: superAdmin.id,
-        institutionId: unilag.id,
-        details: { code: 'UNILAG', name: unilag.name },
-      },
-    ],
+    },
   });
 
-  console.log('Seed completed successfully!');
-  console.log('--- Development Accounts ---');
-  console.log('SUPER_ADMIN: superadmin@vericred.gov.ng (SuperAdmin123!)');
-  console.log('FUTA ADMIN: admin@futa.edu.ng (AdminPass123!)');
-  console.log('FUTA ISSUER: examsofficer@futa.edu.ng (IssuerPass123!)');
-  console.log('FUTA STUDENT: chinedu.adeleke@student.futa.edu.ng (StudentPass123!)');
-  console.log('UNILAG ADMIN: admin@unilag.edu.ng (AdminPass123!)');
-  console.log('UNILAG ISSUER: registrar@unilag.edu.ng (IssuerPass123!)');
-  console.log('UNILAG STUDENT: aisha.bello@student.unilag.edu.ng (StudentPass123!)');
+  console.log('Seeding finished successfully.');
 }
 
 main()
   .catch((e) => {
-    console.error('Seed error:', e);
+    console.error('Seeding error:', e);
     process.exit(1);
   })
   .finally(async () => {

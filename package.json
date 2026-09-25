@@ -19,6 +19,9 @@
     "prisma:generate": "npm run prisma:generate --workspace=apps/api",
     "prisma:migrate": "npm run prisma:migrate --workspace=apps/api"
   },
+  "prisma": {
+    "seed": "ts-node apps/api/prisma/seed.ts"
+  },
   "keywords": [
     "academic-credentials",
     "blockchain",

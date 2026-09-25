@@ -43,8 +43,13 @@ lerna-debug.log*
 .DS_Store
 Thumbs.db
 
+# Embedded Postgres Data
+.postgres-data/
+apps/api/.postgres-data/
+
 # IDEs
 .idea/
 .vscode/
 *.swp
 *.swo
+
