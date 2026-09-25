@@ -28,6 +28,12 @@ enum CredentialStatus {
 enum AuditAction {
   USER_CREATED
   USER_UPDATED
+  USER_LOGIN_SUCCESS
+  USER_LOGIN_FAILED
+  TOKEN_REFRESHED
+  TOKEN_REVOKED
+  TOKEN_REUSE_DETECTED
+  ACCESS_DENIED_CROSS_INSTITUTION
   INSTITUTION_CREATED
   ISSUER_ASSIGNED
   ISSUER_REVOKED
@@ -76,17 +82,33 @@ model User {
   institutionId String?
   institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
 
-  issuedCredentials Credential[] @relation("IssuedByUser")
-  ownedCredentials  Credential[] @relation("StudentCredentials")
+  refreshTokens     RefreshToken[]
+  issuedCredentials Credential[]   @relation("IssuedByUser")
+  ownedCredentials  Credential[]   @relation("StudentCredentials")
   auditLogs         AuditLog[]
 
   @@index([email])
   @@index([institutionId, role])
 }
 
+model RefreshToken {
+  id                  String    @id @default(uuid())
+  tokenHash           String    @unique // SHA-256 hash of the refresh token (never plaintext)
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isRevoked           Boolean   @default(false)
+  expiresAt           DateTime
+  replacedByTokenHash String?   // Used for reuse detection & token chains
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  @@index([userId])
+  @@index([tokenHash])
+}
+
 model Credential {
-  id               String           @id @default(uuid()) // Unique Credential ID (UUIDv4)
-  credentialNumber String           @unique // Human-readable cert no: "VC-2026-FUTA-00192"
+  id               String           @id @default(uuid())
+  credentialNumber String           @unique // e.g. "VC-2026-FUTA-00192"
   title            String           // e.g. "Bachelor of Technology in Computer Science"
   recipientName    String           // Off-chain PII
   recipientMatric  String           // Off-chain PII
@@ -95,7 +117,7 @@ model Credential {
   degreeClass      String           // e.g., "First Class Honours"
   major            String           // e.g., "Computer Science"
   gpa              Float?
-  metadata         Json?            // Course grades, honours, departmental attributes
+  metadata         Json?
 
   // Integrity & Blockchain Anchoring Fields (Zero-PII On-Chain)
   canonicalHash    String           @unique // 0x + 64 hex chars (32 bytes SHA-256)
@@ -136,7 +158,7 @@ model AuditLog {
   credential    Credential?  @relation(fields: [credentialId], references: [id], onDelete: SetNull)
   ipAddress     String?
   userAgent     String?
-  details       Json?        // Audit diff, tx hash, failure reason
+  details       Json?        // Audit diff, tx hash, failure reason, token traces
   timestamp     DateTime     @default(now())
 
   @@index([action, timestamp])
