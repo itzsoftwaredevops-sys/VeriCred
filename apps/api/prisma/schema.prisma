@@ -1,0 +1,146 @@
+// Prisma Schema for VeriCred Decentralized Academic Credential Platform
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  SUPER_ADMIN
+  INSTITUTION_ADMIN
+  ISSUER
+  STUDENT
+}
+
+enum CredentialStatus {
+  DRAFT
+  ANCHORING_PENDING
+  ACTIVE
+  SUSPENDED
+  REVOKED
+  FAILED_ANCHORING
+}
+
+enum AuditAction {
+  USER_CREATED
+  USER_UPDATED
+  INSTITUTION_CREATED
+  ISSUER_ASSIGNED
+  ISSUER_REVOKED
+  CREDENTIAL_DRAFTED
+  CREDENTIAL_ANCHORING_SUBMITTED
+  CREDENTIAL_ANCHORED_ACTIVE
+  CREDENTIAL_SUSPENDED
+  CREDENTIAL_REACTIVATED
+  CREDENTIAL_REVOKED
+  CREDENTIAL_VERIFIED_SUCCESS
+  CREDENTIAL_VERIFIED_FAILURE
+}
+
+model Institution {
+  id            String       @id @default(uuid())
+  name          String
+  code          String       @unique // e.g., "FUTA", "UNILAG"
+  issuerAddress String       @unique // Authorized EVM wallet address
+  website       String?
+  logoUrl       String?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  users         User[]
+  credentials   Credential[]
+  auditLogs     AuditLog[]
+
+  @@index([issuerAddress])
+  @@index([code])
+}
+
+model User {
+  id            String       @id @default(uuid())
+  email         String       @unique
+  passwordHash  String
+  firstName     String
+  lastName      String
+  role          Role         @default(STUDENT)
+  matricNumber  String?      @unique
+  walletAddress String?
+  isActive      Boolean      @default(true)
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  institutionId String?
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+
+  issuedCredentials Credential[] @relation("IssuedByUser")
+  ownedCredentials  Credential[] @relation("StudentCredentials")
+  auditLogs         AuditLog[]
+
+  @@index([email])
+  @@index([institutionId, role])
+}
+
+model Credential {
+  id               String           @id @default(uuid()) // Unique Credential ID (UUIDv4)
+  credentialNumber String           @unique // Human-readable cert no: "VC-2026-FUTA-00192"
+  title            String           // e.g. "Bachelor of Technology in Computer Science"
+  recipientName    String           // Off-chain PII
+  recipientMatric  String           // Off-chain PII
+  recipientEmail   String           // Off-chain PII
+  graduationDate   DateTime
+  degreeClass      String           // e.g., "First Class Honours"
+  major            String           // e.g., "Computer Science"
+  gpa              Float?
+  metadata         Json?            // Course grades, honours, departmental attributes
+
+  // Integrity & Blockchain Anchoring Fields (Zero-PII On-Chain)
+  canonicalHash    String           @unique // 0x + 64 hex chars (32 bytes SHA-256)
+  status           CredentialStatus @default(DRAFT)
+  txHash           String?          @unique // EVM transaction hash
+  blockNumber      BigInt?
+  chainId          Int?             // 11155111 (Sepolia) or 31337 (Hardhat)
+  contractAddress  String?
+  anchoredAt       DateTime?
+  statusReason     String?          // Justification for SUSPENDED or REVOKED
+  statusUpdatedAt  DateTime?
+
+  // Relations
+  institutionId    String
+  institution      Institution      @relation(fields: [institutionId], references: [id], onDelete: Restrict)
+  issuerId         String
+  issuer           User             @relation("IssuedByUser", fields: [issuerId], references: [id], onDelete: Restrict)
+  studentId        String?
+  student          User?            @relation("StudentCredentials", fields: [studentId], references: [id], onDelete: SetNull)
+
+  auditLogs        AuditLog[]
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  @@index([canonicalHash])
+  @@index([recipientMatric])
+  @@index([institutionId, status])
+}
+
+model AuditLog {
+  id            String       @id @default(uuid())
+  action        AuditAction
+  performedById String?
+  performedBy   User?        @relation(fields: [performedById], references: [id], onDelete: SetNull)
+  institutionId String?
+  institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
+  credentialId  String?
+  credential    Credential?  @relation(fields: [credentialId], references: [id], onDelete: SetNull)
+  ipAddress     String?
+  userAgent     String?
+  details       Json?        // Audit diff, tx hash, failure reason
+  timestamp     DateTime     @default(now())
+
+  @@index([action, timestamp])
+  @@index([credentialId])
+  @@index([performedById])
+  @@index([institutionId])
+}

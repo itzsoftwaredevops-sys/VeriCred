@@ -1,0 +1,33 @@
+{
+  "name": "vericred-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VeriCred: Decentralized Academic Credential Issuance and Verification Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:contracts": "npm run test --workspace=packages/contracts",
+    "test:api": "npm run test --workspace=apps/api",
+    "contracts:compile": "npm run compile --workspace=packages/contracts",
+    "contracts:deploy:local": "npm run deploy:local --workspace=packages/contracts",
+    "dev:api": "npm run start:dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "prisma:generate": "npm run prisma:generate --workspace=apps/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=apps/api"
+  },
+  "keywords": [
+    "academic-credentials",
+    "blockchain",
+    "verification",
+    "ethereum",
+    "solidity",
+    "nestjs",
+    "nextjs"
+  ],
+  "author": "VeriCred Architecture Team",
+  "license": "MIT"
+}
