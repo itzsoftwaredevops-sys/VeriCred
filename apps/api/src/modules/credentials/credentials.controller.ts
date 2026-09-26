@@ -1,0 +1,95 @@
+import {
+  Controller,
+  Post,
+  Get,
+  Patch,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  Req,
+  HttpCode,
+  HttpStatus,
+} from '@nestjs/common';
+import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
+import { CredentialsService } from './credentials.service';
+import { CreateCredentialDto } from './dto/create-credential.dto';
+import { UpdateCredentialStatusDto } from './dto/update-credential-status.dto';
+import { QueryCredentialDto } from './dto/query-credential.dto';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
+import { CurrentUser, AuthenticatedUser } from '../auth/decorators/current-user.decorator';
+import { Role } from '@prisma/client';
+import { Request } from 'express';
+
+@ApiTags('Credentials')
+@Controller('credentials')
+@UseGuards(JwtAuthGuard, RolesGuard)
+@ApiBearerAuth()
+export class CredentialsController {
+  constructor(private readonly credentialsService: CredentialsService) {}
+
+  @Post()
+  @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN, Role.ISSUER)
+  @ApiOperation({ summary: 'Create and draft a new academic credential' })
+  @ApiResponse({ status: 201, description: 'Credential successfully drafted with RFC 8785 canonical hash' })
+  @ApiResponse({ status: 400, description: 'Validation failed or missing institution' })
+  @ApiResponse({ status: 403, description: 'Forbidden: Insufficient privileges' })
+  async create(
+    @Body() dto: CreateCredentialDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    return this.credentialsService.create(dto, user, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+
+  @Get()
+  @ApiOperation({ summary: 'List and filter credentials scoped by role and institution' })
+  @ApiResponse({ status: 200, description: 'Credentials list returned' })
+  async findAll(
+    @Query() query: QueryCredentialDto,
+    @CurrentUser() user: AuthenticatedUser,
+  ) {
+    return this.credentialsService.findAll(query, user);
+  }
+
+  @Get(':id')
+  @ApiOperation({ summary: 'Get credential details by ID with ownership verification' })
+  @ApiResponse({ status: 200, description: 'Credential details returned' })
+  @ApiResponse({ status: 403, description: 'Forbidden: Cross-institution or student ownership violation' })
+  @ApiResponse({ status: 404, description: 'Credential not found' })
+  async findOne(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    return this.credentialsService.findOne(id, user, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+
+  @Patch(':id/status')
+  @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN, Role.ISSUER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Update credential lifecycle status (Activate, Suspend, Reactivate, Revoke)' })
+  @ApiResponse({ status: 200, description: 'Status updated successfully' })
+  @ApiResponse({ status: 400, description: 'Invalid state transition or missing justification reason' })
+  @ApiResponse({ status: 403, description: 'Forbidden: Cross-institution mutation rejected' })
+  @ApiResponse({ status: 404, description: 'Credential not found' })
+  async updateStatus(
+    @Param('id') id: string,
+    @Body() dto: UpdateCredentialStatusDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    return this.credentialsService.updateStatus(id, dto, user, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+}

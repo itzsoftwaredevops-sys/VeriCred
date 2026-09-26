@@ -1,0 +1,448 @@
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  BadRequestException,
+  ConflictException,
+} from '@nestjs/common';
+import { PrismaService } from '../../prisma/prisma.service';
+import { AuditService } from '../audit/audit.service';
+import { CreateCredentialDto } from './dto/create-credential.dto';
+import { UpdateCredentialStatusDto } from './dto/update-credential-status.dto';
+import { QueryCredentialDto } from './dto/query-credential.dto';
+import { AuthenticatedUser } from '../auth/decorators/current-user.decorator';
+import { Role, CredentialStatus, AuditAction, Prisma } from '@prisma/client';
+import { CanonicalCredentialPayload } from '@vericred/shared-types';
+import { computeCredentialFingerprint } from '../../common/utils/canonicalizer.util';
+import * as crypto from 'crypto';
+
+export interface RequestMeta {
+  ip?: string;
+  userAgent?: string;
+}
+
+@Injectable()
+export class CredentialsService {
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly auditService: AuditService,
+  ) {}
+
+  /**
+   * 1. Create / Draft Credential
+   * Enforces institution boundaries, generates deterministic RFC 8785 SHA-256 fingerprint,
+   * stores credential in DRAFT state without blockchain broadcasting.
+   */
+  async create(
+    dto: CreateCredentialDto,
+    currentUser: AuthenticatedUser,
+    meta?: RequestMeta,
+  ) {
+    // Determine institution
+    let institutionId: string;
+
+    if (currentUser.role === Role.SUPER_ADMIN) {
+      if (!dto.institutionCode) {
+        throw new BadRequestException('Institution code is required when creating credential as SuperAdmin');
+      }
+      const inst = await this.prisma.institution.findUnique({
+        where: { code: dto.institutionCode },
+      });
+      if (!inst || !inst.isActive) {
+        throw new NotFoundException(`Active institution with code '${dto.institutionCode}' not found`);
+      }
+      institutionId = inst.id;
+    } else {
+      if (!currentUser.institutionId) {
+        throw new ForbiddenException('User is not associated with an institution');
+      }
+      institutionId = currentUser.institutionId;
+    }
+
+    const institution = await this.prisma.institution.findUnique({
+      where: { id: institutionId },
+    });
+    if (!institution || !institution.isActive) {
+      throw new NotFoundException('Institution not found or inactive');
+    }
+
+    // Generate unique UUIDv4 credential ID
+    const credentialId = crypto.randomUUID();
+
+    // Generate unique Certificate Number: VC-{GradYear}-{InstCode}-{Random6Hex}
+    const gradYear = dto.graduationDate.substring(0, 4);
+    let credentialNumber = '';
+    let isUnique = false;
+    let attempts = 0;
+
+    while (!isUnique && attempts < 5) {
+      attempts++;
+      const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+      credentialNumber = `VC-${gradYear}-${institution.code}-${randomSuffix}`;
+
+      const existing = await this.prisma.credential.findUnique({
+        where: { credentialNumber },
+      });
+      if (!existing) {
+        isUnique = true;
+      }
+    }
+
+    if (!isUnique) {
+      throw new ConflictException('Failed to generate unique credential number. Please retry.');
+    }
+
+    // Try to link existing student in database if matching matricNumber
+    const existingStudent = await this.prisma.user.findFirst({
+      where: {
+        matricNumber: dto.recipientMatric,
+        institutionId: institution.id,
+      },
+    });
+
+    // Build the pure Canonical Credential Payload (Zero mutable/internal DB fields)
+    const canonicalPayload: CanonicalCredentialPayload = {
+      credentialId,
+      credentialNumber,
+      institutionCode: institution.code,
+      institutionIssuerAddress: institution.issuerAddress,
+      recipientName: dto.recipientName,
+      recipientMatric: dto.recipientMatric,
+      degreeTitle: dto.title,
+      degreeClass: dto.degreeClass,
+      graduationDate: dto.graduationDate,
+      major: dto.major,
+    };
+
+    // Deterministically canonicalize and compute 32-byte SHA-256 fingerprint
+    const { fingerprint, canonicalJson } = computeCredentialFingerprint(canonicalPayload);
+
+    // Persist to database in DRAFT state (zero-PII on-chain, PII off-chain)
+    const credential = await this.prisma.credential.create({
+      data: {
+        id: credentialId,
+        credentialNumber,
+        title: dto.title,
+        recipientName: dto.recipientName,
+        recipientMatric: dto.recipientMatric,
+        recipientEmail: dto.recipientEmail,
+        graduationDate: new Date(dto.graduationDate),
+        degreeClass: dto.degreeClass,
+        major: dto.major,
+        gpa: dto.gpa,
+        metadata: dto.metadata as Prisma.InputJsonValue,
+        canonicalHash: fingerprint,
+        status: CredentialStatus.DRAFT,
+        institutionId: institution.id,
+        issuerId: currentUser.id,
+        studentId: existingStudent?.id,
+      },
+      include: {
+        institution: {
+          select: { id: true, name: true, code: true, issuerAddress: true },
+        },
+        issuer: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+    });
+
+    // Write audit log
+    await this.auditService.log({
+      action: AuditAction.CREDENTIAL_CREATED,
+      performedById: currentUser.id,
+      institutionId: institution.id,
+      credentialId: credential.id,
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+      details: {
+        credentialNumber: credential.credentialNumber,
+        canonicalHash: fingerprint,
+        status: credential.status,
+      },
+    });
+
+    return {
+      ...credential,
+      canonicalPayload,
+    };
+  }
+
+  /**
+   * 2. Query / List Credentials with strict RBAC and Tenant Isolation
+   */
+  async findAll(query: QueryCredentialDto, currentUser: AuthenticatedUser) {
+    const page = query.page || 1;
+    const limit = query.limit || 20;
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.CredentialWhereInput = {};
+
+    // RBAC & Tenant Scoping
+    if (currentUser.role === Role.SUPER_ADMIN) {
+      // Super admin can access all credentials across institutions
+    } else if (
+      currentUser.role === Role.INSTITUTION_ADMIN ||
+      currentUser.role === Role.ISSUER
+    ) {
+      // Must be scoped strictly to user's affiliated institution
+      where.institutionId = currentUser.institutionId || 'unassigned';
+    } else if (currentUser.role === Role.STUDENT) {
+      // Students can only see their own credentials
+      where.OR = [
+        { studentId: currentUser.id },
+        ...(currentUser.matricNumber
+          ? [{ recipientMatric: currentUser.matricNumber }]
+          : []),
+      ];
+    }
+
+    // Optional filters
+    if (query.status) {
+      where.status = query.status;
+    }
+    if (query.recipientMatric) {
+      where.recipientMatric = query.recipientMatric;
+    }
+    if (query.search) {
+      where.AND = [
+        {
+          OR: [
+            { recipientName: { contains: query.search, mode: 'insensitive' } },
+            { recipientMatric: { contains: query.search, mode: 'insensitive' } },
+            { credentialNumber: { contains: query.search, mode: 'insensitive' } },
+            { title: { contains: query.search, mode: 'insensitive' } },
+          ],
+        },
+      ];
+    }
+
+    const [total, credentials] = await Promise.all([
+      this.prisma.credential.count({ where }),
+      this.prisma.credential.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: { createdAt: 'desc' },
+        include: {
+          institution: {
+            select: { id: true, name: true, code: true, issuerAddress: true },
+          },
+          issuer: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
+        },
+      }),
+    ]);
+
+    return {
+      data: credentials,
+      meta: {
+        total,
+        page,
+        limit,
+        totalPages: Math.ceil(total / limit),
+      },
+    };
+  }
+
+  /**
+   * 3. Get Credential Details with Ownership & Tenant Boundary Verification
+   */
+  async findOne(id: string, currentUser: AuthenticatedUser, meta?: RequestMeta) {
+    const credential = await this.prisma.credential.findUnique({
+      where: { id },
+      include: {
+        institution: {
+          select: { id: true, name: true, code: true, issuerAddress: true },
+        },
+        issuer: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+        student: {
+          select: { id: true, firstName: true, lastName: true, email: true, matricNumber: true },
+        },
+      },
+    });
+
+    if (!credential) {
+      throw new NotFoundException(`Credential with ID '${id}' not found`);
+    }
+
+    // Enforce Tenant Boundary & Student Ownership
+    if (currentUser.role === Role.SUPER_ADMIN) {
+      // Allowed
+    } else if (
+      currentUser.role === Role.INSTITUTION_ADMIN ||
+      currentUser.role === Role.ISSUER
+    ) {
+      if (credential.institutionId !== currentUser.institutionId) {
+        await this.auditService.log({
+          action: AuditAction.AUTH_UNAUTHORIZED_ACCESS_ATTEMPT,
+          performedById: currentUser.id,
+          institutionId: currentUser.institutionId ?? undefined,
+          credentialId: credential.id,
+          ipAddress: meta?.ip,
+          userAgent: meta?.userAgent,
+          details: {
+            violation: 'Cross-institution credential access attempt rejected',
+            userInstitution: currentUser.institutionId,
+            credentialInstitution: credential.institutionId,
+          },
+        });
+        throw new ForbiddenException('Cross-institution credential access is prohibited');
+      }
+    } else if (currentUser.role === Role.STUDENT) {
+      const isOwner =
+        credential.studentId === currentUser.id ||
+        (currentUser.matricNumber && credential.recipientMatric === currentUser.matricNumber);
+
+      if (!isOwner) {
+        await this.auditService.log({
+          action: AuditAction.AUTH_UNAUTHORIZED_ACCESS_ATTEMPT,
+          performedById: currentUser.id,
+          institutionId: currentUser.institutionId ?? undefined,
+          credentialId: credential.id,
+          ipAddress: meta?.ip,
+          userAgent: meta?.userAgent,
+          details: {
+            violation: 'Student attempted unauthorized access to another student credential',
+          },
+        });
+        throw new ForbiddenException('Access denied: You can only access your own credentials');
+      }
+    }
+
+    // Log credential access event
+    await this.auditService.log({
+      action: AuditAction.CREDENTIAL_ACCESSED,
+      performedById: currentUser.id,
+      institutionId: credential.institutionId,
+      credentialId: credential.id,
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+    });
+
+    return credential;
+  }
+
+  /**
+   * 4. Credential Lifecycle State Transitions
+   * DRAFT -> ACTIVE
+   * ACTIVE -> SUSPENDED
+   * SUSPENDED -> ACTIVE
+   * ACTIVE/SUSPENDED -> REVOKED
+   */
+  async updateStatus(
+    id: string,
+    dto: UpdateCredentialStatusDto,
+    currentUser: AuthenticatedUser,
+    meta?: RequestMeta,
+  ) {
+    const credential = await this.prisma.credential.findUnique({
+      where: { id },
+    });
+
+    if (!credential) {
+      throw new NotFoundException(`Credential with ID '${id}' not found`);
+    }
+
+    // Enforce Tenant Boundary: only issuer/admin of this institution or superadmin
+    if (currentUser.role !== Role.SUPER_ADMIN) {
+      if (credential.institutionId !== currentUser.institutionId) {
+        await this.auditService.log({
+          action: AuditAction.AUTH_UNAUTHORIZED_ACCESS_ATTEMPT,
+          performedById: currentUser.id,
+          institutionId: currentUser.institutionId ?? undefined,
+          credentialId: credential.id,
+          ipAddress: meta?.ip,
+          userAgent: meta?.userAgent,
+          details: {
+            violation: 'Attempted lifecycle mutation on cross-institution credential',
+          },
+        });
+        throw new ForbiddenException('You cannot modify credentials belonging to another institution');
+      }
+    }
+
+    // State machine validation
+    const currentStatus = credential.status;
+    const targetStatus = dto.status;
+
+    if (currentStatus === targetStatus) {
+      throw new BadRequestException(`Credential is already in status '${targetStatus}'`);
+    }
+
+    let auditAction: AuditAction;
+
+    if (currentStatus === CredentialStatus.DRAFT) {
+      if (targetStatus !== CredentialStatus.ACTIVE) {
+        throw new BadRequestException(
+          `Draft credentials can only be transitioned to ACTIVE. Received: ${targetStatus}`,
+        );
+      }
+      auditAction = AuditAction.CREDENTIAL_ANCHORED_ACTIVE;
+    } else if (currentStatus === CredentialStatus.ACTIVE) {
+      if (targetStatus === CredentialStatus.SUSPENDED) {
+        auditAction = AuditAction.CREDENTIAL_SUSPENDED;
+      } else if (targetStatus === CredentialStatus.REVOKED) {
+        auditAction = AuditAction.CREDENTIAL_REVOKED;
+      } else {
+        throw new BadRequestException(
+          `Active credentials can only be transitioned to SUSPENDED or REVOKED. Received: ${targetStatus}`,
+        );
+      }
+    } else if (currentStatus === CredentialStatus.SUSPENDED) {
+      if (targetStatus === CredentialStatus.ACTIVE) {
+        auditAction = AuditAction.CREDENTIAL_REACTIVATED;
+      } else if (targetStatus === CredentialStatus.REVOKED) {
+        auditAction = AuditAction.CREDENTIAL_REVOKED;
+      } else {
+        throw new BadRequestException(
+          `Suspended credentials can only be transitioned to ACTIVE or REVOKED. Received: ${targetStatus}`,
+        );
+      }
+    } else if (currentStatus === CredentialStatus.REVOKED) {
+      throw new BadRequestException(
+        'Revoked credentials are permanently invalidated and cannot be modified.',
+      );
+    } else {
+      throw new BadRequestException(`Invalid current state: ${currentStatus}`);
+    }
+
+    // Update credential record
+    const updated = await this.prisma.credential.update({
+      where: { id },
+      data: {
+        status: targetStatus,
+        statusReason: dto.reason || null,
+        statusUpdatedAt: new Date(),
+      },
+      include: {
+        institution: {
+          select: { id: true, name: true, code: true },
+        },
+        issuer: {
+          select: { id: true, firstName: true, lastName: true, email: true },
+        },
+      },
+    });
+
+    // Write lifecycle audit log with justification and provenance
+    await this.auditService.log({
+      action: auditAction,
+      performedById: currentUser.id,
+      institutionId: credential.institutionId,
+      credentialId: credential.id,
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+      details: {
+        previousStatus: currentStatus,
+        newStatus: targetStatus,
+        reason: dto.reason,
+      },
+    });
+
+    return updated;
+  }
+}
