@@ -11,6 +11,7 @@ import {
 import { Role, CredentialStatus, AuditAction } from '@prisma/client';
 import { computeCredentialFingerprint } from '../src/common/utils/canonicalizer.util';
 import { AuthenticatedUser } from '../src/modules/auth/decorators/current-user.decorator';
+import { BlockchainService } from '../src/modules/blockchain/blockchain.service';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -78,6 +79,57 @@ describe('Phase 2B: Credential Management Engine', () => {
         CredentialsService,
         PrismaService,
         AuditService,
+        {
+          provide: BlockchainService,
+          useValue: {
+            anchorCredential: jest.fn().mockResolvedValue({
+              txHash: '0x' + 'a'.repeat(64),
+              blockNumber: 12345,
+              contractAddress: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+              chainId: 31337,
+              anchoredAt: new Date(),
+              fingerprint: '0x' + '1'.repeat(64),
+              credentialId: 'mock-id',
+            }),
+            suspendCredential: jest.fn().mockResolvedValue({
+              txHash: '0x' + 'b'.repeat(64),
+              blockNumber: 12346,
+              contractAddress: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+              chainId: 31337,
+              updatedAt: new Date(),
+              fingerprint: '0x' + '1'.repeat(64),
+              newStatus: 2,
+            }),
+            reactivateCredential: jest.fn().mockResolvedValue({
+              txHash: '0x' + 'c'.repeat(64),
+              blockNumber: 12347,
+              contractAddress: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+              chainId: 31337,
+              updatedAt: new Date(),
+              fingerprint: '0x' + '1'.repeat(64),
+              newStatus: 1,
+            }),
+            revokeCredential: jest.fn().mockResolvedValue({
+              txHash: '0x' + 'd'.repeat(64),
+              blockNumber: 12348,
+              contractAddress: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+              chainId: 31337,
+              updatedAt: new Date(),
+              fingerprint: '0x' + '1'.repeat(64),
+              newStatus: 3,
+            }),
+            getOnChainRecord: jest.fn(),
+            getFingerprintById: jest.fn(),
+            isCredentialActive: jest.fn().mockResolvedValue(true),
+            getNetworkInfo: jest.fn().mockResolvedValue({
+              chainId: 31337,
+              name: 'Hardhat Local',
+              contractAddress: '0x5FbDB2315678afecb367f032d93F642f64180aa3',
+              relayerAddress: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+              isReady: true,
+            }),
+          },
+        },
         {
           provide: ConfigService,
           useValue: {

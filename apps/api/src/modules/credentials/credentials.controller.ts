@@ -92,4 +92,24 @@ export class CredentialsController {
       userAgent: req.headers['user-agent'],
     });
   }
+
+  @Post(':id/anchor')
+  @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN, Role.ISSUER)
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Anchor a draft credential to the blockchain registry' })
+  @ApiResponse({ status: 200, description: 'Credential successfully anchored to blockchain and marked ACTIVE' })
+  @ApiResponse({ status: 400, description: 'Credential is not in a valid state for anchoring or transaction failed' })
+  @ApiResponse({ status: 403, description: 'Forbidden: Insufficient privileges or cross-institution access' })
+  @ApiResponse({ status: 404, description: 'Credential not found' })
+  @ApiResponse({ status: 409, description: 'Conflict: Anchoring is already in progress' })
+  async anchor(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    return this.credentialsService.anchor(id, user, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
 }

@@ -16,6 +16,8 @@ import { CanonicalCredentialPayload } from '@vericred/shared-types';
 import { computeCredentialFingerprint } from '../../common/utils/canonicalizer.util';
 import * as crypto from 'crypto';
 
+import { BlockchainService } from '../blockchain/blockchain.service';
+
 export interface RequestMeta {
   ip?: string;
   userAgent?: string;
@@ -26,6 +28,7 @@ export class CredentialsService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
+    private readonly blockchainService: BlockchainService,
   ) {}
 
   /**
@@ -433,6 +436,39 @@ export class CredentialsService {
       },
     });
 
+    // If credential was previously anchored on-chain, synchronize status to the blockchain
+    if (credential.txHash) {
+      try {
+        if (targetStatus === CredentialStatus.SUSPENDED) {
+          await this.blockchainService.suspendCredential(
+            credential.canonicalHash,
+            dto.reason || 'Suspended by authorized institution authority',
+          );
+        } else if (targetStatus === CredentialStatus.ACTIVE && currentStatus === CredentialStatus.SUSPENDED) {
+          await this.blockchainService.reactivateCredential(
+            credential.canonicalHash,
+            dto.reason || 'Reactivated by authorized institution authority',
+          );
+        } else if (targetStatus === CredentialStatus.REVOKED) {
+          await this.blockchainService.revokeCredential(
+            credential.canonicalHash,
+            dto.reason || 'Revoked by authorized institution authority',
+          );
+        }
+      } catch (err: any) {
+        // If on-chain sync encounters error, revert DB status change and rethrow
+        await this.prisma.credential.update({
+          where: { id },
+          data: {
+            status: currentStatus,
+            statusReason: credential.statusReason,
+            statusUpdatedAt: credential.statusUpdatedAt,
+          },
+        });
+        throw err;
+      }
+    }
+
     // Write lifecycle audit log with justification and provenance
     await this.auditService.log({
       action: auditAction,
@@ -449,5 +485,155 @@ export class CredentialsService {
     });
 
     return updated;
+  }
+
+  /**
+   * 5. Blockchain Anchoring Pipeline (Phase 2C)
+   * Transitions DRAFT/FAILED_ANCHORING -> ANCHORING_PENDING -> ACTIVE upon confirmed block receipt.
+   * Persists txHash, blockNumber, chainId, contractAddress, and anchoredAt.
+   */
+  async anchor(
+    id: string,
+    currentUser: AuthenticatedUser,
+    meta?: RequestMeta,
+  ) {
+    const credential = await this.prisma.credential.findUnique({
+      where: { id },
+      include: {
+        institution: true,
+      },
+    });
+
+    if (!credential) {
+      throw new NotFoundException(`Credential with ID '${id}' not found`);
+    }
+
+    // Enforce Tenant Boundary: only issuer/admin of this institution or superadmin
+    if (currentUser.role !== Role.SUPER_ADMIN) {
+      if (credential.institutionId !== currentUser.institutionId) {
+        await this.auditService.log({
+          action: AuditAction.AUTH_UNAUTHORIZED_ACCESS_ATTEMPT,
+          performedById: currentUser.id,
+          institutionId: currentUser.institutionId ?? undefined,
+          credentialId: credential.id,
+          ipAddress: meta?.ip,
+          userAgent: meta?.userAgent,
+          details: {
+            violation: 'Attempted blockchain anchoring on cross-institution credential',
+          },
+        });
+        throw new ForbiddenException('You cannot anchor credentials belonging to another institution');
+      }
+    }
+
+    // Concurrency & idempotency validation
+    if (credential.status === CredentialStatus.ACTIVE) {
+      throw new BadRequestException('Credential is already anchored on-chain and ACTIVE');
+    }
+    if (credential.status === CredentialStatus.ANCHORING_PENDING) {
+      throw new ConflictException('Credential anchoring transaction is already in progress');
+    }
+    if (
+      credential.status === CredentialStatus.SUSPENDED ||
+      credential.status === CredentialStatus.REVOKED
+    ) {
+      throw new BadRequestException(
+        `Cannot anchor a credential in status '${credential.status}'. Only DRAFT or FAILED_ANCHORING credentials can be anchored.`,
+      );
+    }
+
+    // Transition to ANCHORING_PENDING state
+    await this.prisma.credential.update({
+      where: { id },
+      data: {
+        status: CredentialStatus.ANCHORING_PENDING,
+        statusUpdatedAt: new Date(),
+      },
+    });
+
+    await this.auditService.log({
+      action: AuditAction.CREDENTIAL_ANCHORING_SUBMITTED,
+      performedById: currentUser.id,
+      institutionId: credential.institutionId,
+      credentialId: credential.id,
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+      details: {
+        canonicalHash: credential.canonicalHash,
+      },
+    });
+
+    try {
+      const anchorResult = await this.blockchainService.anchorCredential(
+        credential.id,
+        credential.canonicalHash,
+      );
+
+      // On-chain confirmation confirmed! Update status to ACTIVE
+      const activeCredential = await this.prisma.credential.update({
+        where: { id },
+        data: {
+          status: CredentialStatus.ACTIVE,
+          txHash: anchorResult.txHash,
+          blockNumber: BigInt(anchorResult.blockNumber),
+          chainId: anchorResult.chainId,
+          contractAddress: anchorResult.contractAddress,
+          anchoredAt: anchorResult.anchoredAt,
+          statusReason: null,
+          statusUpdatedAt: new Date(),
+        },
+        include: {
+          institution: {
+            select: { id: true, name: true, code: true, issuerAddress: true },
+          },
+          issuer: {
+            select: { id: true, firstName: true, lastName: true, email: true },
+          },
+        },
+      });
+
+      await this.auditService.log({
+        action: AuditAction.CREDENTIAL_ANCHORED_ACTIVE,
+        performedById: currentUser.id,
+        institutionId: credential.institutionId,
+        credentialId: credential.id,
+        ipAddress: meta?.ip,
+        userAgent: meta?.userAgent,
+        details: {
+          txHash: anchorResult.txHash,
+          blockNumber: anchorResult.blockNumber,
+          chainId: anchorResult.chainId,
+          contractAddress: anchorResult.contractAddress,
+          anchoredAt: anchorResult.anchoredAt,
+        },
+      });
+
+      return activeCredential;
+    } catch (error: any) {
+      // Anchoring failed or reverted: transition to FAILED_ANCHORING
+      await this.prisma.credential.update({
+        where: { id },
+        data: {
+          status: CredentialStatus.FAILED_ANCHORING,
+          statusReason: error.message || 'Blockchain anchoring transaction failed or reverted',
+          statusUpdatedAt: new Date(),
+        },
+      });
+
+      await this.auditService.log({
+        action: AuditAction.CREDENTIAL_UPDATED,
+        performedById: currentUser.id,
+        institutionId: credential.institutionId,
+        credentialId: credential.id,
+        ipAddress: meta?.ip,
+        userAgent: meta?.userAgent,
+        details: {
+          error: error.message,
+          status: CredentialStatus.FAILED_ANCHORING,
+        },
+      });
+
+      throw error;
+    }
   }
 }
