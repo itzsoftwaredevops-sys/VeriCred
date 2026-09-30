@@ -92,10 +92,15 @@ export class CredentialsService {
       throw new ConflictException('Failed to generate unique credential number. Please retry.');
     }
 
+    // Normalize PII fields server-side (defense-in-depth: DTO Transform may not run in all call paths)
+    const normalizedMatric = dto.recipientMatric.trim().toUpperCase();
+    const normalizedEmail = dto.recipientEmail.trim().toLowerCase();
+    const normalizedName = dto.recipientName.trim();
+
     // Try to link existing student in database if matching matricNumber
     const existingStudent = await this.prisma.user.findFirst({
       where: {
-        matricNumber: dto.recipientMatric,
+        matricNumber: normalizedMatric,
         institutionId: institution.id,
       },
     });
@@ -106,8 +111,8 @@ export class CredentialsService {
       credentialNumber,
       institutionCode: institution.code,
       institutionIssuerAddress: institution.issuerAddress,
-      recipientName: dto.recipientName,
-      recipientMatric: dto.recipientMatric,
+      recipientName: normalizedName,
+      recipientMatric: normalizedMatric,
       degreeTitle: dto.title,
       degreeClass: dto.degreeClass,
       graduationDate: dto.graduationDate,
@@ -122,13 +127,13 @@ export class CredentialsService {
       data: {
         id: credentialId,
         credentialNumber,
-        title: dto.title,
-        recipientName: dto.recipientName,
-        recipientMatric: dto.recipientMatric,
-        recipientEmail: dto.recipientEmail,
+        title: dto.title.trim(),
+        recipientName: normalizedName,
+        recipientMatric: normalizedMatric,
+        recipientEmail: normalizedEmail,
         graduationDate: new Date(dto.graduationDate),
-        degreeClass: dto.degreeClass,
-        major: dto.major,
+        degreeClass: dto.degreeClass.trim(),
+        major: dto.major.trim(),
         gpa: dto.gpa,
         metadata: dto.metadata as Prisma.InputJsonValue,
         canonicalHash: fingerprint,

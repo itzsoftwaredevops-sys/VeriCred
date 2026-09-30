@@ -21,7 +21,6 @@ function makeUser(overrides: Partial<AuthenticatedUser> = {}): AuthenticatedUser
     id: 'user-test-id',
     email: 'test@example.com',
     role: Role.ISSUER,
-    isActive: true,
     institutionId: null,
     matricNumber: null,
     ...overrides,
@@ -696,13 +695,6 @@ describe('Phase 2B: Credential Management Engine', () => {
       draftCredentialId = created.id;
       createdCredentialIds.push(created.id);
     });
-
-    const futaIssuer = () =>
-      makeUser({
-        id: '', // will be set below
-        role: Role.ISSUER,
-        institutionId: '', // will be set below
-      });
 
     function getIssuer(userId: string, institutionId: string) {
       return makeUser({ id: userId, role: Role.ISSUER, institutionId });
