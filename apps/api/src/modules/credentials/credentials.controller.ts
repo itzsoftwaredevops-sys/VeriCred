@@ -23,12 +23,17 @@ import { CurrentUser, AuthenticatedUser } from '../auth/decorators/current-user.
 import { Role } from '@prisma/client';
 import { Request } from 'express';
 
+import { VerificationService } from '../verification/verification.service';
+
 @ApiTags('Credentials')
 @Controller('credentials')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @ApiBearerAuth()
 export class CredentialsController {
-  constructor(private readonly credentialsService: CredentialsService) {}
+  constructor(
+    private readonly credentialsService: CredentialsService,
+    private readonly verificationService: VerificationService,
+  ) {}
 
   @Post()
   @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN, Role.ISSUER)
@@ -111,5 +116,23 @@ export class CredentialsController {
       ip: req.ip,
       userAgent: req.headers['user-agent'],
     });
+  }
+
+  @Get(':id/qr')
+  @ApiOperation({ summary: 'Get the verification QR code for a credential' })
+  @ApiResponse({ status: 200, description: 'QR code PNG data URL and verification URL returned' })
+  @ApiResponse({ status: 403, description: 'Forbidden: Insufficient privileges or cross-institution access' })
+  @ApiResponse({ status: 404, description: 'Credential not found' })
+  async getQr(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    // Enforce ownership/institution boundary by calling findOne first
+    await this.credentialsService.findOne(id, user, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+    return this.verificationService.generateVerificationQr(id);
   }
 }

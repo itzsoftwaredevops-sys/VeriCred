@@ -103,11 +103,21 @@ export interface CredentialRecord {
   updatedAt: string;
 }
 
+export type VerificationStatusVerdict =
+  | 'VERIFIED'
+  | 'INVALID'
+  | 'SUSPENDED'
+  | 'REVOKED'
+  | 'NOT_FOUND'
+  | 'BLOCKCHAIN_UNAVAILABLE'
+  | 'INTEGRITY_MISMATCH';
+
 /**
  * The 4-Point Independent Verification Verdict.
  */
 export interface VerificationVerdict {
   isAuthentic: boolean;
+  verdict: VerificationStatusVerdict;
   credentialSummary?: {
     id: string;
     credentialNumber: string;
