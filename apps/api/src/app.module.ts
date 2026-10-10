@@ -7,6 +7,8 @@ import { UsersModule } from './modules/users/users.module';
 import { CredentialsModule } from './modules/credentials/credentials.module';
 import { BlockchainModule } from './modules/blockchain/blockchain.module';
 import { VerificationModule } from './modules/verification/verification.module';
+import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 import { validateEnvironment } from './config/env.validation';
 
 @Module({
@@ -15,6 +17,12 @@ import { validateEnvironment } from './config/env.validation';
       isGlobal: true,
       validate: validateEnvironment,
     }),
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60000,
+        limit: 100,
+      },
+    ]),
     PrismaModule,
     AuditModule,
     AuthModule,
@@ -24,6 +32,11 @@ import { validateEnvironment } from './config/env.validation';
     VerificationModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

@@ -16,6 +16,7 @@
     "contracts:deploy:local": "npm run deploy:local --workspace=packages/contracts",
     "dev:api": "npm run start:dev --workspace=apps/api",
     "dev:web": "npm run dev --workspace=apps/web",
+    "demo": "ts-node --project apps/api/tsconfig.json apps/api/scripts/siwes-defense-demo.ts",
     "prisma:generate": "npm run prisma:generate --workspace=apps/api",
     "prisma:migrate": "npm run prisma:migrate --workspace=apps/api"
   },
