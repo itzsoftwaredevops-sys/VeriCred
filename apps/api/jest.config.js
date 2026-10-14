@@ -11,4 +11,5 @@ module.exports = {
   moduleNameMapper: {
     '^@vericred/shared-types$': '<rootDir>/../../packages/shared-types/src/index.ts',
   },
+  setupFiles: ['dotenv/config'],
 };
