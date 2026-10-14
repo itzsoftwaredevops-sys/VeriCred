@@ -23,11 +23,11 @@ flowchart TD
     end
 
     subgraph DataLayer ["Data & Storage Layer"]
-        PRISMA --> DB[("PostgreSQL\n(Private Off-Chain PII)")]
+        PRISMA --> DB[("PostgreSQL - Private Off-Chain PII")]
     end
 
     subgraph BlockchainLayer ["Decentralized Anchoring Layer (EVM)"]
-        BS -->|registerCredential()| SC["VeriCredRegistry.sol\n(Ethereum Sepolia / Hardhat)"]
+        BS -->|registerCredential| SC["VeriCredRegistry.sol\n(Ethereum Sepolia / Hardhat)"]
         SC -->|On-Chain Event| EV["CredentialRegistered\nbytes32 fingerprint, issuer, timestamp"]
     end
 

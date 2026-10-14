@@ -14,14 +14,14 @@ The VeriCred persistence tier is built on **PostgreSQL** managed through **Prism
 
 ```mermaid
 erDiagram
-    Institution ||--o{ User : "employs / enrolls"
-    Institution ||--o{ Credential : "issues"
-    Institution ||--o{ AuditLog : "records"
-    User ||--o{ Credential : "issues (as Issuer)"
-    User ||--o{ Credential : "owns (as Student)"
-    User ||--o{ RefreshToken : "possesses"
-    User ||--o{ AuditLog : "performs"
-    Credential ||--o{ AuditLog : "tracks"
+    Institution ||--o{ User : enrolls
+    Institution ||--o{ Credential : issues
+    Institution ||--o{ AuditLog : records
+    User ||--o{ Credential : authorizes
+    User ||--o{ Credential : owns
+    User ||--o{ RefreshToken : possesses
+    User ||--o{ AuditLog : performs
+    Credential ||--o{ AuditLog : tracks
 
     Institution {
         string id PK

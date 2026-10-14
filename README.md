@@ -36,14 +36,14 @@
 
 ```mermaid
 flowchart TD
-    subgraph Client["Web Client Tier (Next.js 14 App Router)"]
+    subgraph Client["Web Client Tier - Next.js 14 App Router"]
         UI_Admin["Institution Admin Portal<br/>(/dashboard)"]
         UI_Issuer["Credential Issuance Studio<br/>(/credentials/new)"]
         UI_Student["Digital Diploma Presentation<br/>(/credentials/:id)"]
         UI_Verify["Public 4-Point Verifier<br/>(/verify/:id)"]
     end
 
-    subgraph API["Backend API Tier (NestJS 10)"]
+    subgraph API["Backend API Tier - NestJS 10"]
         AuthModule["Auth Module<br/>(JWT + Refresh Rotation + RBAC)"]
         CredModule["Credential Engine<br/>(DTO Validation + Lifecycle)"]
         Canonicalizer["RFC 8785 Canonicalizer<br/>(SHA-256 Fingerprinting)"]
@@ -53,20 +53,20 @@ flowchart TD
     end
 
     subgraph Persistence["Storage & Ledger Tier"]
-        DB[(PostgreSQL Database<br/>Prisma ORM)]
-        Sepolia[("Ethereum Sepolia Testnet<br/>VeriCredRegistry.sol (Chain ID: 11155111)")]
+        DB[("PostgreSQL Database<br/>Prisma ORM")]
+        Sepolia[("Ethereum Sepolia Testnet<br/>VeriCredRegistry.sol - Chain ID 11155111")]
     end
 
     UI_Issuer -->|POST /credentials| CredModule
     CredModule --> Canonicalizer
     Canonicalizer -->|32-byte Hash| CredModule
     CredModule -->|Store Off-chain Record| DB
-    UI_Admin -->|POST /credentials/:id/anchor| RelayerService
-    RelayerService -->|registerCredential(hash, id)| Sepolia
+    UI_Admin -->|Anchor Request| RelayerService
+    RelayerService -->|registerCredential| Sepolia
     Sepolia -->|Emit Tx Receipt| RelayerService
     RelayerService -->|Update ACTIVE + TxHash| DB
 
-    UI_Verify -->|GET /verify/:identifier| VerifyModule
+    UI_Verify -->|Public Verification Request| VerifyModule
     VerifyModule -->|1. Fetch Credential| DB
     VerifyModule -->|2. Recompute Hash| Canonicalizer
     VerifyModule -->|3. Query Proof & Status| Sepolia
