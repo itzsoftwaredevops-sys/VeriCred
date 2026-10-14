@@ -283,6 +283,6 @@ Time:        ~45s
 
 ## 📜 License & Academic Integrity
 
-Developed by **Abdulganiyyu Mustapha Muhammad** as part of the **SIWES Industrial Training MVP** and continuous evolution toward the **Final Year Project (FYP)** in Computer Science.
+Developed by **Abdulganiyyu Mustapha Muhammad** as part of the **SIWES Industrial Training MVP** and continuous evolution toward the **Final Year Project (FYP)** in Software Engineering.
 
 Licensed under the [MIT License](LICENSE).
