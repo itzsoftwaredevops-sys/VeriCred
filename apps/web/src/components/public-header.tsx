@@ -28,7 +28,7 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
     { label: 'Features', href: '/features' },
     { label: 'Documentation', href: '/docs' },
     { label: 'Pricing', href: '/pricing' },
-    { label: 'About', href: '/features#about' },
+    { label: 'About', href: '/about' },
   ];
 
   const isActive = (href: string) => {

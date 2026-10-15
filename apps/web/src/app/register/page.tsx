@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { VeriCredLogo } from '../../components/vericred-logo';
 import { Credential3DPedestal } from '../../components/cyber-3d-illustrations';
+import { ParallaxCard } from '../../components/parallax-card';
 import { apiClient } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import {
@@ -204,7 +205,8 @@ export default function RegisterPage() {
 
           {/* RIGHT COLUMN: REGISTRATION FORM CARD */}
           <div className="lg:col-span-6 flex justify-center">
-            <div className="w-full max-w-xl rounded-3xl bg-[#090e29]/90 backdrop-blur-2xl border border-slate-800/90 shadow-2xl shadow-blue-950/40 p-6 sm:p-9 relative">
+            <ParallaxCard maxTilt={8} scale={1.01} glareColor="rgba(56, 189, 248, 0.25)" className="w-full max-w-xl">
+              <div className="w-full rounded-3xl bg-[#090e29]/90 backdrop-blur-2xl border border-slate-800/90 shadow-2xl shadow-blue-950/40 p-6 sm:p-9 relative">
               
               {/* Card Logo Center */}
               <div className="flex justify-center mb-6">
@@ -479,6 +481,7 @@ export default function RegisterPage() {
                 </div>
               </form>
             </div>
+            </ParallaxCard>
           </div>
 
         </div>
