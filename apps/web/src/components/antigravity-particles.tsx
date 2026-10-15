@@ -106,8 +106,8 @@ export function AntigravityParticles({
     };
 
     window.addEventListener('resize', handleResize);
-    canvas.parentElement?.addEventListener('mousemove', handleMouseMove);
-    canvas.parentElement?.addEventListener('mouseleave', handleMouseLeave);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
+    document.addEventListener('mouseleave', handleMouseLeave);
 
     // Animation Loop
     let time = 0;
@@ -206,8 +206,8 @@ export function AntigravityParticles({
 
     return () => {
       window.removeEventListener('resize', handleResize);
-      canvas.parentElement?.removeEventListener('mousemove', handleMouseMove);
-      canvas.parentElement?.removeEventListener('mouseleave', handleMouseLeave);
+      window.removeEventListener('mousemove', handleMouseMove);
+      document.removeEventListener('mouseleave', handleMouseLeave);
       cancelAnimationFrame(animationFrameId);
     };
   }, [particleCount, interactiveRadius, repulsionStrength]);

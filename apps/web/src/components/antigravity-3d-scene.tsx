@@ -1,8 +1,7 @@
 'use client';
 
-import React, { useRef, useState, useEffect, useCallback } from 'react';
-import Link from 'next/link';
-import { ShieldCheck, Cpu, Lock, CheckCircle2, Sparkles, ExternalLink } from 'lucide-react';
+import React, { useRef, useState, useEffect } from 'react';
+import { ShieldCheck, Cpu, Lock } from 'lucide-react';
 
 export function Antigravity3DScene() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -10,22 +9,26 @@ export function Antigravity3DScene() {
   const [smoothCoords, setSmoothCoords] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
-  // Mouse Move tracking relative to center
-  const handleMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const x = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to +0.5
-    const y = (e.clientY - rect.top) / rect.height - 0.5;
-    setCoords({ x, y });
+  // Global window cursor coordinate listener for weightless 3D tracking
+  useEffect(() => {
+    const handleGlobalMouseMove = (e: MouseEvent) => {
+      if (!containerRef.current) return;
+      const rect = containerRef.current.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+
+      // Normalized coordinates relative to the 3D scene center (-1 to 1)
+      const x = Math.max(-1, Math.min(1, (e.clientX - centerX) / (window.innerWidth / 2)));
+      const y = Math.max(-1, Math.min(1, (e.clientY - centerY) / (window.innerHeight / 2)));
+
+      setCoords({ x, y });
+    };
+
+    window.addEventListener('mousemove', handleGlobalMouseMove, { passive: true });
+    return () => window.removeEventListener('mousemove', handleGlobalMouseMove);
   }, []);
 
-  const handleMouseEnter = () => setIsHovered(true);
-  const handleMouseLeave = () => {
-    setIsHovered(false);
-    setCoords({ x: 0, y: 0 });
-  };
-
-  // Inertial smooth lerping for floaty antigravity feel
+  // Inertial smooth lerping for floaty antigravity feel (0.08 damping factor)
   useEffect(() => {
     let animationFrame: number;
     const animate = () => {
@@ -46,9 +49,8 @@ export function Antigravity3DScene() {
   return (
     <div
       ref={containerRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
       className="relative w-full max-w-xl mx-auto h-[480px] sm:h-[540px] flex items-center justify-center select-none"
       style={{ perspective: '1200px' }}
     >
