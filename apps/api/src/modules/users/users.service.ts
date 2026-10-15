@@ -23,6 +23,44 @@ export class UsersService {
         matricNumber: true,
         walletAddress: true,
         institutionId: true,
+        institution: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+          },
+        },
+        isActive: true,
+        createdAt: true,
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
+
+  async findAll(roleFilter?: Role) {
+    const where: any = {};
+    if (roleFilter) {
+      where.role = roleFilter;
+    }
+
+    return this.prisma.user.findMany({
+      where,
+      select: {
+        id: true,
+        email: true,
+        firstName: true,
+        lastName: true,
+        role: true,
+        matricNumber: true,
+        walletAddress: true,
+        institutionId: true,
+        institution: {
+          select: {
+            id: true,
+            name: true,
+            code: true,
+          },
+        },
         isActive: true,
         createdAt: true,
       },

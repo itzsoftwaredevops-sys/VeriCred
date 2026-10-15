@@ -67,7 +67,7 @@ VeriCred utilizes **RFC 8785 (JSON Canonicalization Scheme - JCS)**:
    ```typescript
    export interface CanonicalCredentialPayload {
      credentialId: string;              // UUIDv4 identifier
-     credentialNumber: string;          // Human-readable cert no: "VC-2026-FUTA-00192"
+     credentialNumber: string;          // Human-readable cert no: "VC-{gradYear}-{institutionCode}-{6HexChars}" (e.g. "VC-2026-FUTA-001042")
      institutionCode: string;           // Uppercase code: "FUTA"
      institutionIssuerAddress: string;  // Lowercase 0x Ethereum address
      recipientName: string;             // Trimmed name: "Chinedu Adeleke"

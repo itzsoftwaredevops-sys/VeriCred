@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '../../../lib/auth-context';
 import { apiClient } from '../../../lib/api';
+import { AppShell } from '../../../components/app-shell';
 import {
   Award,
   ArrowLeft,
@@ -85,28 +86,16 @@ export default function NewCredentialPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
-      <Link
-        href="/dashboard"
-        className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-blue-600 mb-6 transition"
-      >
-        <ArrowLeft className="w-4 h-4 mr-1.5" />
-        Back to Dashboard
-      </Link>
-
-      <div className="flex items-center space-x-3 mb-6">
-        <div className="p-2.5 rounded-xl bg-blue-100 dark:bg-blue-900/50 text-blue-600">
-          <Award className="w-7 h-7" />
-        </div>
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Issue New Academic Credential
-          </h1>
-          <p className="text-xs text-slate-500">
-            Data will be drafted, canonically serialized via RFC 8785, and SHA-256 fingerprinted
-          </p>
-        </div>
-      </div>
+    <AppShell
+      title="Issue Academic Credential"
+      subtitle="Draft, canonicalize via RFC 8785, and generate immutable SHA-256 fingerprint for on-chain anchoring."
+      breadcrumbs={[
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Credentials', href: '/credentials' },
+        { label: 'New Credential' },
+      ]}
+    >
+      <div className="max-w-4xl space-y-6">
 
       {error && (
         <div className="mb-6 p-4 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 flex items-center space-x-3 text-red-700 dark:text-red-300 text-sm">
@@ -323,5 +312,6 @@ export default function NewCredentialPage() {
         </div>
       </form>
     </div>
-  );
+  </AppShell>
+);
 }

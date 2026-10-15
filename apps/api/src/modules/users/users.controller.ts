@@ -13,12 +13,28 @@ import { InstitutionBoundaryGuard } from '../auth/guards/institution-boundary.gu
 import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '@prisma/client';
 
+import { CurrentUser, AuthenticatedUser } from '../auth/decorators/current-user.decorator';
+
 @ApiTags('Users & Institution Administration')
 @Controller()
 @UseGuards(JwtAuthGuard, RolesGuard, InstitutionBoundaryGuard)
 @ApiBearerAuth()
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
+
+  @Get('users')
+  @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN)
+  @ApiOperation({ summary: 'List all users scoped by current user institution' })
+  @ApiResponse({ status: 200, description: 'List of users returned' })
+  async getUsers(
+    @CurrentUser() user: AuthenticatedUser,
+    @Query('role') role?: Role,
+  ) {
+    if (user.role === Role.SUPER_ADMIN) {
+      return this.usersService.findAll(role);
+    }
+    return this.usersService.findByInstitution(user.institutionId!, role);
+  }
 
   @Get('institutions/:institutionId/users')
   @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN)

@@ -5,6 +5,8 @@ import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { apiClient } from '../../../lib/api';
 import { VerificationVerdict } from '@vericred/shared-types';
+import { PublicHeader } from '../../../components/public-header';
+import { PublicFooter } from '../../../components/public-footer';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -52,34 +54,42 @@ export default function VerificationResultPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-[60vh] flex flex-col items-center justify-center p-4 text-center">
-        <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center mb-4 text-blue-600">
-          <RotateCw className="w-8 h-8 animate-spin" />
-        </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
-          Executing 4-Point Cryptographic Verification...
-        </h2>
-        <p className="text-xs text-slate-500 max-w-sm">
-          Auditing university registry, calculating RFC 8785 canonical SHA-256 fingerprint, and inspecting Ethereum smart contract state.
-        </p>
+      <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950">
+        <PublicHeader />
+        <main className="flex-1 flex flex-col items-center justify-center p-4 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-blue-50 dark:bg-blue-950/50 flex items-center justify-center mb-4 text-blue-600">
+            <RotateCw className="w-8 h-8 animate-spin" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-1">
+            Executing 4-Point Cryptographic Verification...
+          </h2>
+          <p className="text-xs text-slate-500 max-w-sm">
+            Auditing university registry, calculating RFC 8785 canonical SHA-256 fingerprint, and inspecting Ethereum smart contract state.
+          </p>
+        </main>
+        <PublicFooter />
       </div>
     );
   }
 
   if (error || !verdictData) {
     return (
-      <div className="container mx-auto px-4 py-16 max-w-xl text-center">
-        <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
-          <AlertTriangle className="w-6 h-6" />
-        </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Verification Failed</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">{error}</p>
-        <Link
-          href="/verify"
-          className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg"
-        >
-          Verify Another Credential
-        </Link>
+      <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950">
+        <PublicHeader />
+        <main className="flex-1 container mx-auto px-4 py-16 max-w-xl text-center flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
+            <AlertTriangle className="w-6 h-6" />
+          </div>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Verification Failed</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">{error}</p>
+          <Link
+            href="/verify"
+            className="inline-flex items-center px-4 py-2 text-sm font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition"
+          >
+            Verify Another Credential
+          </Link>
+        </main>
+        <PublicFooter />
       </div>
     );
   }
@@ -229,7 +239,10 @@ export default function VerificationResultPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-4xl">
+    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950">
+      <PublicHeader />
+      <main className="flex-1 py-10">
+        <div className="container mx-auto px-4 max-w-4xl">
       <div className="flex items-center justify-between mb-6">
         <Link
           href="/verify"
@@ -449,5 +462,8 @@ export default function VerificationResultPage() {
         </div>
       </div>
     </div>
-  );
+  </main>
+  <PublicFooter />
+</div>
+);
 }

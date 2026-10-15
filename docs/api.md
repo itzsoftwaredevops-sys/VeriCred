@@ -198,7 +198,24 @@ All endpoint errors return a consistent RFC 7807-compatible structure:
   - `403 Forbidden`: Unauthorized cross-tenant access.
   - `404 Not Found`: Credential does not exist.
 
-### 3.4 Anchor Credential to Blockchain
+### 3.4 Get Credential Statistics
+- **Method**: `GET`
+- **Path**: `/credentials/stats`
+- **Access**: Authenticated (`SUPER_ADMIN`, `INSTITUTION_ADMIN`, `ISSUER`, `STUDENT`)
+- **Description**: Returns aggregated metric counts scoped by role and tenant. `SUPER_ADMIN` receives platform-wide totals, institution staff receive counts within their university, and students receive counts for their own credentials.
+- **Responses**:
+  - `200 OK`:
+```json
+{
+  "total": 42,
+  "active": 35,
+  "drafts": 5,
+  "suspended": 1,
+  "revoked": 1
+}
+```
+
+### 3.5 Anchor Credential to Blockchain
 - **Method**: `POST`
 - **Path**: `/credentials/:id/anchor`
 - **Access**: `SUPER_ADMIN`, `INSTITUTION_ADMIN`, `ISSUER`
@@ -223,7 +240,7 @@ All endpoint errors return a consistent RFC 7807-compatible structure:
   - `400 Bad Request`: Credential not in DRAFT status or blockchain transaction reverted.
   - `409 Conflict`: Anchoring transaction already in flight.
 
-### 3.5 Update Lifecycle Status (Suspend, Reactivate, Revoke)
+### 3.6 Update Lifecycle Status (Suspend, Reactivate, Revoke)
 - **Method**: `PATCH`
 - **Path**: `/credentials/:id/status`
 - **Access**: `SUPER_ADMIN`, `INSTITUTION_ADMIN`, `ISSUER`
@@ -239,7 +256,7 @@ All endpoint errors return a consistent RFC 7807-compatible structure:
   - `200 OK`: Updated credential with on-chain synchronized status.
   - `400 Bad Request`: Invalid transition (e.g., trying to reactivate a `REVOKED` credential).
 
-### 3.6 Get Credential QR Code
+### 3.7 Get Credential QR Code
 - **Method**: `GET`
 - **Path**: `/credentials/:id/qr`
 - **Access**: Authenticated (Enforces ownership boundary)
@@ -344,20 +361,124 @@ All endpoint errors return a consistent RFC 7807-compatible structure:
 
 ---
 
-## 5. User & Institution Administration Endpoints
+## 5. Institution & User Directory Endpoints
 
-### 5.1 List Institution Users
+### 5.1 List Accredited Institutions
 - **Method**: `GET`
-- **Path**: `/institutions/:institutionId/users`
-- **Access**: `SUPER_ADMIN`, `INSTITUTION_ADMIN` (enforces institution boundary)
-- **Query Parameters**: `role` (`ISSUER`, `STUDENT`)
+- **Path**: `/institutions`
+- **Access**: Authenticated (`SUPER_ADMIN`, `INSTITUTION_ADMIN`, `ISSUER`, `STUDENT`)
+- **Description**: Returns all accredited universities and issuing authorities with their codes, EVM issuer wallet addresses, active status, and credential/user aggregate counts.
 - **Responses**:
-  - `200 OK`: Returns array of users in that institution without sensitive password hashes.
-  - `403 Forbidden`: Attempting to query users of another university.
+  - `200 OK`:
+```json
+[
+  {
+    "id": "futa-uuid-1111",
+    "name": "Federal University of Technology, Akure",
+    "code": "FUTA",
+    "issuerAddress": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8",
+    "website": "https://futa.edu.ng",
+    "logoUrl": null,
+    "isActive": true,
+    "createdAt": "2026-10-14T20:00:00.000Z",
+    "_count": {
+      "credentials": 42,
+      "users": 15
+    }
+  }
+]
+```
 
-### 5.2 Get User by ID
+### 5.2 Get Institution by ID
+- **Method**: `GET`
+- **Path**: `/institutions/:id`
+- **Access**: Authenticated
+- **Responses**:
+  - `200 OK`: Institution details with aggregate counts.
+  - `404 Not Found`: Institution ID not found.
+
+### 5.3 List Users
+- **Method**: `GET`
+- **Path**: `/users`
+- **Access**: `SUPER_ADMIN`, `INSTITUTION_ADMIN`
+- **Query Parameters**: `role` (`SUPER_ADMIN`, `INSTITUTION_ADMIN`, `ISSUER`, `STUDENT`)
+- **Description**: Returns registered users. `SUPER_ADMIN` can access across all institutions; `INSTITUTION_ADMIN` can only view users belonging to their institution. Sensitive password hashes and refresh tokens are strictly omitted.
+- **Responses**:
+  - `200 OK`:
+```json
+[
+  {
+    "id": "20a055cb-c05d-4f1f-a3d8-18e38d6dfd08",
+    "email": "chinedu.adeleke@futa.edu.ng",
+    "firstName": "Chinedu",
+    "lastName": "Adeleke",
+    "role": "STUDENT",
+    "matricNumber": "CSC/2019/1042",
+    "walletAddress": null,
+    "institutionId": "futa-uuid-1111",
+    "institution": {
+      "id": "futa-uuid-1111",
+      "name": "Federal University of Technology, Akure",
+      "code": "FUTA"
+    },
+    "isActive": true,
+    "createdAt": "2026-10-14T21:00:00.000Z"
+  }
+]
+```
+
+### 5.4 Get User by ID
 - **Method**: `GET`
 - **Path**: `/users/:id`
 - **Access**: `SUPER_ADMIN`, `INSTITUTION_ADMIN`, `ISSUER`
 - **Responses**:
-  - `200 OK`: User details.
+  - `200 OK`: User details without secrets.
+  - `404 Not Found`: User does not exist.
+
+---
+
+## 6. Forensic Audit Trail Endpoints (`/api/v1/audit`)
+
+### 6.1 Query Audit Trail
+- **Method**: `GET`
+- **Path**: `/audit`
+- **Access**: `SUPER_ADMIN`, `INSTITUTION_ADMIN`
+- **Query Parameters**:
+  - `limit` (optional, default: 50, max: 100)
+  - `offset` (optional, default: 0)
+- **Description**: Returns immutable forensic audit log records. `SUPER_ADMIN` receives network-wide audit logs with institution affiliations; `INSTITUTION_ADMIN` receives only records originating within their university.
+- **Responses**:
+  - `200 OK`:
+```json
+[
+  {
+    "id": "audit-uuid-9999",
+    "action": "CREDENTIAL_ANCHORED_ACTIVE",
+    "timestamp": "2026-10-14T22:05:00.000Z",
+    "performedById": "user-uuid-1111",
+    "institutionId": "futa-uuid-1111",
+    "credentialId": "20a055cb-c05d-4f1f-a3d8-18e38d6dfd08",
+    "ipAddress": "127.0.0.1",
+    "userAgent": "Mozilla/5.0 ...",
+    "details": {
+      "txHash": "0x789abc...",
+      "blockNumber": 5834921,
+      "chainId": 11155111
+    },
+    "performedBy": {
+      "id": "user-uuid-1111",
+      "email": "registrar@futa.edu.ng",
+      "firstName": "Folashade",
+      "lastName": "Ogunleye",
+      "role": "ISSUER"
+    },
+    "institution": {
+      "id": "futa-uuid-1111",
+      "name": "Federal University of Technology, Akure",
+      "code": "FUTA"
+    }
+  }
+]
+```
+  - `403 Forbidden`: User lacks administrator privileges.
+

@@ -14,7 +14,7 @@ Academic credential fraud represents a pervasive global problem for universities
 |---|---|---|---|
 | **FR-01** | Institution administrators can manage students and authorized credential issuers | **Implemented** | `UsersService`, `UsersController`, RBAC `INSTITUTION_ADMIN` |
 | **FR-02** | Authorized issuers can create and issue academic credentials | **Implemented** | `CredentialsService.create()`, `POST /credentials` |
-| **FR-03** | Every credential must receive a unique credential ID | **Implemented** | UUIDv4 `id` + serial `credentialNumber` (`VC-2026-FUTA-...`) |
+| **FR-03** | Every credential must receive a unique credential ID | **Implemented** | UUIDv4 `id` + serial `credentialNumber` (`VC-{gradYear}-{instCode}-{6Hex}`) |
 | **FR-04** | Credential data must be deterministically canonicalized before hashing | **Implemented** | RFC 8785 standard in `canonicalizer.util.ts` |
 | **FR-05** | SHA-256 must be used to generate the credential integrity fingerprint | **Implemented** | Node.js `crypto.createHash('sha256')` |
 | **FR-06** | The credential hash must be anchored to an EVM-compatible blockchain | **Implemented** | `BlockchainService.anchorCredential()`, Sepolia / Hardhat |

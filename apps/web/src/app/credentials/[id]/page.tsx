@@ -5,6 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { apiClient } from '../../../lib/api';
 import { useAuth } from '../../../lib/auth-context';
+import { AppShell } from '../../../components/app-shell';
 import {
   ShieldCheck,
   Award,
@@ -114,48 +115,48 @@ export default function CredentialDetailPage() {
   const isStaff = user?.role === 'ISSUER' || user?.role === 'INSTITUTION_ADMIN' || user?.role === 'SUPER_ADMIN';
 
   return (
-    <div className="container mx-auto px-4 py-8 max-w-5xl">
-      {/* Action Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8 print:hidden">
-        <Link
-          href="/dashboard"
-          className="inline-flex items-center text-xs font-semibold text-slate-500 hover:text-blue-600 transition"
-        >
-          <ArrowLeft className="w-4 h-4 mr-1.5" />
-          Back to Dashboard
-        </Link>
-
-        <div className="flex items-center space-x-3">
+    <AppShell
+      title={credential.title || 'Academic Credential Certificate'}
+      subtitle={`Identifier: ${credential.id} • Serial: ${credential.credentialNumber}`}
+      breadcrumbs={[
+        { label: 'Dashboard', href: '/dashboard' },
+        { label: 'Credentials', href: '/credentials' },
+        { label: credential.credentialNumber || 'Certificate' },
+      ]}
+      action={
+        <div className="flex items-center space-x-2.5 print:hidden">
           {/* Quick Anchor if Draft */}
           {isStaff && credential.status === 'DRAFT' && (
             <button
               onClick={handleAnchor}
               disabled={isAnchoring}
-              className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition disabled:opacity-50"
+              className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition disabled:opacity-50"
             >
-              <ShieldCheck className="w-4 h-4 mr-1.5" />
-              {isAnchoring ? 'Broadcasting to Sepolia...' : 'Anchor to Ethereum Sepolia'}
+              <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
+              {isAnchoring ? 'Anchoring...' : 'Anchor to Sepolia'}
             </button>
           )}
 
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center px-3 py-2 text-xs font-medium text-slate-700 bg-white dark:bg-slate-800 border rounded-lg hover:bg-slate-50 transition"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 transition"
           >
             <Printer className="w-3.5 h-3.5 mr-1.5" />
-            Print Certificate
+            Print
           </button>
 
           <Link
             href={`/verify/${credential.id}`}
             target="_blank"
-            className="inline-flex items-center px-3 py-2 text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg hover:bg-blue-100 transition"
+            className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg hover:bg-blue-100 transition"
           >
             <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-            Public Verification View
+            Public View
           </Link>
         </div>
-      </div>
+      }
+    >
+      <div className="max-w-5xl space-y-6">
 
       {/* Main Certificate Display Canvas */}
       <div className="bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-800 rounded-2xl shadow-xl p-8 sm:p-14 relative overflow-hidden print:border-none print:shadow-none">
@@ -345,5 +346,6 @@ export default function CredentialDetailPage() {
         </div>
       </div>
     </div>
-  );
+  </AppShell>
+);
 }

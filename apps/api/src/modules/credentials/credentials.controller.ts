@@ -62,6 +62,13 @@ export class CredentialsController {
     return this.credentialsService.findAll(query, user);
   }
 
+  @Get('stats')
+  @ApiOperation({ summary: 'Get aggregated credential metrics scoped to current user' })
+  @ApiResponse({ status: 200, description: 'Aggregated metric numbers returned' })
+  async getStats(@CurrentUser() user: AuthenticatedUser) {
+    return this.credentialsService.getStats(user);
+  }
+
   @Get(':id')
   @ApiOperation({ summary: 'Get credential details by ID with ownership verification' })
   @ApiResponse({ status: 200, description: 'Credential details returned' })

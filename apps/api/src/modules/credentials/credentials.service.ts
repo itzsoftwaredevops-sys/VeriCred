@@ -255,6 +255,41 @@ export class CredentialsService {
   }
 
   /**
+   * Get Aggregated Credential Statistics Scoped to Current Role
+   */
+  async getStats(currentUser: AuthenticatedUser) {
+    const where: Prisma.CredentialWhereInput = {};
+
+    if (currentUser.role === Role.SUPER_ADMIN) {
+      // Platform-wide metrics
+    } else if (currentUser.role === Role.INSTITUTION_ADMIN || currentUser.role === Role.ISSUER) {
+      where.institutionId = currentUser.institutionId ?? 'unassigned';
+    } else if (currentUser.role === Role.STUDENT) {
+      where.OR = [
+        { studentId: currentUser.id },
+        { recipientEmail: currentUser.email },
+        ...(currentUser.matricNumber ? [{ recipientMatric: currentUser.matricNumber }] : []),
+      ];
+    }
+
+    const [total, active, drafts, suspended, revoked] = await Promise.all([
+      this.prisma.credential.count({ where }),
+      this.prisma.credential.count({ where: { ...where, status: CredentialStatus.ACTIVE } }),
+      this.prisma.credential.count({ where: { ...where, status: CredentialStatus.DRAFT } }),
+      this.prisma.credential.count({ where: { ...where, status: CredentialStatus.SUSPENDED } }),
+      this.prisma.credential.count({ where: { ...where, status: CredentialStatus.REVOKED } }),
+    ]);
+
+    return {
+      total,
+      active,
+      drafts,
+      suspended,
+      revoked,
+    };
+  }
+
+  /**
    * 3. Get Credential Details with Ownership & Tenant Boundary Verification
    */
   async findOne(id: string, currentUser: AuthenticatedUser, meta?: RequestMeta) {
