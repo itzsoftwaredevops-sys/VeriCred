@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "vericred",
     "public": "apps/web/out",
     "cleanUrls": true,
     "trailingSlash": false,
