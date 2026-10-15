@@ -37,7 +37,7 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-[#05081b]/85 backdrop-blur-xl border-b border-slate-800/80">
+    <header className="sticky top-0 z-50 bg-black/75 backdrop-blur-2xl border-b border-white/[0.08] transition-all">
       <div className="container mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
         {/* Brand Logo */}
         <div className="flex-shrink-0">
@@ -52,15 +52,15 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
               <Link
                 key={item.href}
                 href={item.href}
-                className={`relative px-3 py-2 text-sm font-medium transition-colors ${
+                className={`relative px-3.5 py-2 text-xs uppercase tracking-wider font-semibold transition-all duration-200 ${
                   active
                     ? 'text-white'
-                    : 'text-slate-300 hover:text-white'
+                    : 'text-zinc-400 hover:text-white'
                 }`}
               >
                 {item.label}
                 {active && (
-                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
+                  <span className="absolute bottom-0 left-3.5 right-3.5 h-[2px] bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 rounded-full shadow-[0_0_12px_rgba(6,182,212,0.9)]" />
                 )}
               </Link>
             );
@@ -71,14 +71,14 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
         <div className="hidden sm:flex items-center space-x-3.5">
           {showSearch && (
             <div className="relative flex items-center">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+              <Search className="w-4 h-4 text-zinc-400 absolute left-3 pointer-events-none" />
               <input
                 type="text"
-                placeholder="Search documentation..."
-                className="w-56 pl-9 pr-12 py-1.5 bg-[#0b102b] border border-slate-700/70 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/80 transition"
+                placeholder="Search credentials..."
+                className="w-56 pl-9 pr-12 py-1.5 bg-zinc-900/80 border border-white/10 rounded-xl text-xs text-zinc-200 placeholder-zinc-500 focus:outline-none focus:border-cyan-400/80 transition shadow-inner"
               />
-              <span className="absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">
-                Ctrl + K
+              <span className="absolute right-2.5 px-1.5 py-0.5 rounded bg-zinc-800 border border-white/10 text-[10px] font-mono text-zinc-400">
+                ⌘K
               </span>
             </div>
           )}
@@ -86,7 +86,7 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
           {showSearch && (
             <button
               type="button"
-              className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/60 transition"
+              className="p-2 text-zinc-400 hover:text-white rounded-lg hover:bg-white/5 transition"
               title="Toggle Theme"
             >
               <Sun className="w-4 h-4" />
@@ -96,7 +96,7 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
           {isAuthenticated && user ? (
             <Link
               href="/dashboard"
-              className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 rounded-xl shadow-lg shadow-blue-600/30 transition"
+              className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 hover:opacity-95 rounded-xl shadow-lg shadow-cyan-500/20 border border-cyan-400/30 transition transform hover:-translate-y-0.5"
             >
               <LayoutDashboard className="w-3.5 h-3.5 mr-1.5" />
               Dashboard
@@ -105,15 +105,15 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
             <>
               <Link
                 href="/login"
-                className="px-4 py-2 text-xs font-medium text-slate-200 hover:text-white border border-slate-700/80 hover:border-slate-500 rounded-xl transition"
+                className="px-4 py-2 text-xs font-medium text-zinc-300 hover:text-white border border-white/10 hover:border-white/25 rounded-xl bg-white/[0.03] backdrop-blur-md transition transform hover:-translate-y-0.5"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 hover:opacity-95 rounded-xl shadow-lg shadow-blue-500/25 transition"
+                className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 hover:brightness-110 rounded-xl shadow-[0_0_20px_rgba(6,182,212,0.35)] border border-cyan-300/40 transition transform hover:-translate-y-0.5"
               >
-                Create Account
+                Launch Protocol
               </Link>
             </>
           )}
@@ -123,7 +123,7 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 text-slate-300 hover:text-white rounded-lg"
+          className="md:hidden p-2 text-zinc-300 hover:text-white rounded-lg"
           aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -132,7 +132,7 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden bg-[#070b22] border-b border-slate-800 px-4 py-5 space-y-3">
+        <div className="md:hidden bg-black/95 backdrop-blur-2xl border-b border-white/10 px-4 py-5 space-y-3">
           {navLinks.map((item) => (
             <Link
               key={item.href}
@@ -140,27 +140,27 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
               onClick={() => setMobileMenuOpen(false)}
               className={`block px-3 py-2 rounded-lg text-sm font-medium ${
                 isActive(item.href)
-                  ? 'text-cyan-400 bg-cyan-950/30'
-                  : 'text-slate-300 hover:bg-slate-800/40'
+                  ? 'text-cyan-400 bg-cyan-950/40 border border-cyan-500/20'
+                  : 'text-zinc-300 hover:bg-white/5'
               }`}
             >
               {item.label}
             </Link>
           ))}
-          <div className="pt-3 border-t border-slate-800 flex flex-col space-y-2">
+          <div className="pt-3 border-t border-white/10 flex flex-col space-y-2">
             <Link
               href="/login"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-2 text-xs font-semibold text-slate-300 border border-slate-700 rounded-xl"
+              className="w-full text-center py-2 text-xs font-semibold text-zinc-300 border border-white/10 rounded-xl bg-white/[0.04]"
             >
               Sign In
             </Link>
             <Link
               href="/register"
               onClick={() => setMobileMenuOpen(false)}
-              className="w-full text-center py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 rounded-xl"
+              className="w-full text-center py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-400 via-blue-500 to-fuchsia-500 rounded-xl shadow-lg shadow-cyan-500/25"
             >
-              Create Account
+              Launch Protocol
             </Link>
           </div>
         </div>

@@ -5,17 +5,17 @@ import { Lock, ExternalLink, Github } from 'lucide-react';
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-slate-800/80 bg-[#040618] text-slate-400">
+    <footer className="border-t border-white/[0.08] bg-black text-zinc-400">
       <div className="container mx-auto px-4 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand & Mission */}
           <div className="md:col-span-2 space-y-4">
             <VeriCredLogo size="md" />
-            <p className="text-xs leading-relaxed text-slate-400 max-w-sm">
+            <p className="text-xs leading-relaxed text-zinc-400 max-w-sm">
               Decentralized academic credential issuance and verification network. Protecting graduate credentials through RFC 8785 canonicalization and blockchain anchoring with zero on-chain student PII.
             </p>
-            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-xs font-medium text-emerald-400">
-              <Lock className="w-3.5 h-3.5 text-emerald-400 flex-shrink-0" />
+            <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-xl bg-cyan-500/10 border border-cyan-500/30 text-xs font-medium text-cyan-400 shadow-[0_0_15px_rgba(6,182,212,0.15)]">
+              <Lock className="w-3.5 h-3.5 text-cyan-400 flex-shrink-0" />
               <span>Zero Student PII On-Chain Guarantee</span>
             </div>
           </div>
@@ -83,14 +83,14 @@ export function PublicFooter() {
             <h4 className="text-xs font-bold uppercase tracking-wider text-white mb-4">
               Academic Context
             </h4>
-            <div className="space-y-2 text-xs leading-relaxed text-slate-400">
+            <div className="space-y-2 text-xs leading-relaxed text-zinc-400">
               <p>
-                <strong className="text-slate-200">Target Network:</strong> Ethereum Sepolia Testnet (Chain ID: 11155111) & Hardhat Local (31337).
+                <strong className="text-zinc-200">Target Network:</strong> Ethereum Sepolia Testnet (Chain ID: 11155111) & Hardhat Local (31337).
               </p>
               <p>
-                <strong className="text-slate-200">Project Stage:</strong> SIWES Industrial Training MVP & Final Year Project (FYP) Evolution.
+                <strong className="text-zinc-200">Project Stage:</strong> SIWES Industrial Training MVP & Final Year Project (FYP) Evolution.
               </p>
-              <p className="pt-1 text-[11px] text-slate-500">
+              <p className="pt-1 text-[11px] text-zinc-500">
                 Institutional names and credentials presented are synthetic demonstration data for evaluation.
               </p>
             </div>
@@ -98,22 +98,22 @@ export function PublicFooter() {
         </div>
 
         {/* Bottom Bar */}
-        <div className="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+        <div className="mt-12 pt-6 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500">
           <div>
             VeriCred &copy; {new Date().getFullYear()} &mdash; Verified Credentials. Trusted Futures.
           </div>
           <div className="flex items-center space-x-6">
-            <Link href="/docs" className="hover:text-slate-300 transition">
+            <Link href="/docs" className="hover:text-zinc-300 transition">
               Security Model
             </Link>
-            <Link href="/docs" className="hover:text-slate-300 transition">
+            <Link href="/docs" className="hover:text-zinc-300 transition">
               Privacy & Zero-PII
             </Link>
             <a
               href="https://github.com/itzsoftwaredevops-sys/VeriCred"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center hover:text-slate-300 transition"
+              className="inline-flex items-center hover:text-zinc-300 transition"
             >
               <Github className="w-3.5 h-3.5 mr-1" />
               Repository

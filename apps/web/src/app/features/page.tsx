@@ -131,7 +131,7 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#05081b] text-slate-100 cyber-bg-radial">
+    <div className="min-h-screen flex flex-col bg-black text-slate-100 cyber-bg-radial">
       <PublicHeader />
 
       <main className="flex-1 py-12 lg:py-20">
