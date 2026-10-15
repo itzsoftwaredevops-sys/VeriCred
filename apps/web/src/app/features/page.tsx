@@ -4,304 +4,340 @@ import React from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
+import { Credential3DPedestal, Laptop3DIllustration } from '../../components/cyber-3d-illustrations';
 import {
   ShieldCheck,
-  Award,
+  Zap,
+  Users,
   Lock,
-  Search,
-  FileCheck,
-  CheckCircle2,
-  Building,
-  KeyRound,
   FileText,
-  RotateCw,
-  QrCode,
-  AlertTriangle,
+  Building2,
+  Boxes,
+  Database,
+  Code2,
+  CheckCircle2,
+  Shield,
+  Layers,
   Sparkles,
   ArrowRight,
-  Database,
-  Cpu,
-  Fingerprint,
 } from 'lucide-react';
 
 export default function FeaturesPage() {
-  const implementedFeatures = [
+  const featureCards = [
     {
-      title: 'Deterministic RFC 8785 JSON Canonicalization',
-      status: 'Implemented',
-      category: 'Cryptographic Core',
-      description:
-        'Standardizes JSON key ordering lexicographically by UTF-16 code units and normalizes whitespace. Ensures that field reordering or formatting differences never generate false hash mismatches.',
-      icon: Fingerprint,
-      tags: ['RFC 8785', 'JSON-LD', 'Deterministic'],
-    },
-    {
-      title: 'SHA-256 Integrity Fingerprinting',
-      status: 'Implemented',
-      category: 'Cryptographic Core',
-      description:
-        'Computes a 32-byte cryptographic digest over the canonical credential payload. Even a 1-character modification in recipient name, degree class, or GPA completely mutates the resulting hash.',
+      id: 'auth',
+      title: 'Secure Authentication',
       icon: Lock,
-      tags: ['SHA-256', '32-Byte Commitment', 'Collision Resistant'],
+      iconBg: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+      description:
+        'JWT-based authentication with refresh tokens, role-based access control and encrypted passwords.',
+      checkpoints: [
+        'JWT & Refresh Tokens',
+        'Role-Based Access Control',
+        'Secure Password Hashing',
+      ],
     },
     {
-      title: 'Zero-PII On-Chain Anchoring (Ethereum Sepolia)',
-      status: 'Implemented',
-      category: 'Blockchain Ledger',
-      description:
-        'Smart contracts deployed on Ethereum Sepolia and local Hardhat record only the 32-byte hash commitment and issuing wallet. Student PII is strictly preserved off-chain in encrypted storage.',
-      icon: Cpu,
-      tags: ['Sepolia Testnet', 'VeriCredRegistry.sol', 'Zero PII'],
-    },
-    {
-      title: 'Backend Relayer Pattern (Zero-Gas UX)',
-      status: 'Implemented',
-      category: 'User Experience',
-      description:
-        'University registrars can issue and anchor credentials with a single click without browser wallet extensions (MetaMask), personal gas funds, or private key management.',
-      icon: RotateCw,
-      tags: ['Ethers.js v6', 'Automated Nonces', 'Gas Sponsoring'],
-    },
-    {
-      title: 'Independent 4-Point Public Verification',
-      status: 'Implemented',
-      category: 'Verification',
-      description:
-        'Public verifiers can independently verify credentials across 4 dimensions: University Existence, Data Integrity, Blockchain Proof, and Lifecycle Status without creating an account.',
-      icon: ShieldCheck,
-      tags: ['Zero-Auth', 'Real-Time Audit', 'Sub-2s Latency'],
-    },
-    {
-      title: 'Real-Time Credential Lifecycle State Machine',
-      status: 'Implemented',
-      category: 'Governance',
-      description:
-        'Manages transition between DRAFT, ACTIVE, SUSPENDED, and permanently REVOKED states. Suspensions and revocations require mandatory administrative justification reasons and sync on-chain.',
-      icon: Award,
-      tags: ['State Machine', 'On-Chain Sync', 'Reason Tracking'],
-    },
-    {
-      title: 'Zero-PII High-Resolution QR Code Engine',
-      status: 'Implemented',
-      category: 'Presentation',
-      description:
-        'Generates scannable PNG QR codes linking directly to public verification URLs. The QR contains zero embedded student PII, preventing eavesdropping from physical document scans.',
-      icon: QrCode,
-      tags: ['PNG Data URLs', 'Mobile Camera Ready', 'Privacy Safe'],
-    },
-    {
-      title: 'Role-Based Access Control & Multi-Tenancy',
-      status: 'Implemented',
-      category: 'Security',
-      description:
-        'Hierarchical authorization for SUPER_ADMIN, INSTITUTION_ADMIN, ISSUER, and STUDENT. Server-side institution boundary guards enforce strict multi-tenant isolation.',
-      icon: KeyRound,
-      tags: ['RBAC', 'Tenant Isolation', 'Prisma Scoping'],
-    },
-    {
-      title: 'Forensic Audit Logging & Token Rotation',
-      status: 'Implemented',
-      category: 'Compliance',
-      description:
-        'Immutable audit logs record authentication events, issuance, anchoring, and lifecycle updates with client IP and user agent. Single-use refresh token rotation with automated reuse detection.',
+      id: 'cred-mgmt',
+      title: 'Credential Management',
       icon: FileText,
-      tags: ['Immutable Trail', 'Reuse Detection', 'STRIDE Hardened'],
-    },
-  ];
-
-  const plannedResearchFeatures = [
-    {
-      title: 'W3C Verifiable Credentials Data Model v2.0',
-      status: 'Planned FYP Research',
-      category: 'Self-Sovereign Identity',
+      iconBg: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
       description:
-        'Migration from structured JSON payloads to the W3C VC 2.0 specification with cryptographic proof suites (Ed25519Signature2020) and JSON-LD contexts.',
-      icon: Sparkles,
-      tags: ['W3C VC v2.0', 'JSON-LD', 'Standards Compliant'],
+        'Issue, manage and track academic credentials with a complete lifecycle and audit trail.',
+      checkpoints: [
+        'Credential Creation & Issuance',
+        'Lifecycle Management (Draft → Active → ...)',
+        'Audit Events & Logs',
+      ],
     },
     {
-      title: 'Decentralized Identifiers (DIDs)',
-      status: 'Planned FYP Research',
-      category: 'Self-Sovereign Identity',
+      id: 'crypto',
+      title: 'Cryptographic Integrity',
+      icon: ShieldCheck,
+      iconBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
       description:
-        'Assigning students sovereign DIDs (e.g. did:key or did:ethr) allowing graduates to hold credentials in self-custodial mobile identity wallets.',
-      icon: Fingerprint,
-      tags: ['did:ethr', 'did:key', 'Self-Custody'],
+        'Deterministic hashing using RFC 8785 canonicalization and SHA-256 for tamper-evident credentials.',
+      checkpoints: [
+        'RFC 8785 Canonical JSON',
+        'SHA-256 Hashing',
+        'Tamper Detection',
+      ],
     },
     {
-      title: 'Zero-Knowledge Proofs for Selective Disclosure (Circom & zk-SNARKs)',
-      status: 'Planned FYP Research',
-      category: 'Advanced Cryptography',
+      id: 'institution',
+      title: 'Institution Management',
+      icon: Building2,
+      iconBg: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30',
       description:
-        'Using Groth16 arithmetic circuits to allow graduates to prove conditions (e.g. GPA >= 3.50 or Degree Awarded) without revealing full transcript courses or birthdates.',
-      icon: Lock,
-      tags: ['Circom', 'zk-SNARKs', 'Selective Disclosure'],
+        'Manage institutions, issuers and authorized users with complete data isolation.',
+      checkpoints: [
+        'Institution Registration',
+        'Isolated Data Access',
+        'Multi-Tenant Architecture',
+      ],
     },
     {
-      title: 'ERC-5192 Minimal Soulbound Tokens (SBTs)',
-      status: 'Planned FYP Research',
-      category: 'Web3 Standards',
+      id: 'user-mgmt',
+      title: 'User Management',
+      icon: Users,
+      iconBg: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
       description:
-        'Non-transferable on-chain tokens representing degrees tied indelibly to recipient sovereign wallets with hard-revert transfer guards.',
-      icon: Award,
-      tags: ['ERC-5192', 'Non-Transferable', 'Soulbound'],
+        'Create and manage users with defined roles and permissions.',
+      checkpoints: [
+        'Multiple User Roles',
+        'Permission Controls',
+        'User Activity Tracking',
+      ],
+    },
+    {
+      id: 'blockchain',
+      title: 'Blockchain Integration',
+      icon: Boxes,
+      iconBg: 'bg-violet-500/10 text-violet-400 border-violet-500/30',
+      description:
+        'Leverage Ethereum and Hardhat for transparent and verifiable credential anchoring.',
+      checkpoints: [
+        'Ethereum Sepolia (planned)',
+        'Smart Contract Support (planned)',
+        'Backend Relayer Architecture (in progress)',
+      ],
+    },
+    {
+      id: 'database',
+      title: 'Reliable Database',
+      icon: Database,
+      iconBg: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
+      description:
+        'PostgreSQL with Prisma ORM for secure and efficient data storage and management.',
+      checkpoints: [
+        'PostgreSQL Database',
+        'Prisma ORM',
+        'Data Integrity & Backup',
+      ],
+    },
+    {
+      id: 'modern-web',
+      title: 'Modern Web Experience',
+      icon: Code2,
+      iconBg: 'bg-pink-500/10 text-pink-400 border-pink-500/30',
+      description:
+        'Built with React, TypeScript and modern web technologies for a seamless experience.',
+      checkpoints: [
+        'Responsive Design',
+        'Fast Performance',
+        'Intuitive User Interface',
+      ],
     },
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#05081b] text-slate-100 cyber-bg-radial">
       <PublicHeader />
 
-      <main className="flex-1 py-16 lg:py-20">
-        <div className="container mx-auto px-4 max-w-6xl">
-          {/* Header */}
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-2 block">
-              Platform Architecture & Capabilities
-            </span>
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 dark:text-white mb-4">
-              VeriCred Feature Specifications
-            </h1>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-              Transparent breakdown of fully operational SIWES MVP features versus planned Final Year Project (FYP) academic research extensions.
-            </p>
-          </div>
-
-          {/* Section 1: Implemented Features */}
-          <div className="mb-20">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-950 flex items-center justify-center text-emerald-600">
-                <CheckCircle2 className="w-5 h-5" />
+      <main className="flex-1 py-12 lg:py-20">
+        <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+          
+          {/* HERO SECTION */}
+          <div className="grid lg:grid-cols-12 gap-10 items-center mb-20 lg:mb-24">
+            
+            {/* Left Content */}
+            <div className="lg:col-span-5 space-y-6">
+              <div className="inline-flex items-center space-x-2 text-xs font-bold tracking-widest text-cyan-400 uppercase">
+                <span>OUR FEATURES</span>
+                <span className="w-8 h-[2px] bg-cyan-400" />
               </div>
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                  Operational Core Features (SIWES MVP)
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Fully implemented, covered by 100 passing automated unit/integration tests and verified in live demonstrations.
-                </p>
-              </div>
-            </div>
 
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {implementedFeatures.map((feat, idx) => {
-                const Icon = feat.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="p-6 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 shadow-sm flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 flex items-center justify-center text-blue-600">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
-                          {feat.status}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider block mb-1">
-                        {feat.category}
-                      </span>
-                      <h3 className="font-bold text-base text-slate-900 dark:text-white mb-2">
-                        {feat.title}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                        {feat.description}
-                      </p>
-                    </div>
+              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
+                Everything you need for{' '}
+                <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500 bg-clip-text text-transparent">
+                  secu.re credential verification
+                </span>
+              </h1>
 
-                    <div className="pt-3 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap gap-1.5">
-                      {feat.tags.map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Section 2: Planned FYP Research Features */}
-          <div className="mb-16">
-            <div className="flex items-center space-x-3 mb-8">
-              <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-950 flex items-center justify-center text-purple-600">
-                <Sparkles className="w-5 h-5" />
-              </div>
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white">
-                  Planned FYP Academic Extensions
-                </h2>
-                <p className="text-xs text-slate-500">
-                  Targeted for thesis implementation, formal cryptographic proof verification, and academic publication.
-                </p>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-6">
-              {plannedResearchFeatures.map((feat, idx) => {
-                const Icon = feat.icon;
-                return (
-                  <div
-                    key={idx}
-                    className="p-6 rounded-2xl border border-dashed border-purple-300 dark:border-purple-800 bg-purple-50/40 dark:bg-purple-950/20 flex flex-col justify-between"
-                  >
-                    <div>
-                      <div className="flex items-center justify-between mb-4">
-                        <div className="w-10 h-10 rounded-xl bg-purple-100 dark:bg-purple-900/40 flex items-center justify-center text-purple-600">
-                          <Icon className="w-5 h-5" />
-                        </div>
-                        <span className="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 dark:bg-purple-900/60 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                          {feat.status}
-                        </span>
-                      </div>
-                      <span className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 uppercase tracking-wider block mb-1">
-                        {feat.category}
-                      </span>
-                      <h3 className="font-bold text-base text-slate-900 dark:text-white mb-2">
-                        {feat.title}
-                      </h3>
-                      <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed mb-4">
-                        {feat.description}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-purple-200/60 dark:border-purple-900/50 flex flex-wrap gap-1.5">
-                      {feat.tags.map((tag, tIdx) => (
-                        <span
-                          key={tIdx}
-                          className="text-[10px] font-mono px-2 py-0.5 rounded bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300"
-                        >
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Bottom CTA */}
-          <div className="p-8 rounded-2xl bg-blue-600 text-white text-center sm:text-left flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md">
-            <div>
-              <h3 className="text-xl font-bold mb-1">Ready to test the 4-Point Verification Protocol?</h3>
-              <p className="text-xs text-blue-100 max-w-xl">
-                Experience instant tamper detection and blockchain proof in our public verifier engine.
+              <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-lg">
+                VeriCred combines blockchain technology, cryptography and modern software engineering to provide a trusted, transparent and efficient academic credential verification network.
               </p>
+
+              <div className="pt-2">
+                <Link
+                  href="/register"
+                  className="inline-flex items-center px-6 py-3 text-xs font-bold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 rounded-xl shadow-lg shadow-blue-500/25 hover:opacity-95 transition"
+                >
+                  <span>Explore Platform</span>
+                  <ArrowRight className="w-4 h-4 ml-2" />
+                </Link>
+              </div>
             </div>
-            <Link
-              href="/verify"
-              className="px-6 py-3 bg-white text-blue-600 font-semibold rounded-xl text-sm hover:bg-blue-50 transition shadow-sm flex-shrink-0"
-            >
-              Open Public Verifier
-            </Link>
+
+            {/* Center 3D Pedestal Graphic */}
+            <div className="lg:col-span-4 flex justify-center">
+              <Credential3DPedestal className="scale-105" />
+            </div>
+
+            {/* Right Side Highlights */}
+            <div className="lg:col-span-3 space-y-6">
+              
+              {/* Highlight 1 */}
+              <div className="flex items-start space-x-4">
+                <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white mb-1">Tamper-Proof</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Immutable records on blockchain technology
+                  </p>
+                </div>
+              </div>
+
+              {/* Highlight 2 */}
+              <div className="flex items-start space-x-4">
+                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 flex-shrink-0">
+                  <Zap className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white mb-1">Instant Verification</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    Verify credentials in seconds, anytime, anywhere.
+                  </p>
+                </div>
+              </div>
+
+              {/* Highlight 3 */}
+              <div className="flex items-start space-x-4">
+                <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 flex-shrink-0">
+                  <Users className="w-6 h-6" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold text-white mb-1">Builds Trust</h3>
+                  <p className="text-xs text-slate-400 leading-relaxed">
+                    For institutions, employers and individuals.
+                  </p>
+                </div>
+              </div>
+
+            </div>
           </div>
+
+          {/* 8 FEATURE CARDS GRID (2 Rows of 4 Cards) */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20 lg:mb-24">
+            {featureCards.map((card) => {
+              const Icon = card.icon;
+              return (
+                <div
+                  key={card.id}
+                  className="p-6 rounded-3xl bg-[#090f2d]/85 backdrop-blur-xl border border-slate-800/80 hover:border-cyan-500/40 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.15)] transition flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Icon */}
+                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-5 ${card.iconBg}`}>
+                      <Icon className="w-6 h-6" />
+                    </div>
+
+                    {/* Title */}
+                    <h3 className="text-base font-bold text-white mb-2.5">
+                      {card.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-xs text-slate-400 leading-relaxed mb-6">
+                      {card.description}
+                    </p>
+                  </div>
+
+                  {/* Checkpoints */}
+                  <div className="pt-4 border-t border-slate-800/80 space-y-2">
+                    {card.checkpoints.map((pt, idx) => (
+                      <div key={idx} className="flex items-center space-x-2 text-xs text-slate-300">
+                        <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+                        <span className="text-[11px] font-medium">{pt}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* BOTTOM BANNER: "WHY VERICRED?" */}
+          <div className="rounded-3xl bg-gradient-to-r from-[#091136] via-[#0d1645] to-[#120f38] border border-slate-800 p-8 sm:p-12 relative overflow-hidden">
+            {/* Ambient Back Glow */}
+            <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="grid lg:grid-cols-12 gap-8 items-center">
+              
+              {/* Left Column: Why VeriCred text */}
+              <div className="lg:col-span-5 space-y-4">
+                <div className="flex items-center space-x-3">
+                  <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
+                    <Shield className="w-6 h-6" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 block">
+                      WHY VERICRED?
+                    </span>
+                    <h3 className="text-xl sm:text-2xl font-bold text-white">
+                      More than just verification
+                    </h3>
+                  </div>
+                </div>
+
+                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                  VeriCred isn&apos;t just a platform &mdash; it&apos;s a step towards a more transparent, secure and trustworthy academic future. By combining blockchain, cryptography and modern technology, we&apos;re building a system that protects the value of education and gives confidence to everyone.
+                </p>
+              </div>
+
+              {/* Middle Column: Stats / Indicators */}
+              <div className="lg:col-span-3 space-y-4 py-2 border-y lg:border-y-0 lg:border-x border-slate-800/80 lg:px-6">
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-cyan-400 flex items-center justify-center">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-white">100%</div>
+                    <div className="text-[11px] text-slate-400">Data Integrity</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
+                    <Zap className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-white">Real-time</div>
+                    <div className="text-[11px] text-slate-400">Verification</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
+                    <Boxes className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-white">Decentralized</div>
+                    <div className="text-[11px] text-slate-400">Architecture</div>
+                  </div>
+                </div>
+
+                <div className="flex items-center space-x-3">
+                  <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center">
+                    <Sparkles className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <div className="text-xs font-bold text-white">Future-Ready</div>
+                    <div className="text-[11px] text-slate-400">Technology</div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Column: 3D Laptop Graphic */}
+              <div className="lg:col-span-4 flex justify-center">
+                <Laptop3DIllustration />
+              </div>
+
+            </div>
+          </div>
+
         </div>
       </main>
 

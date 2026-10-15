@@ -4,29 +4,31 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
+import { VeriCredLogo } from './vericred-logo';
 import {
-  ShieldCheck,
   Search,
-  LayoutDashboard,
   Menu,
   X,
-  FileCode2,
-  BookOpen,
-  Tag,
-  KeyRound,
-  UserPlus,
+  Sun,
+  LayoutDashboard,
+  ArrowRight,
 } from 'lucide-react';
 
-export function PublicHeader() {
+interface PublicHeaderProps {
+  showSearch?: boolean;
+}
+
+export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { label: 'Verify Credential', href: '/verify', icon: Search },
-    { label: 'Features', href: '/features', icon: FileCode2 },
-    { label: 'Documentation', href: '/docs', icon: BookOpen },
-    { label: 'Pilot / Plans', href: '/pricing', icon: Tag },
+    { label: 'Home', href: '/' },
+    { label: 'Features', href: '/features' },
+    { label: 'Documentation', href: '/docs' },
+    { label: 'Pricing', href: '/pricing' },
+    { label: 'About', href: '/features#about' },
   ];
 
   const isActive = (href: string) => {
@@ -35,136 +37,131 @@ export function PublicHeader() {
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
-      <div className="container mx-auto px-4 h-16 flex items-center justify-between">
-        {/* Brand */}
-        <Link href="/" className="flex items-center space-x-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-blue-600 flex items-center justify-center text-white shadow-sm group-hover:bg-blue-700 transition">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <span className="font-bold text-xl tracking-tight text-slate-900 dark:text-white">
-            Veri<span className="text-blue-600">Cred</span>
-          </span>
-          <span className="hidden sm:inline-block text-[10px] font-semibold tracking-wider uppercase px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">
-            Network
-          </span>
-        </Link>
+    <header className="sticky top-0 z-50 bg-[#05081b]/85 backdrop-blur-xl border-b border-slate-800/80">
+      <div className="container mx-auto px-4 lg:px-8 h-20 flex items-center justify-between">
+        {/* Brand Logo */}
+        <div className="flex-shrink-0">
+          <VeriCredLogo size="md" />
+        </div>
 
-        {/* Desktop Nav */}
-        <nav className="hidden md:flex items-center space-x-1 lg:space-x-2">
+        {/* Center Desktop Navigation */}
+        <nav className="hidden md:flex items-center space-x-1 lg:space-x-6">
           {navLinks.map((item) => {
-            const Icon = item.icon;
             const active = isActive(item.href);
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`inline-flex items-center px-3 py-2 text-sm font-medium rounded-lg transition ${
+                className={`relative px-3 py-2 text-sm font-medium transition-colors ${
                   active
-                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60'
+                    ? 'text-white'
+                    : 'text-slate-300 hover:text-white'
                 }`}
               >
-                <Icon className="w-4 h-4 mr-1.5 opacity-70" />
                 {item.label}
+                {active && (
+                  <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full shadow-[0_0_8px_rgba(6,182,212,0.8)]" />
+                )}
               </Link>
             );
           })}
         </nav>
 
-        {/* Action Buttons */}
-        <div className="hidden sm:flex items-center space-x-3">
+        {/* Right Actions */}
+        <div className="hidden sm:flex items-center space-x-3.5">
+          {showSearch && (
+            <div className="relative flex items-center">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
+              <input
+                type="text"
+                placeholder="Search documentation..."
+                className="w-56 pl-9 pr-12 py-1.5 bg-[#0b102b] border border-slate-700/70 rounded-xl text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-cyan-500/80 transition"
+              />
+              <span className="absolute right-2.5 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-[10px] font-mono text-slate-400">
+                Ctrl + K
+              </span>
+            </div>
+          )}
+
+          {showSearch && (
+            <button
+              type="button"
+              className="p-2 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800/60 transition"
+              title="Toggle Theme"
+            >
+              <Sun className="w-4 h-4" />
+            </button>
+          )}
+
           {isAuthenticated && user ? (
             <Link
               href="/dashboard"
-              className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition"
+              className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 rounded-xl shadow-lg shadow-blue-600/30 transition"
             >
-              <LayoutDashboard className="w-4 h-4 mr-1.5" />
-              Portal Dashboard
+              <LayoutDashboard className="w-3.5 h-3.5 mr-1.5" />
+              Dashboard
             </Link>
           ) : (
             <>
               <Link
                 href="/login"
-                className="inline-flex items-center px-3.5 py-2 text-sm font-medium text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 transition"
+                className="px-4 py-2 text-xs font-medium text-slate-200 hover:text-white border border-slate-700/80 hover:border-slate-500 rounded-xl transition"
               >
-                <KeyRound className="w-4 h-4 mr-1.5" />
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition"
+                className="px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 hover:opacity-95 rounded-xl shadow-lg shadow-blue-500/25 transition"
               >
-                <UserPlus className="w-4 h-4 mr-1.5" />
                 Create Account
               </Link>
             </>
           )}
         </div>
 
-        {/* Mobile menu trigger */}
+        {/* Mobile menu button */}
         <button
           type="button"
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="md:hidden p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
-          aria-label="Toggle navigation menu"
+          className="md:hidden p-2 text-slate-300 hover:text-white rounded-lg"
+          aria-label="Toggle menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
         </button>
       </div>
 
-      {/* Mobile Menu Dropdown */}
+      {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 pt-2 pb-6 space-y-2">
-          {navLinks.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item.href);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center px-3 py-2.5 rounded-lg text-sm font-medium ${
-                  active
-                    ? 'text-blue-600 bg-blue-50 dark:bg-blue-950/50'
-                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800'
-                }`}
-              >
-                <Icon className="w-4 h-4 mr-2 text-slate-500" />
-                {item.label}
-              </Link>
-            );
-          })}
-          <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col gap-2">
-            {isAuthenticated && user ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full flex items-center justify-center py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg"
-              >
-                <LayoutDashboard className="w-4 h-4 mr-1.5" />
-                Portal Dashboard
-              </Link>
-            ) : (
-              <>
-                <Link
-                  href="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 rounded-lg"
-                >
-                  <KeyRound className="w-4 h-4 mr-1.5" />
-                  Sign In
-                </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full flex items-center justify-center py-2.5 text-sm font-medium text-white bg-blue-600 rounded-lg"
-                >
-                  <UserPlus className="w-4 h-4 mr-1.5" />
-                  Create Account
-                </Link>
-              </>
-            )}
+        <div className="md:hidden bg-[#070b22] border-b border-slate-800 px-4 py-5 space-y-3">
+          {navLinks.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={() => setMobileMenuOpen(false)}
+              className={`block px-3 py-2 rounded-lg text-sm font-medium ${
+                isActive(item.href)
+                  ? 'text-cyan-400 bg-cyan-950/30'
+                  : 'text-slate-300 hover:bg-slate-800/40'
+              }`}
+            >
+              {item.label}
+            </Link>
+          ))}
+          <div className="pt-3 border-t border-slate-800 flex flex-col space-y-2">
+            <Link
+              href="/login"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full text-center py-2 text-xs font-semibold text-slate-300 border border-slate-700 rounded-xl"
+            >
+              Sign In
+            </Link>
+            <Link
+              href="/register"
+              onClick={() => setMobileMenuOpen(false)}
+              className="w-full text-center py-2 text-xs font-semibold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 rounded-xl"
+            >
+              Create Account
+            </Link>
           </div>
         </div>
       )}
