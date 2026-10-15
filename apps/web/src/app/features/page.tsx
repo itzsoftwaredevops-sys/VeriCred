@@ -150,7 +150,7 @@ export default function FeaturesPage() {
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
                 Everything you need for{' '}
                 <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500 bg-clip-text text-transparent">
-                  secu.re credential verification
+                  secure credential verification
                 </span>
               </h1>
 
