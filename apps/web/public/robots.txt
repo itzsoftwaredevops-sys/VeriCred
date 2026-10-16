@@ -1,4 +1,25 @@
 User-agent: *
 Allow: /
+Allow: /about
+Allow: /features
+Allow: /docs
+Allow: /pricing
+Allow: /institutions
+Allow: /verify
+Allow: /credentials/demo
+Allow: /register
+Allow: /login
+Allow: /google*.html
+
+# Keep internal administrative dashboards and private management routes out of search results
+Disallow: /dashboard
+Disallow: /dashboard/
+Disallow: /settings
+Disallow: /settings/
+Disallow: /users
+Disallow: /users/
+Disallow: /audit
+Disallow: /audit/
+Disallow: /credentials/new
 
 Sitemap: https://vericred.web.app/sitemap.xml

@@ -81,7 +81,7 @@ export const metadata: Metadata = {
     images: ["/logo-full.png"],
   },
   verification: {
-    google: "google-site-verification=vericred-web-app-indexing-2026",
+    google: "googlec4f8a539da09158f",
   },
   robots: {
     index: true,
@@ -168,7 +168,8 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="google-site-verification" content="vericred-web-app-indexing-2026" />
+        <meta name="google-site-verification" content="googlec4f8a539da09158f" />
+        <meta name="google-site-verification" content="c4f8a539da09158f" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
