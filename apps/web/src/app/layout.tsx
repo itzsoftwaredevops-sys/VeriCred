@@ -12,20 +12,31 @@ export const metadata: Metadata = {
     template: "%s | VeriCred",
   },
   description:
-    "Decentralized academic credential platform. Tamper-evident issuance, RFC 8785 canonicalization, Zero-PII privacy, and Ethereum Sepolia blockchain anchoring.",
+    "VeriCred is a decentralized academic credential platform engineered to eradicate diploma fraud. Powered by RFC 8785 deterministic canonicalization, Zero-PII cryptographic hashing, and Ethereum Sepolia smart contract anchoring.",
   applicationName: "VeriCred",
-  authors: [{ name: "Abdulganiyyu Mustapha Muhammad" }],
+  authors: [{ name: "Abdulganiyyu Mustapha Muhammad", url: "https://github.com/itzsoftwaredevops-sys" }],
+  creator: "Abdulganiyyu Mustapha Muhammad",
+  publisher: "VeriCred Architecture Team",
+  alternates: {
+    canonical: "https://vericred.web.app",
+  },
   keywords: [
     "VeriCred",
+    "VeriCred app",
+    "VeriCred web app",
+    "vericred.web.app",
     "Academic Credentials",
     "Degree Verification",
-    "Blockchain Verification",
-    "Zero-PII",
-    "RFC 8785",
-    "Ethereum Sepolia",
-    "FUTA",
-    "Smart Contracts",
+    "Blockchain Verification Nigeria",
+    "Decentralized Academic Credentials",
+    "Zero-PII Verification",
+    "RFC 8785 Canonicalization",
+    "Ethereum Sepolia Smart Contracts",
+    "FUTA Degree Verification",
+    "Federal University Dutse",
     "Diploma Authenticity",
+    "Cryptographic Degree Audit",
+    "Abdulganiyyu Mustapha Muhammad",
   ],
   manifest: "/manifest.json",
   icons: {
@@ -46,7 +57,7 @@ export const metadata: Metadata = {
     siteName: "VeriCred",
     title: "VeriCred — Verified Credentials. Trusted Futures.",
     description:
-      "Decentralized academic credential issuance and zero-PII verification anchored to the Ethereum blockchain.",
+      "Decentralized academic credential platform. Instant, zero-auth degree verification with RFC 8785 canonicalization and Ethereum blockchain anchoring.",
     images: [
       {
         url: "/logo-full.png",
@@ -66,8 +77,11 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "VeriCred — Verified Credentials. Trusted Futures.",
     description:
-      "Decentralized academic credential issuance and zero-PII verification anchored to the Ethereum blockchain.",
+      "Decentralized academic credential platform. Instant, zero-auth degree verification with RFC 8785 canonicalization and Ethereum blockchain anchoring.",
     images: ["/logo-full.png"],
+  },
+  verification: {
+    google: "google-site-verification=vericred-web-app-indexing-2026",
   },
   robots: {
     index: true,
@@ -100,17 +114,50 @@ export default function RootLayout({
           "url": "https://vericred.web.app/logo-full.png",
           "caption": "VeriCred Logo"
         },
-        "sameAs": ["https://github.com/itzsoftwaredevops-sys/VeriCred"]
+        "description": "Decentralized academic credential platform eradicating diploma fraud through blockchain anchoring.",
+        "founder": {
+          "@type": "Person",
+          "name": "Abdulganiyyu Mustapha Muhammad"
+        },
+        "sameAs": [
+          "https://github.com/itzsoftwaredevops-sys/VeriCred",
+          "https://vericred.web.app"
+        ]
       },
       {
         "@type": "WebSite",
         "@id": "https://vericred.web.app/#website",
         "url": "https://vericred.web.app",
         "name": "VeriCred",
-        "description": "Decentralized academic credential issuance and zero-PII public verification anchored to the blockchain.",
+        "description": "Decentralized academic credential issuance and zero-PII public verification anchored to Ethereum blockchain.",
         "publisher": {
           "@id": "https://vericred.web.app/#organization"
+        },
+        "potentialAction": {
+          "@type": "SearchAction",
+          "target": "https://vericred.web.app/verify/{search_term_string}",
+          "query-input": "required name=search_term_string"
         }
+      },
+      {
+        "@type": "SoftwareApplication",
+        "@id": "https://vericred.web.app/#software",
+        "name": "VeriCred Academic Verification Platform",
+        "operatingSystem": "All Web Browsers",
+        "applicationCategory": "EducationalApplication",
+        "url": "https://vericred.web.app",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "featureList": [
+          "Zero-PII On-Chain Commitment",
+          "RFC 8785 Deterministic Canonicalization",
+          "Ethereum Sepolia Smart Contract Anchoring",
+          "Instant Public QR Verification",
+          "Accredited Registrar Portal"
+        ]
       }
     ]
   };
@@ -121,6 +168,7 @@ export default function RootLayout({
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <meta name="google-site-verification" content="vericred-web-app-indexing-2026" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}

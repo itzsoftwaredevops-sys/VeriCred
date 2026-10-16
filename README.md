@@ -1,5 +1,8 @@
 # VeriCred — Decentralized Academic Credential Issuance & Verification Platform
 
+[![Live Web Application](https://img.shields.io/badge/Production%20Live%20App-vericred.web.app-06B6D4?style=for-the-badge&logo=firebase&logoColor=white)](https://vericred.web.app)
+[![Official Website](https://img.shields.io/badge/Official%20Website-https%3A%2F%2Fvericred.web.app-22C55E?style=for-the-badge)](https://vericred.web.app)
+
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)]()
 [![Tests](https://img.shields.io/badge/tests-100%2F100%20passing-success.svg)]()
 [![Solidity](https://img.shields.io/badge/Solidity-^0.8.24-363636.svg?logo=solidity)]()
@@ -10,6 +13,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.4-3178C6.svg?logo=typescript)]()
 [![License](https://img.shields.io/badge/License-MIT-green.svg)]()
 
+> **Live Production Portal**: [https://vericred.web.app](https://vericred.web.app)  
 > **VeriCred** is an enterprise-grade decentralized academic credential platform engineered to eradicate diploma fraud. Built for a **SIWES MVP** defense and engineered to evolve into a **Final Year Project (FYP)**, VeriCred combines **RFC 8785 deterministic JSON canonicalization**, **SHA-256 cryptographic fingerprinting**, and **Ethereum smart contracts** to enable independent, real-time public credential verification while strictly enforcing **Zero Student PII On-Chain**.
 
 ---
@@ -139,7 +143,7 @@ VeriCred/
 ### 2. Installation
 Clone the repository and install all monorepo dependencies:
 ```bash
-git clone https://github.com/your-username/VeriCred.git
+git clone https://github.com/itzsoftwaredevops-sys/VeriCred.git
 cd VeriCred
 npm install
 ```
