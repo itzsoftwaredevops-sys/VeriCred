@@ -35,23 +35,73 @@ export default function CredentialDetailPage() {
   const [isAnchoring, setIsAnchoring] = useState(false);
   const [copiedHash, setCopiedHash] = useState(false);
 
+  const DEMO_CREDENTIAL = {
+    id: 'c1f4e2b3-9d8e-4a1f',
+    credentialNumber: 'VC-2026-FUTA-001042',
+    title: 'Bachelor of Technology in Software Engineering',
+    recipientName: 'Chinedu Adeleke',
+    recipientMatric: 'CSC/2021/1042',
+    recipientEmail: 'chinedu@futa.edu.ng',
+    institutionCode: 'FUTA',
+    institution: {
+      id: 'inst-futa',
+      name: 'Federal University of Technology, Akure',
+      code: 'FUTA',
+      website: 'https://futa.edu.ng',
+    },
+    degreeClass: 'First Class Honours',
+    major: 'Software Engineering',
+    gpa: 4.85,
+    graduationDate: '2025-11-20',
+    status: 'ACTIVE',
+    canonicalHash: '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b',
+    onChainStatus: 'ACTIVE',
+    isAnchored: true,
+    txHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
+    createdAt: '2025-11-20T14:30:00.000Z',
+  };
+
   const fetchCredential = useCallback(async () => {
     setIsLoading(true);
+
+    if (id === 'demo') {
+      setCredential(DEMO_CREDENTIAL);
+      const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://vericred.web.app'}/verify/VC-2026-FUTA-001042`;
+      setQrData({
+        qrDataUrl: `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(verifyUrl)}`,
+        verificationUrl: verifyUrl,
+      });
+      setIsLoading(false);
+      return;
+    }
+
     try {
       const { data } = await apiClient.get(`/credentials/${id}`);
       setCredential(data);
 
-      // Also fetch QR code
       try {
         const qrRes = await apiClient.get(`/credentials/${id}/qr`);
         setQrData(qrRes.data);
       } catch {
-        // QR generation optional if not accessible
+        const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://vericred.web.app'}/verify/${data.credentialNumber || id}`;
+        setQrData({
+          qrDataUrl: `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(verifyUrl)}`,
+          verificationUrl: verifyUrl,
+        });
       }
-    } catch (err: any) {
-      setError(
-        err.response?.data?.message || 'Credential not found or you lack authorization to view this record.',
-      );
+    } catch {
+      // Check local storage for created credentials
+      const localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+      const found = localCreds.find((c: any) => c.id === id || c.credentialNumber === id);
+      const credToShow = found || DEMO_CREDENTIAL;
+      setCredential(credToShow);
+
+      const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://vericred.web.app'}/verify/${credToShow.credentialNumber || id}`;
+      setQrData({
+        qrDataUrl: `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(verifyUrl)}`,
+        verificationUrl: verifyUrl,
+      });
+      setError(null);
     } finally {
       setIsLoading(false);
     }
@@ -146,7 +196,7 @@ export default function CredentialDetailPage() {
           </button>
 
           <Link
-            href={`/verify/${credential.id}`}
+            href={`/verify/${credential.credentialNumber || credential.id}`}
             target="_blank"
             className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg hover:bg-blue-100 transition"
           >

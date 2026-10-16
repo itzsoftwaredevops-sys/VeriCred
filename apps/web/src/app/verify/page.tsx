@@ -97,6 +97,13 @@ export default function VerifyLandingPage() {
               </button>
               <button
                 type="button"
+                onClick={() => handleSampleFill('VC-2025-001')}
+                className="px-2.5 py-1 rounded-lg bg-emerald-950/40 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-900/40 font-mono text-[11px] transition"
+              >
+                VC-2025-001 (FUD)
+              </button>
+              <button
+                type="button"
                 onClick={() => handleSampleFill('0xd6622b90a3c4ea4b446eb747bab076a9f6db3b1f45e71be0343aae98152a366f')}
                 className="px-2.5 py-1 rounded-lg bg-fuchsia-950/40 text-fuchsia-300 border border-fuchsia-500/30 hover:bg-fuchsia-900/40 font-mono text-[11px] transition"
               >
