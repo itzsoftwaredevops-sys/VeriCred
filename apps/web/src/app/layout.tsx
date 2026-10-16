@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     icon: [
       { url: "/favicon.ico", sizes: "any" },
       { url: "/favicon.png", type: "image/png", sizes: "512x512" },
-      { url: "/logo-icon.jpg", type: "image/jpeg" },
+      { url: "/logo-icon.png", type: "image/png" },
     ],
     shortcut: "/favicon.ico",
     apple: [
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
         alt: "VeriCred — Verified Credentials. Trusted Futures.",
       },
       {
-        url: "/logo-icon.jpg",
+        url: "/logo-icon.png",
         width: 512,
         height: 512,
         alt: "VeriCred 3D Hex Icon",

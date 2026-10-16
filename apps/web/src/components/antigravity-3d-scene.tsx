@@ -110,9 +110,9 @@ export function Antigravity3DScene() {
           {/* Main 3D Floating Hexagon Glass Artifact */}
           <div className="relative group p-2 rounded-3xl bg-gradient-to-tr from-cyan-500/25 via-blue-600/20 to-fuchsia-600/25 backdrop-blur-2xl border border-cyan-400/40 shadow-[0_20px_50px_rgba(0,0,0,0.8),0_0_40px_rgba(6,182,212,0.35)] transition-all duration-300">
             {/* The User's Official 3D Icon */}
-            <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden bg-[#040615] flex items-center justify-center p-2">
+            <div className="relative w-44 h-44 sm:w-52 sm:h-52 rounded-2xl overflow-hidden bg-transparent flex items-center justify-center p-2">
               <img
-                src="/logo-icon.jpg"
+                src="/logo-icon.png"
                 alt="VeriCred 3D Hologram"
                 className="w-full h-full object-contain rounded-xl drop-shadow-[0_10px_25px_rgba(6,182,212,0.5)] transform transition-transform duration-300 group-hover:scale-105"
               />
@@ -129,7 +129,7 @@ export function Antigravity3DScene() {
             <div className="mt-3 px-3 py-1.5 rounded-xl bg-slate-950/80 border border-cyan-500/30 flex items-center justify-between text-[11px] font-mono text-slate-300">
               <span className="flex items-center space-x-1.5">
                 <span className="w-2 h-2 rounded-full bg-cyan-400 animate-ping" />
-                <span className="text-cyan-300 font-semibold">ANTIGRAVITY 3D</span>
+                <span className="text-cyan-300 font-semibold">CANONICAL PROTOCOL 3D</span>
               </span>
               <span className="text-slate-400">TRACKING ON</span>
             </div>

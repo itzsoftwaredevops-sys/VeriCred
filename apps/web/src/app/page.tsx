@@ -74,7 +74,7 @@ export default function HomePage() {
                 {/* Floating Antigravity Pill */}
                 <div className="inline-flex items-center space-x-2.5 px-4 py-2 rounded-full bg-cyan-500/10 border border-cyan-400/30 text-cyan-300 text-xs font-semibold backdrop-blur-xl shadow-[0_0_20px_rgba(6,182,212,0.2)]">
                   <span className="w-2 h-2 rounded-full bg-cyan-400 animate-pulse" />
-                  <span className="tracking-widest uppercase font-mono text-[11px]">ANTIGRAVITY DESIGN SYSTEM</span>
+                  <span className="tracking-widest uppercase font-mono text-[11px]">DECENTRALIZED CREDENTIAL PROTOCOL</span>
                   <span className="w-1 h-1 rounded-full bg-slate-500" />
                   <span className="text-slate-300 font-normal">Ethereum Sepolia + RFC 8785</span>
                 </div>
@@ -526,7 +526,7 @@ export default function HomePage() {
               </h3>
             </div>
 
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
               <div className="p-5 rounded-2xl bg-[#070b22]/80 border border-slate-800/80 text-center hover:border-cyan-500/40 transition">
                 <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold mx-auto mb-2 text-xs">
                   FUTA
@@ -565,6 +565,17 @@ export default function HomePage() {
                   BUK
                 </div>
                 <div className="text-xs font-bold text-white">Bayero University, Kano</div>
+                <div className="text-[10px] text-emerald-400 mt-1 flex items-center justify-center">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
+                  Pilot Node Active
+                </div>
+              </div>
+
+              <div className="p-5 rounded-2xl bg-[#070b22]/80 border border-slate-800/80 text-center hover:border-cyan-500/40 transition">
+                <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 font-bold mx-auto mb-2 text-xs">
+                  FUD
+                </div>
+                <div className="text-xs font-bold text-white">Federal University Dutse</div>
                 <div className="text-[10px] text-emerald-400 mt-1 flex items-center justify-center">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 mr-1.5 animate-pulse" />
                   Pilot Node Active

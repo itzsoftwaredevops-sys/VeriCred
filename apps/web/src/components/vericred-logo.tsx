@@ -52,9 +52,9 @@ export function VeriCredLogo({
     <div className={`flex items-center space-x-3 select-none ${className}`}>
       {/* 3D Glowing Hexagonal Logo Icon from User Brand Asset */}
       <div className={`relative ${currentSize.iconSize} flex-shrink-0 rounded-xl overflow-hidden p-[1px] bg-gradient-to-tr from-cyan-400 via-blue-500 to-fuchsia-500 shadow-[0_0_15px_rgba(6,182,212,0.45)] group`}>
-        <div className="w-full h-full rounded-[11px] overflow-hidden bg-[#040615] relative flex items-center justify-center">
+        <div className="w-full h-full rounded-[11px] overflow-hidden bg-transparent relative flex items-center justify-center">
           <img
-            src="/logo-icon.jpg"
+            src="/logo-icon.png"
             alt="VeriCred Icon"
             width={currentSize.imgPx}
             height={currentSize.imgPx}

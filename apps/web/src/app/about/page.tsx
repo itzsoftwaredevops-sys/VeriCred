@@ -60,6 +60,7 @@ export default function AboutPage() {
     { name: 'University of Lagos', code: 'UNILAG', state: 'Lagos, Nigeria', active: true },
     { name: 'Ahmadu Bello University', code: 'ABU', state: 'Zaria, Nigeria', active: true },
     { name: 'Bayero University, Kano', code: 'BUK', state: 'Kano, Nigeria', active: true },
+    { name: 'Federal University Dutse', code: 'FUD', state: 'Jigawa, Nigeria', active: true },
   ];
 
   return (
