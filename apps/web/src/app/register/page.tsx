@@ -7,6 +7,7 @@ import { PublicHeader } from '../../components/public-header';
 import { VeriCredLogo } from '../../components/vericred-logo';
 import { Credential3DPedestal } from '../../components/cyber-3d-illustrations';
 import { ParallaxCard } from '../../components/parallax-card';
+import { GoogleSsoModal } from '../../components/google-sso-modal';
 import { apiClient } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
 import {
@@ -43,6 +44,7 @@ export default function RegisterPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isGoogleModalOpen, setIsGoogleModalOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
 
@@ -489,7 +491,7 @@ export default function RegisterPage() {
                 {/* Sign up with Google */}
                 <button
                   type="button"
-                  onClick={() => alert('Google authentication service ready for institutional SSO.')}
+                  onClick={() => setIsGoogleModalOpen(true)}
                   className="w-full py-3 px-4 rounded-xl font-semibold text-xs text-slate-200 bg-[#0c133a]/80 border border-slate-700/80 hover:bg-[#121c54] transition flex items-center justify-center space-x-2"
                 >
                   <svg className="w-4 h-4" viewBox="0 0 24 24">
@@ -527,6 +529,13 @@ export default function RegisterPage() {
 
         </div>
       </main>
+
+      {/* Google SSO Modal */}
+      <GoogleSsoModal
+        isOpen={isGoogleModalOpen}
+        onClose={() => setIsGoogleModalOpen(false)}
+        title="Sign up with Google to continue to VeriCred"
+      />
     </div>
   );
 }

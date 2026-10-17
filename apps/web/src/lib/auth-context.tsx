@@ -26,6 +26,7 @@ interface AuthContextType {
   isLoading: boolean;
   isAuthenticated: boolean;
   login: (email: string, password: string) => Promise<void>;
+  loginWithGoogle: (email?: string, name?: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshProfile: () => Promise<void>;
 }
@@ -241,6 +242,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
+  const loginWithGoogle = async (googleEmail?: string, googleName?: string) => {
+    setIsLoading(true);
+    const email = (googleEmail || 'student.google@vericred.ng').trim().toLowerCase();
+    const nameParts = (googleName || 'Google Student').trim().split(' ');
+    const firstName = nameParts[0] || 'Google';
+    const lastName = nameParts.slice(1).join(' ') || 'User';
+
+    const googleProfile: UserProfile = {
+      id: 'google-' + Date.now(),
+      email,
+      firstName,
+      lastName,
+      role: UserRole.STUDENT,
+      matricNumber: 'CSC/' + new Date().getFullYear() + '/' + Math.floor(1000 + Math.random() * 9000),
+      institutionId: 'inst-futa',
+      institution: {
+        id: 'inst-futa',
+        name: 'Federal University of Technology, Akure',
+        code: 'FUTA',
+        issuerAddress: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+      },
+    };
+
+    localStorage.setItem('vericred_access_token', 'google-oauth-token-' + Date.now());
+    localStorage.setItem('vericred_user', JSON.stringify(googleProfile));
+
+    try {
+      const localUsers = JSON.parse(localStorage.getItem('vericred_local_users') || '[]');
+      const existingIdx = localUsers.findIndex((u: any) => u.email.toLowerCase() === email);
+      if (existingIdx >= 0) {
+        localUsers[existingIdx].user = googleProfile;
+      } else {
+        localUsers.push({ email, password: 'google-oauth-account', user: googleProfile });
+      }
+      localStorage.setItem('vericred_local_users', JSON.stringify(localUsers));
+    } catch {
+      // ignore local storage error
+    }
+
+    setUser(googleProfile);
+    setIsLoading(false);
+  };
+
   const logout = async () => {
     try {
       const refreshToken = localStorage.getItem('vericred_refresh_token');
@@ -264,6 +308,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         isLoading,
         isAuthenticated: !!user,
         login,
+        loginWithGoogle,
         logout,
         refreshProfile: fetchProfile,
       }}
