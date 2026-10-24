@@ -9,7 +9,7 @@ interface VeriCredLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   asLink?: boolean;
   variant?: 'mark' | 'full' | 'auto';
-  theme?: 'light' | 'dark';
+  theme?: 'light' | 'dark' | 'auto';
 }
 
 export function VeriCredLogo({
@@ -17,7 +17,7 @@ export function VeriCredLogo({
   showSubtitle = true,
   size = 'md',
   asLink = true,
-  theme = 'light',
+  theme = 'auto',
 }: VeriCredLogoProps) {
   const sizeMap = {
     sm: {
@@ -47,16 +47,13 @@ export function VeriCredLogo({
   };
 
   const currentSize = sizeMap[size];
-  const isDark = theme === 'dark';
+  const isExplicitDark = theme === 'dark';
+  const isAuto = theme === 'auto';
 
   const content = (
     <div className={`flex items-center space-x-3 select-none ${className}`}>
       {/* 3D Hexagonal Logo Icon from User Brand Asset */}
-      <div className={`relative ${currentSize.iconSize} flex-shrink-0 rounded-xl overflow-hidden p-[1px] ${
-        isDark 
-          ? 'bg-gradient-to-tr from-blue-500 via-teal-400 to-indigo-500 shadow-md shadow-blue-500/20' 
-          : 'bg-gradient-to-tr from-blue-600 via-teal-500 to-indigo-600 shadow-sm'
-      } group`}>
+      <div className={`relative ${currentSize.iconSize} flex-shrink-0 rounded-xl overflow-hidden p-[1px] bg-gradient-to-tr from-blue-600 via-teal-500 to-indigo-600 shadow-sm group`}>
         <div className="w-full h-full rounded-[11px] overflow-hidden bg-white relative flex items-center justify-center">
           <img
             src="/logo-icon.png"
@@ -71,12 +68,16 @@ export function VeriCredLogo({
       {/* Brand Typography */}
       <div className="flex flex-col">
         <div className={`font-extrabold tracking-tight leading-none ${currentSize.textSize} flex items-center`}>
-          <span className={isDark ? 'text-white' : 'text-[#102A43]'}>Veri</span>
-          <span className={isDark ? 'text-blue-400' : 'text-blue-600'}>Cred</span>
+          <span className={isExplicitDark ? 'text-white' : isAuto ? 'text-[#102A43] dark:text-white' : 'text-[#102A43]'}>
+            Veri
+          </span>
+          <span className={isExplicitDark ? 'text-blue-400' : isAuto ? 'text-blue-600 dark:text-blue-400' : 'text-blue-600'}>
+            Cred
+          </span>
         </div>
         {showSubtitle && (
           <span className={`${currentSize.subSize} tracking-wider font-medium mt-1 leading-none ${
-            isDark ? 'text-slate-400' : 'text-slate-500'
+            isExplicitDark ? 'text-slate-400' : isAuto ? 'text-slate-500 dark:text-slate-400' : 'text-slate-500'
           }`}>
             Verified Credentials. Trusted Futures.
           </span>

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
 import { VeriCredLogo } from './vericred-logo';
+import { ThemeToggle } from './theme-toggle';
 import {
   LayoutDashboard,
   Award,
@@ -69,7 +70,7 @@ export function AppShell({
     {
       id: '3',
       title: 'Audit Log Recorded',
-      desc: 'Cryptographic tamper check passed for Chinedu Adeleke degree.',
+      desc: 'Cryptographic tamper check passed for Aminu Garba degree.',
       time: '1h ago',
       unread: true,
       href: '/audit',
@@ -358,7 +359,8 @@ export function AppShell({
           </div>
 
           {/* Right: Notifications & User Profile */}
-          <div className="flex items-center space-x-3 ml-4">
+          <div className="flex items-center space-x-2.5 ml-4">
+            <ThemeToggle size="sm" />
             
             {/* Notification Bell */}
             <div className="relative">

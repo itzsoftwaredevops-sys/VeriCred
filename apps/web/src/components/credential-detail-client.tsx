@@ -19,10 +19,11 @@ import {
   AlertTriangle,
   CheckCircle2,
   Copy,
-  Printer,
   Check,
+  Printer,
   Share2,
 } from 'lucide-react';
+import { soundFx } from '../lib/sound-fx';
 
 export default function CredentialDetailPage() {
   const params = useParams();
@@ -197,17 +198,32 @@ export default function CredentialDetailPage() {
           )}
 
           <button
-            onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-subtle"
+            onClick={() => {
+              soundFx.playClick();
+              window.print();
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 active:scale-95 transition shadow-subtle"
           >
             <Printer className="w-4 h-4 text-slate-500" />
             <span>Print Diploma</span>
           </button>
 
+          <a
+            href={`https://www.linkedin.com/profile/add?startTask=CERTIFICATION_NAME&name=${encodeURIComponent(credential.title || 'Academic Degree')}&organizationName=${encodeURIComponent(credential.institution?.name || 'Federal University Dutse')}&issueYear=${new Date(credential.graduationDate || Date.now()).getFullYear()}&certUrl=${encodeURIComponent(`https://vericred.web.app/verify/${credential.credentialNumber || 'VC-2026-FUD-001042'}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => soundFx.playClick()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 active:scale-95 transition shadow-subtle"
+          >
+            <Share2 className="w-3.5 h-3.5 text-blue-600" />
+            <span>Add to LinkedIn</span>
+          </a>
+
           <Link
             href={`/verify/${credential.credentialNumber || credential.id}`}
             target="_blank"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition"
+            onClick={() => soundFx.playClick()}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 active:scale-95 transition"
           >
             <span>Public View</span>
             <ExternalLink className="w-3.5 h-3.5" />
@@ -227,7 +243,7 @@ export default function CredentialDetailPage() {
               <Award className="w-8 h-8" />
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-widest text-slate-900 font-serif">
-              {credential.institution?.name || 'Federal University of Technology, Akure'}
+              {credential.institution?.name || 'Federal University Dutse'}
             </h1>
             <p className="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">
               Official Academic Credential &bull; Certificate of Degree
