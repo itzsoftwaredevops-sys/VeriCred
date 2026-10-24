@@ -52,7 +52,7 @@ const DEFAULT_CREDENTIALS: any[] = [
   },
   {
     id: 'cred-2',
-    credentialNumber: 'VC-2026-FUD-001042',
+    credentialNumber: 'VC-2026-FUD-001104',
     title: 'Bachelor of Science in Software Engineering',
     recipientName: 'Aminu Garba',
     recipientMatric: 'FUD/2022/CSC/0104',

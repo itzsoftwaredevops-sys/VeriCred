@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
@@ -19,11 +19,14 @@ import {
   FileText,
   Loader2,
   Sparkles,
+  Camera,
+  CameraOff,
+  RefreshCw,
 } from 'lucide-react';
 
 export default function VerifyLandingPage() {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<'text' | 'file'>('text');
+  const [activeTab, setActiveTab] = useState<'text' | 'file' | 'camera'>('text');
   const [identifier, setIdentifier] = useState('');
 
   // File hashing state
@@ -33,6 +36,54 @@ export default function VerifyLandingPage() {
     size: string;
     hash: string;
   } | null>(null);
+
+  // Camera state
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [cameraActive, setCameraActive] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
+  const [isScanning, setIsScanning] = useState(false);
+
+  const startCamera = async () => {
+    setCameraError(null);
+    setCameraActive(true);
+    setIsScanning(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      });
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+        await videoRef.current.play();
+      }
+    } catch {
+      setCameraError('Camera access not granted or unavailable. You can use the instant simulation below or enter the certificate number.');
+    }
+  };
+
+  const stopCamera = () => {
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach((track) => track.stop());
+      videoRef.current.srcObject = null;
+    }
+    setCameraActive(false);
+    setIsScanning(false);
+  };
+
+  useEffect(() => {
+    if (activeTab === 'camera') {
+      startCamera();
+    } else {
+      stopCamera();
+    }
+    return () => stopCamera();
+  }, [activeTab]);
+
+  const handleSimulateScan = (scannedCode: string = 'VC-2026-FUD-001042') => {
+    soundFx.playSuccess();
+    stopCamera();
+    router.push(`/verify/${encodeURIComponent(scannedCode)}`);
+  };
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,14 +159,14 @@ export default function VerifyLandingPage() {
                   soundFx.playClick();
                   setActiveTab('text');
                 }}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+                className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition ${
                   activeTab === 'text'
                     ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 <Search className="w-3.5 h-3.5" />
-                <span>Search by Serial or Hash</span>
+                <span>Search by Serial / Hash</span>
               </button>
 
               <button
@@ -124,7 +175,7 @@ export default function VerifyLandingPage() {
                   soundFx.playClick();
                   setActiveTab('file');
                 }}
-                className={`flex items-center space-x-2 px-4 py-2 rounded-lg text-xs font-bold transition ${
+                className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition ${
                   activeTab === 'file'
                     ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
                     : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -132,6 +183,22 @@ export default function VerifyLandingPage() {
               >
                 <FileUp className="w-3.5 h-3.5" />
                 <span>Drag & Drop File Hasher</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.playClick();
+                  setActiveTab('camera');
+                }}
+                className={`flex items-center space-x-2 px-3.5 sm:px-4 py-2 rounded-lg text-xs font-bold transition ${
+                  activeTab === 'camera'
+                    ? 'bg-white dark:bg-slate-900 text-blue-600 dark:text-blue-400 shadow-sm'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                }`}
+              >
+                <Camera className="w-3.5 h-3.5" />
+                <span>Scan QR Camera</span>
               </button>
             </div>
           </div>
@@ -192,7 +259,7 @@ export default function VerifyLandingPage() {
                   </button>
                 </div>
               </form>
-            ) : (
+            ) : activeTab === 'file' ? (
               /* TAB 2: LIVE DRAG AND DROP FILE HASHER */
               <div className="space-y-4">
                 <div
@@ -244,6 +311,61 @@ export default function VerifyLandingPage() {
                       <span>Audit This Hash Against Ethereum Smart Contract</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
+                  </div>
+                )}
+              </div>
+            ) : (
+              /* TAB 3: LIVE CAMERA QR SCANNER */
+              <div className="space-y-4">
+                <div className="relative rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 aspect-video max-h-[380px] flex items-center justify-center">
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    playsInline
+                    muted
+                    className="w-full h-full object-cover"
+                  />
+
+                  {/* Targeting Reticle & Laser Sweep Animation */}
+                  <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                    <div className="relative w-52 h-52 sm:w-64 sm:h-64 border-2 border-dashed border-blue-400/80 rounded-2xl">
+                      {/* Corner Accents */}
+                      <div className="absolute -top-1.5 -left-1.5 w-6 h-6 border-t-4 border-l-4 border-blue-500 rounded-tl" />
+                      <div className="absolute -top-1.5 -right-1.5 w-6 h-6 border-t-4 border-r-4 border-blue-500 rounded-tr" />
+                      <div className="absolute -bottom-1.5 -left-1.5 w-6 h-6 border-b-4 border-l-4 border-blue-500 rounded-bl" />
+                      <div className="absolute -bottom-1.5 -right-1.5 w-6 h-6 border-b-4 border-r-4 border-blue-500 rounded-br" />
+
+                      {/* Animated Scanning Laser */}
+                      <div className="w-full h-0.5 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#38bdf8] animate-bounce mt-10" />
+                    </div>
+                  </div>
+
+                  {/* Status Overlay */}
+                  <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between text-xs px-3 py-1.5 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 text-white">
+                    <div className="flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+                      <span className="font-mono text-[11px]">Align diploma QR within viewfinder</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleSimulateScan('VC-2026-FUD-001042')}
+                      className="px-2 py-0.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-[10px] font-bold transition active:scale-95"
+                    >
+                      Instant Test Scan
+                    </button>
+                  </div>
+                </div>
+
+                {cameraError && (
+                  <div className="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 text-xs flex items-center justify-between">
+                    <span>{cameraError}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleSimulateScan('VC-2026-FUD-001042')}
+                      className="ml-3 px-3 py-1 rounded-lg bg-amber-600 text-white font-bold hover:bg-amber-700 transition"
+                    >
+                      Audit Sample FUD QR
+                    </button>
                   </div>
                 )}
               </div>
