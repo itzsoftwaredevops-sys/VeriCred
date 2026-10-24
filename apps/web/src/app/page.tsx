@@ -175,8 +175,8 @@ export default function HomePage() {
                 <InteractiveCredentialDiploma
                   recipientName={recipient}
                   degree={`Bachelor of Science (${grade}) in ${degree}`}
-                  institution="Federal University of Technology, Akure (FUTA)"
-                  credentialNumber="VC-2026-FUTA-001042"
+                  institution="Federal University Dutse (FUD)"
+                  credentialNumber="VC-2026-FUD-001042"
                   canonicalHash={mockHash}
                   graduationDate="October 15, 2026"
                   status={isOriginal ? 'ACTIVE' : 'REVOKED'}
@@ -311,7 +311,7 @@ export default function HomePage() {
                   </span>
                   <h3 className="text-base font-bold text-slate-900">Institutional Registry Check</h3>
                   <p className="text-xs text-slate-600 leading-relaxed">
-                    Validates that the issuing university (e.g. FUTA, UNILAG) is an accredited institution registered within the system boundary.
+                    Validates that the issuing university (e.g. FUD, UNILAG) is an accredited institution registered within the system boundary.
                   </p>
                 </div>
                 <div className="pt-4 mt-5 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-500">
@@ -517,13 +517,13 @@ export default function HomePage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center hover:border-blue-400 hover:bg-white transition shadow-sm">
-                <div className="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 font-bold mx-auto mb-1.5 flex items-center justify-center text-xs">
-                  FUTA
+                <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-800 font-bold mx-auto mb-1.5 flex items-center justify-center text-xs">
+                  FUD
                 </div>
-                <div className="text-xs font-bold text-slate-900">Fed. Univ. of Tech., Akure</div>
+                <div className="text-xs font-bold text-slate-900">Federal University Dutse</div>
                 <div className="text-[10px] text-emerald-600 mt-1 flex items-center justify-center font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 mr-1 animate-pulse" />
-                  Pilot Node Active
+                  Flagship Node Active
                 </div>
               </div>
 

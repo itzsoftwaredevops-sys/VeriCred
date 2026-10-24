@@ -52,23 +52,23 @@ const DEFAULT_CREDENTIALS: any[] = [
   },
   {
     id: 'cred-2',
-    credentialNumber: 'VC-2026-FUTA-001042',
-    title: 'Bachelor of Technology in Software Engineering',
-    recipientName: 'Chinedu Adeleke',
-    recipientMatric: 'CSC/2021/1042',
-    recipientEmail: 'chinedu@futa.edu.ng',
+    credentialNumber: 'VC-2026-FUD-001042',
+    title: 'Bachelor of Science in Software Engineering',
+    recipientName: 'Aminu Garba',
+    recipientMatric: 'FUD/2022/CSC/0104',
+    recipientEmail: 'aminu.garba@fud.edu.ng',
     status: 'ACTIVE',
-    institutionCode: 'FUTA',
-    institution: { name: 'Federal University of Technology, Akure', code: 'FUTA' },
+    institutionCode: 'FUD',
+    institution: { name: 'Federal University Dutse', code: 'FUD' },
     degreeClass: 'First Class Honours',
     major: 'Software Engineering',
     gpa: 4.85,
-    graduationDate: '2026-11-20',
+    graduationDate: '2026-10-15',
     isAnchored: true,
     canonicalHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
     txHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
     onChainStatus: 'ACTIVE',
-    createdAt: '2026-11-20T14:30:00.000Z',
+    createdAt: '2026-10-15T14:30:00.000Z',
   },
   {
     id: 'cred-3',
@@ -262,7 +262,7 @@ export default function CredentialsListPage() {
   const handleViewQr = async (id: string) => {
     setActionLoadingId(id);
     const target = credentials.find((c) => c.id === id);
-    const credNum = target?.credentialNumber || 'VC-2026-FUTA-001042';
+    const credNum = target?.credentialNumber || 'VC-2026-FUD-001042';
     const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://vericred.web.app'}/verify/${credNum}`;
 
     try {

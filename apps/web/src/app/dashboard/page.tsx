@@ -93,12 +93,12 @@ export default function DashboardPage() {
         },
         {
           id: 'f8e7d6c5-4b3a-2f1e',
-          credentialNumber: 'VC-2024-FUTA-000762',
+          credentialNumber: 'VC-2024-FUD-000762',
           recipientName: 'Usman Yusuf',
-          institution: 'Federal University of Technology Akure',
+          institution: 'Federal University Dutse',
           status: 'REVOKED',
           issuedDate: '2024-09-05',
-          degree: 'B.Tech Architecture',
+          degree: 'B.Sc Computer Science',
         },
       ]);
     } finally {

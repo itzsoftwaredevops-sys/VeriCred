@@ -66,7 +66,7 @@ export default function VerifyLandingPage() {
                     required
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
-                    placeholder="e.g. VC-2026-FUTA-001042 or 0xd662... or UUID"
+                    placeholder="e.g. VC-2026-FUD-001042 or 0xd662... or UUID"
                     className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 transition shadow-inner"
                   />
                 </div>
@@ -74,7 +74,7 @@ export default function VerifyLandingPage() {
 
               <button
                 type="submit"
-                className="w-full flex items-center justify-center py-3.5 px-6 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-xs sm:text-sm transition shadow-sm hover:shadow transform hover:-translate-y-0.5"
+                className="w-full flex items-center justify-center py-3.5 px-6 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white rounded-xl font-semibold text-xs sm:text-sm transition shadow-sm hover:shadow transform hover:-translate-y-0.5"
               >
                 <ShieldCheck className="w-4 h-4 mr-2" />
                 <span>Execute 4-Point Cryptographic Audit</span>
@@ -87,10 +87,10 @@ export default function VerifyLandingPage() {
               <span className="text-slate-500 font-medium">Try Synthetic Demo Inputs:</span>
               <button
                 type="button"
-                onClick={() => handleSampleFill('VC-2026-FUTA-001042')}
-                className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 font-mono text-[11px] font-semibold transition"
+                onClick={() => handleSampleFill('VC-2026-FUD-001042')}
+                className="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 font-mono text-[11px] font-semibold transition active:scale-95"
               >
-                VC-2026-FUTA-001042
+                VC-2026-FUD-001042 (FUD Flagship)
               </button>
               <button
                 type="button"

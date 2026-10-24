@@ -166,21 +166,21 @@ export function Antigravity3DScene() {
           </div>
         </div>
 
-        {/* FLOATING SPATIAL SATELLITE NODE 4: FUTA / Pilot Active (Bottom Right) */}
+        {/* FLOATING SPATIAL SATELLITE NODE 4: FUD / Flagship Active (Bottom Right) */}
         <div
           className="absolute -bottom-3 -right-4 sm:bottom-6 sm:right-4 z-30 p-3 rounded-2xl bg-white border border-slate-200 shadow-md flex items-center space-x-2.5 text-xs text-slate-800 pointer-events-none"
           style={{
             transform: `translateZ(45px) translate(${smoothCoords.x * 15}px, ${smoothCoords.y * 15}px)`,
           }}
         >
-          <div className="w-8 h-8 rounded-xl bg-navy-50 border border-slate-200 flex items-center justify-center text-[#102A43] flex-shrink-0 font-bold text-xs font-mono">
-            FUTA
+          <div className="w-8 h-8 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-800 flex-shrink-0 font-bold text-xs font-mono">
+            FUD
           </div>
           <div>
             <div className="text-[10px] uppercase tracking-wider text-slate-500 font-bold font-mono">Accredited Node</div>
             <div className="text-xs font-semibold text-slate-900 flex items-center">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5" />
-              Pilot Active
+              Flagship Active
             </div>
           </div>
         </div>

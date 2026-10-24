@@ -57,11 +57,11 @@ export default function AboutPage() {
   ];
 
   const partners = [
+    { name: 'Federal University Dutse (Flagship)', code: 'FUD', state: 'Jigawa, Nigeria' },
     { name: 'Federal University of Technology, Akure', code: 'FUTA', state: 'Ondo, Nigeria' },
     { name: 'University of Lagos', code: 'UNILAG', state: 'Lagos, Nigeria' },
     { name: 'Ahmadu Bello University', code: 'ABU', state: 'Zaria, Nigeria' },
     { name: 'Bayero University, Kano', code: 'BUK', state: 'Kano, Nigeria' },
-    { name: 'Federal University Dutse', code: 'FUD', state: 'Jigawa, Nigeria' },
   ];
 
   return (

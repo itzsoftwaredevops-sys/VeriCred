@@ -43,7 +43,7 @@ export default function VerificationResultPage() {
       setVerdictData(data);
     } catch {
       // Offline fallback: compute 4-point verification verdict
-      const isFUD = id.toLowerCase().includes('fud') || id.includes('001') || id.toLowerCase().includes('garba');
+      const isFUTA = id.toLowerCase().includes('futa') || id.toLowerCase().includes('chinedu');
       const isLocal = typeof window !== 'undefined' && JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]').find((c: any) => c.id === id || c.credentialNumber === id);
 
       const summary = isLocal ? {
@@ -52,23 +52,12 @@ export default function VerificationResultPage() {
         recipientMatric: isLocal.recipientMatric || 'MAT/2021/001',
         title: isLocal.title,
         recipientName: isLocal.recipientName,
-        institutionName: isLocal.institution?.name || 'Federal University of Technology, Akure',
-        institutionCode: isLocal.institutionCode || 'FUTA',
+        institutionName: isLocal.institution?.name || 'Federal University Dutse',
+        institutionCode: isLocal.institutionCode || 'FUD',
         graduationDate: isLocal.graduationDate,
         degreeClass: isLocal.degreeClass,
         major: isLocal.major,
-      } : isFUD ? {
-        id: 'c1f4e2b3-fud',
-        credentialNumber: 'VC-2025-001',
-        recipientMatric: 'FUD/2021/CSC/042',
-        title: 'Bachelor of Technology in Computer Science',
-        recipientName: 'Aminu Garba',
-        institutionName: 'Federal University Dutse',
-        institutionCode: 'FUD',
-        graduationDate: '2025-09-12',
-        degreeClass: 'First Class Honours',
-        major: 'Computer Science',
-      } : {
+      } : isFUTA ? {
         id: 'c1f4e2b3-9d8e-4a1f',
         credentialNumber: 'VC-2026-FUTA-001042',
         recipientMatric: 'CSC/2021/1042',
@@ -79,14 +68,25 @@ export default function VerificationResultPage() {
         graduationDate: '2025-11-20',
         degreeClass: 'First Class Honours',
         major: 'Software Engineering',
+      } : {
+        id: 'c1f4e2b3-fud',
+        credentialNumber: id.includes('VC-') ? id : 'VC-2026-FUD-001042',
+        recipientMatric: 'FUD/2022/CSC/0104',
+        title: 'Bachelor of Science (First Class Honours) in Software Engineering',
+        recipientName: 'Aminu Garba',
+        institutionName: 'Federal University Dutse',
+        institutionCode: 'FUD',
+        graduationDate: '2026-10-15',
+        degreeClass: 'First Class Honours',
+        major: 'Software Engineering',
       };
 
-      const hash = isFUD
-        ? 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'
-        : '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b';
-      const tx = isFUD
-        ? '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b'
-        : '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef';
+      const hash = isFUTA
+        ? '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b'
+        : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
+      const tx = isFUTA
+        ? '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef'
+        : '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b';
 
       setVerdictData({
         isAuthentic: true,
@@ -110,8 +110,8 @@ export default function VerificationResultPage() {
           blockchainProof: {
             passed: true,
             fingerprintFoundOnChain: true,
-            onChainIssuer: isFUD ? '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65' : '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
-            expectedIssuer: isFUD ? '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65' : '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+            onChainIssuer: isFUTA ? '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' : '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+            expectedIssuer: isFUTA ? '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' : '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
             issuerMatches: true,
             contractAddress: '0x0165878A594ca255338adfa4d48449f69242Eb8F',
             chainId: 11155111,

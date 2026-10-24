@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
 import { X, Loader2, ArrowRight, User } from 'lucide-react';
+import { GoogleIcon } from './google-icon';
 
 interface GoogleSsoModalProps {
   isOpen: boolean;
@@ -68,24 +69,7 @@ export function GoogleSsoModal({
         {/* Modal Header */}
         <div className="text-center pt-2 pb-4 border-b border-slate-100">
           <div className="inline-flex items-center justify-center w-11 h-11 rounded-xl bg-slate-50 border border-slate-200 shadow-sm mb-2.5">
-            <svg className="w-5 h-5" viewBox="0 0 24 24">
-              <path
-                fill="#EA4335"
-                d="M12 5c1.56 0 2.97.55 4.08 1.45l3.05-3.05C17.27 1.7 14.81 1 12 1 7.46 1 3.59 3.58 1.69 7.34l3.66 2.84C6.23 7.34 8.87 5 12 5z"
-              />
-              <path
-                fill="#4285F4"
-                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.68 2.86c2.14-1.98 3.74-4.89 3.74-8.68z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.35 14.82c-.24-.71-.38-1.47-.38-2.26s.14-1.55.38-2.26L1.69 7.46C.61 9.61 0 12.03 0 14.56s.61 4.95 1.69 7.1l3.66-2.84z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.68-2.86c-1.07.73-2.46 1.16-4.25 1.16-3.13 0-5.77-2.34-6.65-5.18L1.69 16c1.9 3.76 5.77 6.34 10.31 6.34z"
-              />
-            </svg>
+            <GoogleIcon size={22} />
           </div>
           <h3 className="text-base sm:text-lg font-bold text-[#102A43] tracking-tight">
             Sign in with Google
@@ -137,27 +121,27 @@ export function GoogleSsoModal({
               </span>
             </button>
 
-            {/* Account 2: FUTA Institutional Account */}
+            {/* Account 2: FUD Institutional Account */}
             <button
               type="button"
-              onClick={() => handleSelectAccount('chinedu@futa.edu.ng', 'Chinedu Adeleke')}
+              onClick={() => handleSelectAccount('aminu.garba@fud.edu.ng', 'Aminu Garba')}
               className="w-full p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50/50 border border-slate-200 hover:border-emerald-300 transition flex items-center justify-between text-left group"
             >
               <div className="flex items-center space-x-3">
                 <div className="w-9 h-9 rounded-full bg-emerald-600 flex items-center justify-center font-bold text-white text-xs shadow-sm">
-                  C
+                  A
                 </div>
                 <div>
                   <div className="text-xs font-bold text-slate-900 group-hover:text-emerald-700 transition">
-                    Chinedu Adeleke
+                    Aminu Garba
                   </div>
                   <div className="text-[11px] text-slate-500">
-                    chinedu@futa.edu.ng
+                    aminu.garba@fud.edu.ng
                   </div>
                 </div>
               </div>
               <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">
-                FUTA SSO
+                FUD SSO
               </span>
             </button>
 
@@ -205,7 +189,7 @@ export function GoogleSsoModal({
                     required
                     value={customEmail}
                     onChange={(e) => setCustomEmail(e.target.value)}
-                    placeholder="e.g. you@gmail.com or you@futa.edu.ng"
+                    placeholder="e.g. you@gmail.com or you@fud.edu.ng"
                     className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-xs text-slate-900 focus:outline-none focus:border-blue-500"
                   />
                 </div>

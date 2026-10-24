@@ -17,10 +17,10 @@ interface InteractiveDiplomaProps {
 }
 
 export function InteractiveCredentialDiploma({
-  recipientName = 'Chinedu Adeleke',
+  recipientName = 'Aminu Garba',
   degree = 'Bachelor of Science (First Class Honours) in Software Engineering',
-  institution = 'Federal University of Technology, Akure (FUTA)',
-  credentialNumber = 'VC-2026-FUTA-001042',
+  institution = 'Federal University Dutse (FUD)',
+  credentialNumber = 'VC-2026-FUD-001042',
   canonicalHash = 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
   graduationDate = 'October 15, 2026',
   status = 'ACTIVE',

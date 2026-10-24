@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
 import { GoogleSsoModal } from '../../components/google-sso-modal';
+import { GoogleIcon } from '../../components/google-icon';
 import { useAuth } from '../../lib/auth-context';
 import {
   ShieldCheck,
@@ -89,7 +90,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="e.g. registrar@futa.edu.ng"
+                    placeholder="e.g. registrar@fud.edu.ng"
                     className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition shadow-inner"
                   />
                 </div>
@@ -118,7 +119,7 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5 shadow-sm hover:shadow transform hover:-translate-y-0.5 mt-2"
+                className="w-full py-2.5 px-4 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:opacity-50 text-white rounded-xl text-xs font-semibold transition flex items-center justify-center space-x-1.5 shadow-sm hover:shadow transform hover:-translate-y-0.5 mt-2"
               >
                 <span>{isSubmitting ? 'Authenticating...' : 'Sign In to Portal'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -135,26 +136,9 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setIsGoogleModalOpen(true)}
-                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 transition flex items-center justify-center space-x-2 shadow-sm"
+                className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:scale-[0.98] transition flex items-center justify-center space-x-2.5 shadow-sm"
               >
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#EA4335"
-                    d="M12 5c1.56 0 2.97.55 4.08 1.45l3.05-3.05C17.27 1.7 14.81 1 12 1 7.46 1 3.59 3.58 1.69 7.34l3.66 2.84C6.23 7.34 8.87 5 12 5z"
-                  />
-                  <path
-                    fill="#4285F4"
-                    d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58l3.68 2.86c2.14-1.98 3.74-4.89 3.74-8.68z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.35 14.82c-.24-.71-.38-1.47-.38-2.26s.14-1.55.38-2.26L1.69 7.46C.61 9.61 0 12.03 0 14.56s.61 4.95 1.69 7.1l3.66-2.84z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c3.24 0 5.95-1.08 7.93-2.91l-3.68-2.86c-1.07.73-2.46 1.16-4.25 1.16-3.13 0-5.77-2.34-6.65-5.18L1.69 16c1.9 3.76 5.77 6.34 10.31 6.34z"
-                  />
-                </svg>
+                <GoogleIcon size={18} />
                 <span>Sign in with Google</span>
               </button>
             </form>
@@ -175,35 +159,35 @@ export default function LoginPage() {
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <button
                   type="button"
-                  onClick={() => handleQuickLogin('registrar@futa.edu.ng')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 transition"
+                  onClick={() => handleQuickLogin('registrar@fud.edu.ng')}
+                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-blue-50/60 active:scale-[0.98] border border-slate-200 hover:border-blue-300 transition"
                 >
-                  <div className="font-semibold text-slate-900">FUTA Registrar</div>
+                  <div className="font-semibold text-slate-900">FUD Registrar</div>
                   <div className="text-[10px] text-blue-600 font-mono">Role: ISSUER</div>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => handleQuickLogin('admin@futa.edu.ng')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-blue-50/60 border border-slate-200 hover:border-blue-300 transition"
+                  onClick={() => handleQuickLogin('admin@fud.edu.ng')}
+                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-blue-50/60 active:scale-[0.98] border border-slate-200 hover:border-blue-300 transition"
                 >
-                  <div className="font-semibold text-slate-900">FUTA Admin</div>
+                  <div className="font-semibold text-slate-900">FUD Admin</div>
                   <div className="text-[10px] text-indigo-600 font-mono">Role: INST_ADMIN</div>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => handleQuickLogin('chinedu@futa.edu.ng')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-emerald-50/60 border border-slate-200 hover:border-emerald-300 transition"
+                  onClick={() => handleQuickLogin('aminu.garba@fud.edu.ng')}
+                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-emerald-50/60 active:scale-[0.98] border border-slate-200 hover:border-emerald-300 transition"
                 >
-                  <div className="font-semibold text-slate-900">Chinedu Adeleke</div>
+                  <div className="font-semibold text-slate-900">Aminu Garba</div>
                   <div className="text-[10px] text-emerald-600 font-mono">Role: STUDENT</div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => handleQuickLogin('admin@vericred.org')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-purple-50/60 border border-slate-200 hover:border-purple-300 transition"
+                  className="p-2.5 text-left rounded-xl bg-slate-50 hover:bg-purple-50/60 active:scale-[0.98] border border-slate-200 hover:border-purple-300 transition"
                 >
                   <div className="font-semibold text-slate-900">Super Admin</div>
                   <div className="text-[10px] text-purple-600 font-mono">Role: SUPER_ADMIN</div>

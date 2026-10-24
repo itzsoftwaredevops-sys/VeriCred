@@ -93,16 +93,16 @@ export default function NewCredentialPage() {
 
         const newCred = {
           id: 'cred-local-' + Date.now(),
-          credentialNumber: `VC-${new Date().getFullYear()}-${(user?.institution?.code || 'FUTA')}-${Math.floor(1000 + Math.random() * 9000)}`,
+          credentialNumber: `VC-${new Date().getFullYear()}-${(user?.institution?.code || 'FUD')}-${Math.floor(1000 + Math.random() * 9000)}`,
           title: payload.title,
           recipientName: payload.recipientName,
           recipientMatric: payload.recipientMatric,
           recipientEmail: payload.recipientEmail,
           status: 'ACTIVE',
-          institutionCode: user?.institution?.code || 'FUTA',
+          institutionCode: user?.institution?.code || 'FUD',
           institution: {
-            name: user?.institution?.name || 'Federal University of Technology, Akure',
-            code: user?.institution?.code || 'FUTA',
+            name: user?.institution?.name || 'Federal University Dutse',
+            code: user?.institution?.code || 'FUD',
           },
           degreeClass: payload.degreeClass,
           major: payload.major,
@@ -308,7 +308,7 @@ export default function NewCredentialPage() {
                   required
                   value={formData.recipientEmail}
                   onChange={handleChange}
-                  placeholder="e.g. chinedu@futa.edu.ng"
+                  placeholder="e.g. aminu.garba@fud.edu.ng"
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
                 />
               </div>
@@ -342,7 +342,7 @@ export default function NewCredentialPage() {
                   required
                   value={formData.institutionCode}
                   onChange={handleChange}
-                  placeholder="e.g. FUTA, UNILAG, or BUK"
+                  placeholder="e.g. FUD, UNILAG, or BUK"
                   className="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-mono uppercase text-slate-900 focus:bg-white focus:ring-2 focus:ring-purple-500/20 focus:border-purple-500 focus:outline-none transition"
                 />
               </div>

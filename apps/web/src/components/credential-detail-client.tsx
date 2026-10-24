@@ -38,29 +38,29 @@ export default function CredentialDetailPage() {
   const [copiedHash, setCopiedHash] = useState(false);
 
   const DEMO_CREDENTIAL = {
-    id: 'c1f4e2b3-9d8e-4a1f',
-    credentialNumber: 'VC-2026-FUTA-001042',
-    title: 'Bachelor of Technology in Software Engineering',
-    recipientName: 'Chinedu Adeleke',
-    recipientMatric: 'CSC/2021/1042',
-    recipientEmail: 'chinedu@futa.edu.ng',
-    institutionCode: 'FUTA',
+    id: 'c1f4e2b3-fud',
+    credentialNumber: 'VC-2026-FUD-001042',
+    title: 'Bachelor of Science (First Class Honours) in Software Engineering',
+    recipientName: 'Aminu Garba',
+    recipientMatric: 'FUD/2022/CSC/0104',
+    recipientEmail: 'aminu.garba@fud.edu.ng',
+    institutionCode: 'FUD',
     institution: {
-      id: 'inst-futa',
-      name: 'Federal University of Technology, Akure',
-      code: 'FUTA',
-      website: 'https://futa.edu.ng',
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      website: 'https://fud.edu.ng',
     },
     degreeClass: 'First Class Honours',
     major: 'Software Engineering',
     gpa: 4.85,
-    graduationDate: '2026-11-20',
+    graduationDate: '2026-10-15',
     status: 'ACTIVE',
-    canonicalHash: '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b',
+    canonicalHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
     onChainStatus: 'ACTIVE',
     isAnchored: true,
-    txHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
-    createdAt: '2026-11-20T14:30:00.000Z',
+    txHash: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
+    createdAt: '2026-10-15T10:00:00.000Z',
   };
 
   const fetchCredential = useCallback(async () => {
@@ -68,7 +68,7 @@ export default function CredentialDetailPage() {
 
     if (id === 'demo') {
       setCredential(DEMO_CREDENTIAL);
-      const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://vericred.web.app'}/verify/VC-2026-FUTA-001042`;
+      const verifyUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://vericred.web.app'}/verify/VC-2026-FUD-001042`;
       setQrData({
         qrDataUrl: `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(verifyUrl)}`,
         verificationUrl: verifyUrl,
@@ -176,7 +176,7 @@ export default function CredentialDetailPage() {
   return (
     <AppShell
       title={credential.title || 'Official Academic Credential'}
-      subtitle={`Serial: ${credential.credentialNumber || 'VC-2026-FUTA-001042'} • Ledger Verified`}
+      subtitle={`Serial: ${credential.credentialNumber || 'VC-2026-FUD-001042'} • Ledger Verified`}
       breadcrumbs={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Credentials', href: '/credentials' },

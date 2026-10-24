@@ -53,3 +53,5 @@ apps/api/.postgres-data/
 *.swp
 # Firebase
 .firebase/
+firebase-debug.log
+firebase-debug.*.log
