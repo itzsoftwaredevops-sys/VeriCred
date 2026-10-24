@@ -23,13 +23,17 @@ import {
   ShieldCheck,
   User,
   GraduationCap,
+  Copy,
+  Check,
+  Building2,
+  FileText,
 } from 'lucide-react';
 
 const DEFAULT_CREDENTIALS: any[] = [
   {
     id: 'cred-1',
-    credentialNumber: 'VC-2025-001',
-    title: 'Bachelor of Technology in Computer Science',
+    credentialNumber: 'VC-2026-FUD-001042',
+    title: 'Bachelor of Science in Computer Science',
     recipientName: 'Aminu Garba',
     recipientMatric: 'FUD/2021/CSC/042',
     recipientEmail: 'aminu.garba@fud.edu.ng',
@@ -39,11 +43,12 @@ const DEFAULT_CREDENTIALS: any[] = [
     degreeClass: 'First Class Honours',
     major: 'Computer Science',
     gpa: 4.88,
-    graduationDate: '2025-09-12',
+    graduationDate: '2026-09-12',
     isAnchored: true,
+    canonicalHash: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
     txHash: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
     onChainStatus: 'ACTIVE',
-    createdAt: '2025-09-12T10:00:00.000Z',
+    createdAt: '2026-09-12T10:00:00.000Z',
   },
   {
     id: 'cred-2',
@@ -58,68 +63,72 @@ const DEFAULT_CREDENTIALS: any[] = [
     degreeClass: 'First Class Honours',
     major: 'Software Engineering',
     gpa: 4.85,
-    graduationDate: '2025-11-20',
+    graduationDate: '2026-11-20',
     isAnchored: true,
+    canonicalHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
     txHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
     onChainStatus: 'ACTIVE',
-    createdAt: '2025-11-20T14:30:00.000Z',
+    createdAt: '2026-11-20T14:30:00.000Z',
   },
   {
     id: 'cred-3',
-    credentialNumber: 'VC-2024-045',
-    title: 'Bachelor of Science in Economics',
+    credentialNumber: 'VC-2026-BUK-000451',
+    title: 'Bachelor of Engineering in Electrical Engineering',
     recipientName: 'Fatima Usman',
-    recipientMatric: 'BUK/2020/ECN/108',
+    recipientMatric: 'BUK/2020/EEE/108',
     recipientEmail: 'fatima.usman@buk.edu.ng',
     status: 'ACTIVE',
     institutionCode: 'BUK',
     institution: { name: 'Bayero University Kano', code: 'BUK' },
     degreeClass: 'Second Class Upper',
-    major: 'Economics',
+    major: 'Electrical Engineering',
     gpa: 4.15,
-    graduationDate: '2024-12-03',
+    graduationDate: '2026-08-03',
     isAnchored: true,
+    canonicalHash: '0x3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d',
     txHash: '0x3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d',
     onChainStatus: 'ACTIVE',
-    createdAt: '2024-12-03T09:15:00.000Z',
+    createdAt: '2026-08-03T09:15:00.000Z',
   },
   {
     id: 'cred-4',
-    credentialNumber: 'VC-2024-032',
-    title: 'Bachelor of Engineering in Mechanical Engineering',
+    credentialNumber: 'VC-2025-ABU-000892',
+    title: 'Master of Science in Information Technology',
     recipientName: 'Ibrahim Bello',
     recipientMatric: 'ABU/2019/ME/075',
     recipientEmail: 'ibrahim.bello@abu.edu.ng',
     status: 'SUSPENDED',
     institutionCode: 'ABU',
     institution: { name: 'Ahmadu Bello University', code: 'ABU' },
-    degreeClass: 'Second Class Upper',
-    major: 'Mechanical Engineering',
-    gpa: 3.92,
-    graduationDate: '2024-11-20',
+    degreeClass: 'Distinction',
+    major: 'Information Technology',
+    gpa: 4.52,
+    graduationDate: '2025-11-20',
     isAnchored: true,
+    canonicalHash: '0x5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f',
     txHash: '0x5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f',
     onChainStatus: 'SUSPENDED',
-    createdAt: '2024-11-20T11:45:00.000Z',
+    createdAt: '2025-11-20T11:45:00.000Z',
   },
   {
     id: 'cred-5',
-    credentialNumber: 'VC-2023-087',
-    title: 'Bachelor of Science in Accounting',
-    recipientName: 'Zainab Mohammed',
-    recipientMatric: 'ECN/2020/2091',
-    recipientEmail: 'amina@unilag.edu.ng',
-    status: 'ACTIVE',
-    institutionCode: 'UNILAG',
-    institution: { name: 'University of Lagos', code: 'UNILAG' },
-    degreeClass: 'First Class Honours',
-    major: 'Accounting',
-    gpa: 4.70,
-    graduationDate: '2023-10-18',
+    credentialNumber: 'VC-2024-FUTA-000762',
+    title: 'Bachelor of Technology in Architecture',
+    recipientName: 'Usman Yusuf',
+    recipientMatric: 'ARC/2019/0762',
+    recipientEmail: 'usman.yusuf@futa.edu.ng',
+    status: 'REVOKED',
+    institutionCode: 'FUTA',
+    institution: { name: 'Federal University of Technology, Akure', code: 'FUTA' },
+    degreeClass: 'Second Class Lower',
+    major: 'Architecture',
+    gpa: 3.12,
+    graduationDate: '2024-09-05',
     isAnchored: true,
+    canonicalHash: '0x1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b',
     txHash: '0x1a2b3c4d5e6f7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b',
-    onChainStatus: 'ACTIVE',
-    createdAt: '2023-10-18T16:20:00.000Z',
+    onChainStatus: 'REVOKED',
+    createdAt: '2024-09-05T16:20:00.000Z',
   },
 ];
 
@@ -136,6 +145,7 @@ export default function CredentialsListPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [actionLoadingId, setActionLoadingId] = useState<string | null>(null);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   // Status Change Modal State
   const [statusModalData, setStatusModalData] = useState<{
@@ -171,7 +181,14 @@ export default function CredentialsListPage() {
       }
     } catch {
       // Local fallback with created credentials
-      const localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+      let localCreds: any[] = [];
+      if (typeof window !== 'undefined') {
+        try {
+          localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+        } catch {
+          localCreds = [];
+        }
+      }
       let combined = [...localCreds, ...DEFAULT_CREDENTIALS];
 
       if (searchTerm.trim()) {
@@ -205,6 +222,12 @@ export default function CredentialsListPage() {
     e.preventDefault();
     setCurrentPage(1);
     fetchCredentials();
+  };
+
+  const handleCopy = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    setTimeout(() => setCopiedId(null), 2000);
   };
 
   // Blockchain Anchoring Action
@@ -246,7 +269,7 @@ export default function CredentialsListPage() {
       const { data } = await apiClient.get(`/credentials/${id}/qr`);
       setQrModalData({
         qrDataUrl: data.qrDataUrl,
-        verificationUrl: data.verificationUrl,
+        verificationUrl: data.verificationUrl || verifyUrl,
         credentialNumber: credNum,
       });
     } catch {
@@ -308,41 +331,45 @@ export default function CredentialsListPage() {
     switch (status) {
       case 'ACTIVE':
         return (
-          <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
-            <CheckCircle2 className="w-3 h-3 mr-1" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
             Active
           </span>
         );
       case 'DRAFT':
         return (
-          <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
-            <Clock className="w-3 h-3 mr-1" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700 border border-slate-200">
+            <Clock className="w-3.5 h-3.5 text-slate-500" />
             Draft
           </span>
         );
       case 'ANCHORING_PENDING':
         return (
-          <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200 dark:border-blue-800 animate-pulse">
-            <RotateCw className="w-3 h-3 mr-1 animate-spin" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 animate-pulse">
+            <RotateCw className="w-3.5 h-3.5 animate-spin text-blue-600" />
             Anchoring
           </span>
         );
       case 'SUSPENDED':
         return (
-          <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
-            <AlertTriangle className="w-3 h-3 mr-1" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
             Suspended
           </span>
         );
       case 'REVOKED':
         return (
-          <span className="inline-flex items-center text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300 border border-red-200 dark:border-red-800">
-            <XCircle className="w-3 h-3 mr-1" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">
+            <XCircle className="w-3.5 h-3.5 text-rose-600" />
             Revoked
           </span>
         );
       default:
-        return <span className="text-[10px] text-slate-500 font-mono">{status}</span>;
+        return (
+          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">
+            {status}
+          </span>
+        );
     }
   };
 
@@ -353,286 +380,315 @@ export default function CredentialsListPage() {
 
   return (
     <AppShell
-      title={user?.role === 'STUDENT' ? 'My Academic Credentials' : 'Academic Credentials Directory'}
-      subtitle={`Total records: ${totalCount} | Scoped to your authorized institutional boundary`}
+      title={user?.role === 'STUDENT' ? 'My Academic Credentials' : 'Academic Credentials Registry'}
+      subtitle={`Total records: ${totalCount} • Scoped to your authorized institution boundary`}
       breadcrumbs={[{ label: 'Credentials' }]}
       action={
         isIssuerOrAdmin ? (
           <Link
             href="/credentials/new"
-            className="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold shadow-sm transition space-x-1.5"
+            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition"
           >
             <PlusCircle className="w-4 h-4" />
-            <span>Draft New Credential</span>
+            <span>Issue New Credential</span>
           </Link>
         ) : undefined
       }
     >
-      {/* Alert Banner */}
-      {message && (
-        <div
-          className={`mb-6 p-4 rounded-xl border text-xs flex items-start justify-between space-x-3 ${
-            message.type === 'success'
-              ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300'
-              : 'bg-red-50 dark:bg-red-950/40 border-red-200 dark:border-red-800 text-red-800 dark:text-red-300'
-          }`}
-        >
-          <div className="flex items-center space-x-2">
-            {message.type === 'success' ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
-            ) : (
-              <AlertTriangle className="w-4 h-4 text-red-600 flex-shrink-0" />
-            )}
-            <span>{message.text}</span>
-          </div>
-          <button
-            onClick={() => setMessage(null)}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+      <div className="space-y-6 max-w-7xl mx-auto pb-10">
+        {/* Alert Banner */}
+        {message && (
+          <div
+            className={`p-4 rounded-xl border text-xs flex items-start justify-between gap-3 animate-fade-in ${
+              message.type === 'success'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-rose-50 border-rose-200 text-rose-800'
+            }`}
           >
-            &times;
-          </button>
-        </div>
-      )}
-
-      {/* FILTER & SEARCH BAR */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm mb-6">
-        <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
-            <input
-              type="text"
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              placeholder="Search by student name, matric number, or certificate ID..."
-              className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            />
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <select
-              value={statusFilter}
-              onChange={(e) => {
-                setStatusFilter(e.target.value);
-                setCurrentPage(1);
-              }}
-              className="py-2 px-3 bg-slate-50 dark:bg-slate-800/50 border border-slate-300 dark:border-slate-700 rounded-xl text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none"
-            >
-              <option value="">All Lifecycle States</option>
-              <option value="ACTIVE">ACTIVE</option>
-              <option value="DRAFT">DRAFT</option>
-              <option value="SUSPENDED">SUSPENDED</option>
-              <option value="REVOKED">REVOKED</option>
-            </select>
-
+            <div className="flex items-center gap-2">
+              {message.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+              ) : (
+                <AlertTriangle className="w-4 h-4 text-rose-600 flex-shrink-0" />
+              )}
+              <span className="font-medium">{message.text}</span>
+            </div>
             <button
-              type="submit"
-              className="py-2 px-4 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold transition"
+              onClick={() => setMessage(null)}
+              className="text-slate-400 hover:text-slate-600 font-bold"
             >
-              Filter
+              &times;
             </button>
           </div>
-        </form>
-      </div>
+        )}
 
-      {/* CREDENTIALS TABLE */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden mb-6">
-        {isLoading ? (
-          <div className="py-20 text-center text-slate-400 text-xs flex flex-col items-center">
-            <RotateCw className="w-6 h-6 animate-spin text-blue-600 mb-2" />
-            <span>Loading credentials from database...</span>
-          </div>
-        ) : credentials.length === 0 ? (
-          <div className="py-20 text-center px-4">
-            <Award className="w-12 h-12 text-slate-300 dark:text-slate-700 mx-auto mb-3" />
-            <h4 className="text-sm font-semibold text-slate-700 dark:text-slate-300 mb-1">
-              No matching credentials found
-            </h4>
-            <p className="text-xs text-slate-400 max-w-sm mx-auto mb-4">
-              Try adjusting your search criteria or filter options.
-            </p>
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-500 uppercase tracking-wider text-[10px] font-semibold border-b border-slate-100 dark:border-slate-800">
-                <tr>
-                  <th className="py-3.5 px-4">Certificate ID &amp; Award Title</th>
-                  <th className="py-3.5 px-4">Graduate / Matriculation</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Conferment Date</th>
-                  <th className="py-3.5 px-4 font-mono">Fingerprint</th>
-                  <th className="py-3.5 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {credentials.map((cred) => (
-                  <tr
-                    key={cred.id}
-                    className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40 transition"
-                  >
-                    <td className="py-3.5 px-4">
-                      <Link
-                        href={`/credentials/${cred.id}`}
-                        className="font-bold text-slate-900 dark:text-white hover:text-blue-600 block text-xs"
-                      >
-                        {cred.title}
-                      </Link>
-                      <span className="font-mono text-[11px] text-blue-600 dark:text-blue-400">
-                        {cred.credentialNumber}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <div className="font-semibold text-slate-900 dark:text-slate-100">
-                        {cred.recipientName}
-                      </div>
-                      <span className="font-mono text-[10px] text-slate-400">
-                        {cred.recipientMatric}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4">{getStatusBadge(cred.status)}</td>
-                    <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
-                      {cred.graduationDate
-                        ? new Date(cred.graduationDate).toLocaleDateString()
-                        : 'N/A'}
-                    </td>
-                    <td className="py-3.5 px-4 font-mono text-[10px] text-slate-500">
-                      <span className="truncate max-w-[130px] block" title={cred.canonicalHash}>
-                        {cred.canonicalHash?.slice(0, 12)}...
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <div className="flex items-center justify-end space-x-1.5">
-                        {/* Anchor button for draft */}
-                        {cred.status === 'DRAFT' && isIssuerOrAdmin && (
-                          <button
-                            onClick={() => handleAnchor(cred.id)}
-                            disabled={actionLoadingId === cred.id}
-                            className="px-2.5 py-1 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded text-[11px] font-semibold transition flex items-center space-x-1"
-                            title="Anchor to Ethereum Sepolia"
-                          >
-                            {actionLoadingId === cred.id ? (
-                              <RotateCw className="w-3 h-3 animate-spin" />
-                            ) : (
-                              <span>Anchor</span>
-                            )}
-                          </button>
-                        )}
+        {/* SEARCH & FILTER CONTROLS */}
+        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-subtle">
+          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search by student name, matriculation number, or certificate ID..."
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
+              />
+            </div>
 
-                        {/* View QR Code */}
-                        <button
-                          onClick={() => handleViewQr(cred.id)}
-                          disabled={actionLoadingId === cred.id}
-                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded transition"
-                          title="View QR Code"
-                        >
-                          <QrCode className="w-4 h-4" />
-                        </button>
+            <div className="flex items-center gap-2">
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setCurrentPage(1);
+                }}
+                className="py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
+              >
+                <option value="">All Lifecycle States</option>
+                <option value="ACTIVE">Active (Valid)</option>
+                <option value="DRAFT">Draft</option>
+                <option value="SUSPENDED">Suspended</option>
+                <option value="REVOKED">Revoked</option>
+              </select>
 
-                        {/* Suspend action */}
-                        {isIssuerOrAdmin && cred.status === 'ACTIVE' && (
-                          <button
-                            onClick={() =>
-                              setStatusModalData({
-                                id: cred.id,
-                                targetStatus: 'SUSPENDED',
-                                reason: '',
-                              })
-                            }
-                            className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-amber-600 hover:bg-amber-50 dark:hover:bg-amber-950/40 rounded transition"
-                            title="Suspend Credential"
-                          >
-                            <AlertTriangle className="w-4 h-4" />
-                          </button>
-                        )}
+              <button
+                type="submit"
+                className="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold transition"
+              >
+                Filter
+              </button>
+            </div>
+          </form>
+        </div>
 
-                        {/* Reactivate action */}
-                        {isIssuerOrAdmin && cred.status === 'SUSPENDED' && (
-                          <button
-                            onClick={() =>
-                              setStatusModalData({
-                                id: cred.id,
-                                targetStatus: 'ACTIVE',
-                                reason: '',
-                              })
-                            }
-                            className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 rounded transition"
-                            title="Reactivate Credential"
-                          >
-                            <CheckCircle2 className="w-4 h-4" />
-                          </button>
-                        )}
-
-                        {/* Details Link */}
+        {/* CREDENTIALS TABLE CARD */}
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-subtle overflow-hidden">
+          {isLoading ? (
+            <div className="py-20 text-center text-slate-400 text-xs flex flex-col items-center">
+              <RotateCw className="w-6 h-6 animate-spin text-blue-600 mb-2" />
+              <span>Querying blockchain records and database...</span>
+            </div>
+          ) : credentials.length === 0 ? (
+            <div className="py-20 text-center px-4">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+                <Award className="w-6 h-6" />
+              </div>
+              <h4 className="text-sm font-semibold text-slate-800 mb-1">
+                No matching credentials found
+              </h4>
+              <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
+                Try adjusting your search criteria or resetting the lifecycle filter.
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('');
+                }}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200">
+                  <tr>
+                    <th className="py-3.5 px-5">Certificate &amp; Title</th>
+                    <th className="py-3.5 px-5">Graduate / Matric</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    <th className="py-3.5 px-5">Conferment Date</th>
+                    <th className="py-3.5 px-5 font-mono">Proof Hash</th>
+                    <th className="py-3.5 px-5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {credentials.map((cred) => (
+                    <tr
+                      key={cred.id}
+                      className="hover:bg-slate-50/80 transition-colors"
+                    >
+                      <td className="py-4 px-5">
                         <Link
                           href={`/credentials/${cred.id}`}
-                          className="p-1.5 text-slate-600 dark:text-slate-400 hover:text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-950/40 rounded transition"
-                          title="View Digital Diploma"
+                          className="font-bold text-slate-900 hover:text-blue-600 block text-xs transition"
                         >
-                          <ExternalLink className="w-4 h-4" />
+                          {cred.title}
                         </Link>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+                        <div className="flex items-center gap-2 mt-1">
+                          <span className="font-mono text-[11px] text-blue-600 font-semibold">
+                            {cred.credentialNumber}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(cred.credentialNumber, cred.id)}
+                            className="text-slate-400 hover:text-slate-600 transition"
+                            title="Copy Credential ID"
+                          >
+                            {copiedId === cred.id ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="py-4 px-5">
+                        <div className="font-semibold text-slate-900">
+                          {cred.recipientName}
+                        </div>
+                        <span className="font-mono text-[11px] text-slate-500">
+                          {cred.recipientMatric || 'N/A'}
+                        </span>
+                      </td>
+                      <td className="py-4 px-5">{getStatusBadge(cred.status)}</td>
+                      <td className="py-4 px-5 text-slate-600">
+                        {cred.graduationDate
+                          ? new Date(cred.graduationDate).toLocaleDateString()
+                          : 'N/A'}
+                      </td>
+                      <td className="py-4 px-5 font-mono text-[11px] text-slate-500">
+                        <span className="truncate max-w-[130px] block" title={cred.canonicalHash || cred.txHash}>
+                          {(cred.canonicalHash || cred.txHash)?.slice(0, 14)}...
+                        </span>
+                      </td>
+                      <td className="py-4 px-5 text-right">
+                        <div className="flex items-center justify-end gap-1.5">
+                          {/* Anchor button for draft */}
+                          {cred.status === 'DRAFT' && isIssuerOrAdmin && (
+                            <button
+                              onClick={() => handleAnchor(cred.id)}
+                              disabled={actionLoadingId === cred.id}
+                              className="px-2.5 py-1.5 bg-blue-600 hover:bg-blue-700 disabled:opacity-50 text-white rounded-lg text-xs font-semibold transition flex items-center gap-1 shadow-sm"
+                              title="Anchor to Ethereum Sepolia"
+                            >
+                              {actionLoadingId === cred.id ? (
+                                <RotateCw className="w-3.5 h-3.5 animate-spin" />
+                              ) : (
+                                <span>Anchor</span>
+                              )}
+                            </button>
+                          )}
 
-        {/* PAGINATION CONTROLS */}
-        {totalPages > 1 && (
-          <div className="p-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-            <div>
-              Page <strong className="text-slate-900 dark:text-white">{currentPage}</strong> of{' '}
-              <strong className="text-slate-900 dark:text-white">{totalPages}</strong> ({totalCount} total)
+                          {/* View QR Code */}
+                          <button
+                            onClick={() => handleViewQr(cred.id)}
+                            disabled={actionLoadingId === cred.id}
+                            className="p-1.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition"
+                            title="Generate QR Code"
+                          >
+                            <QrCode className="w-4 h-4" />
+                          </button>
+
+                          {/* Suspend action */}
+                          {isIssuerOrAdmin && cred.status === 'ACTIVE' && (
+                            <button
+                              onClick={() =>
+                                setStatusModalData({
+                                  id: cred.id,
+                                  targetStatus: 'SUSPENDED',
+                                  reason: '',
+                                })
+                              }
+                              className="p-1.5 text-slate-500 hover:text-amber-600 hover:bg-amber-50 rounded-lg transition"
+                              title="Suspend Credential"
+                            >
+                              <AlertTriangle className="w-4 h-4" />
+                            </button>
+                          )}
+
+                          {/* Reactivate action */}
+                          {isIssuerOrAdmin && cred.status === 'SUSPENDED' && (
+                            <button
+                              onClick={() =>
+                                setStatusModalData({
+                                  id: cred.id,
+                                  targetStatus: 'ACTIVE',
+                                  reason: '',
+                                })
+                              }
+                              className="p-1.5 text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 rounded-lg transition"
+                              title="Reactivate Credential"
+                            >
+                              <CheckCircle2 className="w-4 h-4" />
+                            </button>
+                          )}
+
+                          {/* Details Link */}
+                          <Link
+                            href={`/credentials/${cred.id}`}
+                            className="p-1.5 text-slate-500 hover:text-slate-900 hover:bg-slate-100 rounded-lg transition"
+                            title="View Official Diploma"
+                          >
+                            <ExternalLink className="w-4 h-4" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-            <div className="flex space-x-2">
-              <button
-                disabled={currentPage <= 1}
-                onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                className="p-1.5 rounded border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                disabled={currentPage >= totalPages}
-                onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                className="p-1.5 rounded border border-slate-200 dark:border-slate-700 disabled:opacity-40 hover:bg-slate-50 dark:hover:bg-slate-800"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
+          )}
+
+          {/* PAGINATION CONTROLS */}
+          {totalPages > 1 && (
+            <div className="p-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 bg-slate-50/50">
+              <div>
+                Page <strong className="text-slate-900">{currentPage}</strong> of{' '}
+                <strong className="text-slate-900">{totalPages}</strong> ({totalCount} total)
+              </div>
+              <div className="flex gap-2">
+                <button
+                  disabled={currentPage <= 1}
+                  onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-100 transition"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  disabled={currentPage >= totalPages}
+                  onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
+                  className="p-1.5 rounded-lg border border-slate-200 bg-white disabled:opacity-40 hover:bg-slate-100 transition"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
       </div>
 
       {/* QR MODAL */}
       {qrModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-sm w-full p-6 text-center shadow-xl border border-slate-200 dark:border-slate-800">
-            <h4 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-slate-200">
+            <h4 className="text-lg font-bold text-slate-900 mb-1">
               Verification QR Code
             </h4>
-            <p className="text-xs text-slate-500 mb-4 font-mono">{qrModalData.credentialNumber}</p>
-            <div className="bg-white p-4 rounded-xl border border-slate-200 inline-block mb-4 shadow-inner">
+            <p className="text-xs text-blue-600 mb-4 font-mono font-semibold">{qrModalData.credentialNumber}</p>
+            <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block mb-4 shadow-inner">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={qrModalData.qrDataUrl} alt="QR Code" className="w-48 h-48 mx-auto" />
+              <img src={qrModalData.qrDataUrl} alt="QR Code" className="w-48 h-48 mx-auto rounded-lg" />
             </div>
-            <p className="text-[11px] text-slate-400 mb-4">
-              Scannable with any mobile phone. Contains zero embedded student personal data.
+            <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+              Scannable with any mobile phone. Zero personal identity information is embedded on-chain or inside this barcode.
             </p>
-            <div className="flex space-x-2">
+            <div className="flex gap-2.5">
               <a
                 href={qrModalData.verificationUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex-1 py-2 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold"
+                className="flex-1 py-2.5 px-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-semibold transition"
               >
                 Open Verification
               </a>
               <button
+                type="button"
                 onClick={() => setQrModalData(null)}
-                className="py-2 px-4 border border-slate-300 dark:border-slate-700 rounded-lg text-xs font-semibold"
+                className="py-2.5 px-4 border border-slate-200 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition"
               >
                 Close
               </button>
@@ -643,17 +699,17 @@ export default function CredentialsListPage() {
 
       {/* STATUS CHANGE MODAL */}
       {statusModalData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200 dark:border-slate-800">
-            <h4 className="text-base font-bold text-slate-900 dark:text-white mb-1">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <h4 className="text-lg font-bold text-slate-900 mb-1">
               Mutate Credential Lifecycle State
             </h4>
-            <p className="text-xs text-slate-500 mb-4">
-              State transitions are synchronized on-chain to Ethereum Sepolia and recorded in the audit trail.
+            <p className="text-xs text-slate-500 mb-4 leading-relaxed">
+              State transitions are synchronized on-chain to Ethereum Sepolia and recorded immutably in the forensic audit trail.
             </p>
             <form onSubmit={handleStatusSubmit} className="space-y-4 text-xs">
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block font-semibold text-slate-800 mb-1.5">
                   Target Status
                 </label>
                 <select
@@ -664,16 +720,16 @@ export default function CredentialsListPage() {
                       targetStatus: e.target.value as any,
                     })
                   }
-                  className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 font-medium focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
                 >
-                  <option value="ACTIVE">ACTIVE (Reactivate)</option>
-                  <option value="SUSPENDED">SUSPENDED (Temporary Hold)</option>
+                  <option value="ACTIVE">ACTIVE (Reactivate to Valid)</option>
+                  <option value="SUSPENDED">SUSPENDED (Temporary Hold / Senate Review)</option>
                   <option value="REVOKED">REVOKED (Permanent Invalidation)</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label className="block font-semibold text-slate-800 mb-1.5">
                   Mandatory Justification Reason *
                 </label>
                 <textarea
@@ -683,23 +739,23 @@ export default function CredentialsListPage() {
                   onChange={(e) =>
                     setStatusModalData({ ...statusModalData, reason: e.target.value })
                   }
-                  placeholder="e.g. Cleared by examination disciplinary committee..."
-                  className="w-full p-2 bg-slate-50 dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  placeholder="e.g. Cleared by academic examination disciplinary board..."
+                  className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-slate-800 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
                 />
               </div>
 
-              <div className="flex justify-end space-x-2 pt-2">
+              <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => setStatusModalData(null)}
-                  className="py-2 px-3 border border-slate-300 dark:border-slate-700 rounded-lg"
+                  className="py-2.5 px-4 border border-slate-200 rounded-xl text-slate-700 font-semibold hover:bg-slate-100 transition"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={actionLoadingId === statusModalData.id}
-                  className="py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-lg font-semibold"
+                  className="py-2.5 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold shadow-sm transition disabled:opacity-50"
                 >
                   {actionLoadingId === statusModalData.id ? 'Submitting to Chain...' : 'Apply Status Change'}
                 </button>

@@ -43,11 +43,11 @@ export function AntigravityParticles({
     let height = (canvas.height = canvas.parentElement?.clientHeight || window.innerHeight);
 
     const colors = [
-      'rgba(56, 189, 248, ',  // Cyan 400
-      'rgba(129, 140, 248, ', // Indigo 400
-      'rgba(217, 70, 239, ',  // Fuchsia 500
-      'rgba(255, 255, 255, ',  // Crisp White
-      'rgba(14, 165, 233, ',  // Sky 500
+      'rgba(37, 99, 235, ',   // Blue 600
+      'rgba(20, 184, 166, ',  // Teal 500
+      'rgba(16, 42, 67, ',    // Navy 900
+      'rgba(100, 116, 139, ', // Slate 500
+      'rgba(59, 130, 246, ',  // Blue 500
     ];
 
     const particles: Particle[] = [];
@@ -56,8 +56,8 @@ export function AntigravityParticles({
     for (let i = 0; i < particleCount; i++) {
       const x = Math.random() * width;
       const y = Math.random() * height;
-      const size = Math.random() * 2.2 + 0.8;
-      const baseAlpha = Math.random() * 0.6 + 0.2;
+      const size = Math.random() * 1.8 + 0.6;
+      const baseAlpha = Math.random() * 0.25 + 0.1;
       const colorPrefix = colors[Math.floor(Math.random() * colors.length)];
 
       particles.push({

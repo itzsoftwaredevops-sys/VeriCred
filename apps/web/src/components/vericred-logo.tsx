@@ -2,7 +2,6 @@
 
 import React from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 
 interface VeriCredLogoProps {
   className?: string;
@@ -10,6 +9,7 @@ interface VeriCredLogoProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   asLink?: boolean;
   variant?: 'mark' | 'full' | 'auto';
+  theme?: 'light' | 'dark';
 }
 
 export function VeriCredLogo({
@@ -17,7 +17,7 @@ export function VeriCredLogo({
   showSubtitle = true,
   size = 'md',
   asLink = true,
-  variant = 'auto',
+  theme = 'light',
 }: VeriCredLogoProps) {
   const sizeMap = {
     sm: {
@@ -47,12 +47,17 @@ export function VeriCredLogo({
   };
 
   const currentSize = sizeMap[size];
+  const isDark = theme === 'dark';
 
   const content = (
     <div className={`flex items-center space-x-3 select-none ${className}`}>
-      {/* 3D Glowing Hexagonal Logo Icon from User Brand Asset */}
-      <div className={`relative ${currentSize.iconSize} flex-shrink-0 rounded-xl overflow-hidden p-[1px] bg-gradient-to-tr from-cyan-400 via-blue-500 to-fuchsia-500 shadow-[0_0_15px_rgba(6,182,212,0.45)] group`}>
-        <div className="w-full h-full rounded-[11px] overflow-hidden bg-transparent relative flex items-center justify-center">
+      {/* 3D Hexagonal Logo Icon from User Brand Asset */}
+      <div className={`relative ${currentSize.iconSize} flex-shrink-0 rounded-xl overflow-hidden p-[1px] ${
+        isDark 
+          ? 'bg-gradient-to-tr from-blue-500 via-teal-400 to-indigo-500 shadow-md shadow-blue-500/20' 
+          : 'bg-gradient-to-tr from-blue-600 via-teal-500 to-indigo-600 shadow-sm'
+      } group`}>
+        <div className="w-full h-full rounded-[11px] overflow-hidden bg-white relative flex items-center justify-center">
           <img
             src="/logo-icon.png"
             alt="VeriCred Icon"
@@ -61,20 +66,18 @@ export function VeriCredLogo({
             className="w-full h-full object-cover object-center transform transition-transform duration-300 group-hover:scale-105"
           />
         </div>
-        {/* Specular Glare overlay */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-transparent via-white/10 to-transparent pointer-events-none" />
       </div>
 
       {/* Brand Typography */}
       <div className="flex flex-col">
-        <div className={`font-extrabold tracking-tight leading-none ${currentSize.textSize} text-white flex items-center`}>
-          <span>Veri</span>
-          <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-fuchsia-400 bg-clip-text text-transparent">
-            Cred
-          </span>
+        <div className={`font-extrabold tracking-tight leading-none ${currentSize.textSize} flex items-center`}>
+          <span className={isDark ? 'text-white' : 'text-[#102A43]'}>Veri</span>
+          <span className={isDark ? 'text-blue-400' : 'text-blue-600'}>Cred</span>
         </div>
         {showSubtitle && (
-          <span className={`${currentSize.subSize} tracking-wider text-slate-400 font-medium mt-1 leading-none`}>
+          <span className={`${currentSize.subSize} tracking-wider font-medium mt-1 leading-none ${
+            isDark ? 'text-slate-400' : 'text-slate-500'
+          }`}>
             Verified Credentials. Trusted Futures.
           </span>
         )}

@@ -163,7 +163,7 @@ export default function RootLayout({
   };
 
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="icon" type="image/png" href="/favicon.png" sizes="512x512" />
@@ -175,7 +175,7 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${inter.className} bg-[#02040a] text-slate-100 cyber-bg-radial min-h-screen antialiased selection:bg-cyan-500/30 selection:text-cyan-200`}>
+      <body className={`${inter.className} bg-[#F8FAFC] text-slate-900 min-h-screen antialiased selection:bg-blue-600 selection:text-white`}>
         <AuthProvider>
           <div className="min-h-screen flex flex-col">
             {children}

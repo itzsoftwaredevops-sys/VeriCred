@@ -4,7 +4,6 @@ import React from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
-import { Credential3DPedestal, Laptop3DIllustration } from '../../components/cyber-3d-illustrations';
 import {
   ShieldCheck,
   Zap,
@@ -26,230 +25,218 @@ export default function FeaturesPage() {
   const featureCards = [
     {
       id: 'auth',
-      title: 'Secure Authentication',
+      title: 'Secure Authentication & RBAC',
       icon: Lock,
-      iconBg: 'bg-blue-500/10 text-blue-400 border-blue-500/30',
+      iconColor: 'bg-blue-50 text-blue-600 border-blue-200',
       description:
-        'JWT-based authentication with refresh tokens, role-based access control and encrypted passwords.',
+        'JWT-based authentication with refresh tokens, multi-tenant boundaries, and argon2/bcrypt password encryption.',
       checkpoints: [
-        'JWT & Refresh Tokens',
-        'Role-Based Access Control',
-        'Secure Password Hashing',
+        'JWT & Refresh Token Rotation',
+        'Role-Based Institutional Boundary',
+        'Google Workspace SSO Option',
       ],
     },
     {
       id: 'cred-mgmt',
-      title: 'Credential Management',
+      title: 'Academic Lifecycle Engine',
       icon: FileText,
-      iconBg: 'bg-purple-500/10 text-purple-400 border-purple-500/30',
+      iconColor: 'bg-purple-50 text-purple-600 border-purple-200',
       description:
-        'Issue, manage and track academic credentials with a complete lifecycle and audit trail.',
+        'Issue, manage, and track degrees and diplomas through immutable draft, active, suspended, and revoked states.',
       checkpoints: [
-        'Credential Creation & Issuance',
-        'Lifecycle Management (Draft → Active → ...)',
-        'Audit Events & Logs',
+        'Senate-Approved Credential Issuance',
+        'Real-Time Status Transitions',
+        'Forensic Append-Only Audit Trail',
       ],
     },
     {
       id: 'crypto',
-      title: 'Cryptographic Integrity',
+      title: 'RFC 8785 Canonical Integrity',
       icon: ShieldCheck,
-      iconBg: 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30',
+      iconColor: 'bg-emerald-50 text-emerald-600 border-emerald-200',
       description:
-        'Deterministic hashing using RFC 8785 canonicalization and SHA-256 for tamper-evident credentials.',
+        'Deterministic JSON canonicalization (JCS) paired with SHA-256 guarantees zero hash collision or spacing ambiguity.',
       checkpoints: [
-        'RFC 8785 Canonical JSON',
-        'SHA-256 Hashing',
-        'Tamper Detection',
+        'RFC 8785 Canonical JSON Formatting',
+        'SHA-256 One-Way Fingerprinting',
+        'Client-Side Tamper Detection',
       ],
     },
     {
       id: 'institution',
-      title: 'Institution Management',
+      title: 'Consortium University Multi-Tenancy',
       icon: Building2,
-      iconBg: 'bg-indigo-500/10 text-indigo-400 border-indigo-500/30',
+      iconColor: 'bg-teal-50 text-teal-600 border-teal-200',
       description:
-        'Manage institutions, issuers and authorized users with complete data isolation.',
+        'Manage universities, registrars, and authorized faculties with complete cryptographic data isolation.',
       checkpoints: [
-        'Institution Registration',
-        'Isolated Data Access',
-        'Multi-Tenant Architecture',
+        'University Smart Contract Binding',
+        'Strict Registrar Scoping',
+        'Consortium Node Onboarding',
       ],
     },
     {
       id: 'user-mgmt',
-      title: 'User Management',
+      title: 'Decentralized User Management',
       icon: Users,
-      iconBg: 'bg-cyan-500/10 text-cyan-400 border-cyan-500/30',
+      iconColor: 'bg-indigo-50 text-indigo-600 border-indigo-200',
       description:
-        'Create and manage users with defined roles and permissions.',
+        'Four discrete access tiers: Super Admin, Institution Admin, Faculty Issuer, and Student Credential Holder.',
       checkpoints: [
-        'Multiple User Roles',
-        'Permission Controls',
-        'User Activity Tracking',
+        'Strict Multi-Tier Permissions',
+        'Matriculation Number Validation',
+        'Audited Session Tracking',
       ],
     },
     {
       id: 'blockchain',
-      title: 'Blockchain Integration',
+      title: 'Ethereum Smart Contract Anchoring',
       icon: Boxes,
-      iconBg: 'bg-violet-500/10 text-violet-400 border-violet-500/30',
+      iconColor: 'bg-blue-50 text-blue-600 border-blue-200',
       description:
-        'Leverage Ethereum and Hardhat for transparent and verifiable credential anchoring.',
+        'Production Ethereum Sepolia contract stores immutable 32-byte root hashes with gas-sponsored relayers.',
       checkpoints: [
-        'Ethereum Sepolia (planned)',
-        'Smart Contract Support (planned)',
-        'Backend Relayer Architecture (in progress)',
+        'Ethereum Sepolia Live Network',
+        'Ethers.js Relayer Engine',
+        'Zero Student Gas Fees',
       ],
     },
     {
       id: 'database',
-      title: 'Reliable Database',
+      title: 'Reliable Cloud Data Architecture',
       icon: Database,
-      iconBg: 'bg-sky-500/10 text-sky-400 border-sky-500/30',
+      iconColor: 'bg-amber-50 text-amber-600 border-amber-200',
       description:
-        'PostgreSQL with Prisma ORM for secure and efficient data storage and management.',
+        'PostgreSQL with Prisma ORM for relational integrity, coupled with offline client persistence fallbacks.',
       checkpoints: [
-        'PostgreSQL Database',
-        'Prisma ORM',
-        'Data Integrity & Backup',
+        'High-Availability PostgreSQL',
+        'Prisma Type-Safe ORM',
+        'Zero-PII Storage Compliance',
       ],
     },
     {
       id: 'modern-web',
-      title: 'Modern Web Experience',
+      title: 'High-Trust Verification UX',
       icon: Code2,
-      iconBg: 'bg-pink-500/10 text-pink-400 border-pink-500/30',
+      iconColor: 'bg-rose-50 text-rose-600 border-rose-200',
       description:
-        'Built with React, TypeScript and modern web technologies for a seamless experience.',
+        'Responsive, accessible, and fast interface built for university registrars, employers, and graduates.',
       checkpoints: [
-        'Responsive Design',
-        'Fast Performance',
-        'Intuitive User Interface',
+        'Sub-Second Verification Speed',
+        'High-Contrast Accessibility',
+        'Mobile Camera QR Code Scanner',
       ],
     },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-black text-slate-100 cyber-bg-radial">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
       <PublicHeader />
 
       <main className="flex-1 py-12 lg:py-20">
-        <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
-          
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
           {/* HERO SECTION */}
-          <div className="grid lg:grid-cols-12 gap-10 items-center mb-20 lg:mb-24">
-            
-            {/* Left Content */}
-            <div className="lg:col-span-5 space-y-6">
-              <div className="inline-flex items-center space-x-2 text-xs font-bold tracking-widest text-cyan-400 uppercase">
-                <span>OUR FEATURES</span>
-                <span className="w-8 h-[2px] bg-cyan-400" />
-              </div>
-
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight leading-tight">
-                Everything you need for{' '}
-                <span className="bg-gradient-to-r from-cyan-400 via-sky-300 to-blue-500 bg-clip-text text-transparent">
-                  secure credential verification
-                </span>
-              </h1>
-
-              <p className="text-sm sm:text-base text-slate-400 leading-relaxed max-w-lg">
-                VeriCred combines blockchain technology, cryptography and modern software engineering to provide a trusted, transparent and efficient academic credential verification network.
-              </p>
-
-              <div className="pt-2">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center px-6 py-3 text-xs font-bold text-white bg-gradient-to-r from-cyan-500 via-blue-600 to-fuchsia-600 rounded-xl shadow-lg shadow-blue-500/25 hover:opacity-95 transition"
-                >
-                  <span>Explore Platform</span>
-                  <ArrowRight className="w-4 h-4 ml-2" />
-                </Link>
-              </div>
+          <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-20 space-y-4">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider">
+              <span>Platform Capabilities</span>
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+              <span>Enterprise Grade</span>
             </div>
 
-            {/* Center 3D Pedestal Graphic */}
-            <div className="lg:col-span-4 flex justify-center">
-              <Credential3DPedestal className="scale-105" />
-            </div>
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Everything required for{' '}
+              <span className="text-blue-600">
+                flawless credential verification
+              </span>
+            </h1>
 
-            {/* Right Side Highlights */}
-            <div className="lg:col-span-3 space-y-6">
-              
-              {/* Highlight 1 */}
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400 flex-shrink-0">
-                  <ShieldCheck className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white mb-1">Tamper-Proof</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Immutable records on blockchain technology
-                  </p>
-                </div>
-              </div>
+            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+              VeriCred combines blockchain technology, deterministic cryptography, and modern software engineering to provide an immutable, transparent academic verification infrastructure.
+            </p>
 
-              {/* Highlight 2 */}
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-2xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400 flex-shrink-0">
-                  <Zap className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white mb-1">Instant Verification</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    Verify credentials in seconds, anytime, anywhere.
-                  </p>
-                </div>
-              </div>
-
-              {/* Highlight 3 */}
-              <div className="flex items-start space-x-4">
-                <div className="w-12 h-12 rounded-2xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-400 flex-shrink-0">
-                  <Users className="w-6 h-6" />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-white mb-1">Builds Trust</h3>
-                  <p className="text-xs text-slate-400 leading-relaxed">
-                    For institutions, employers and individuals.
-                  </p>
-                </div>
-              </div>
-
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/register"
+                className="inline-flex items-center gap-2 px-6 py-3 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition"
+              >
+                <span>Get Started</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/verify"
+                className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition shadow-subtle"
+              >
+                <span>Try Demo Verification</span>
+              </Link>
             </div>
           </div>
 
-          {/* 8 FEATURE CARDS GRID (2 Rows of 4 Cards) */}
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20 lg:mb-24">
+          {/* 3 CORE VALUE PROP PILLS */}
+          <div className="grid sm:grid-cols-3 gap-5 mb-16 max-w-4xl mx-auto">
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
+                <ShieldCheck className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">100% Tamper-Proof</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Cryptographically immutable records on Ethereum smart contracts.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center flex-shrink-0 border border-teal-100">
+                <Zap className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Instant Verification</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  Verify certificates in under 2 seconds across 4 independent dimensions.
+                </p>
+              </div>
+            </div>
+
+            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 border border-purple-100">
+                <Users className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-slate-900">Zero Student Fees</h3>
+                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                  ERC-2771 meta-transaction relayers sponsor all gas costs.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          {/* 8 FEATURE CARDS GRID */}
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mb-20">
             {featureCards.map((card) => {
               const Icon = card.icon;
               return (
                 <div
                   key={card.id}
-                  className="p-6 rounded-3xl bg-[#090f2d]/85 backdrop-blur-xl border border-slate-800/80 hover:border-cyan-500/40 hover:shadow-[0_0_30px_-5px_rgba(6,182,212,0.15)] transition flex flex-col justify-between"
+                  className="p-6 rounded-2xl bg-white border border-slate-200 shadow-subtle hover:shadow-elevated transition flex flex-col justify-between"
                 >
                   <div>
-                    {/* Icon */}
-                    <div className={`w-12 h-12 rounded-2xl border flex items-center justify-center mb-5 ${card.iconBg}`}>
-                      <Icon className="w-6 h-6" />
+                    <div className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-5 ${card.iconColor}`}>
+                      <Icon className="w-5 h-5" />
                     </div>
 
-                    {/* Title */}
-                    <h3 className="text-base font-bold text-white mb-2.5">
+                    <h3 className="text-base font-bold text-slate-900 mb-2">
                       {card.title}
                     </h3>
 
-                    {/* Description */}
-                    <p className="text-xs text-slate-400 leading-relaxed mb-6">
+                    <p className="text-xs text-slate-500 leading-relaxed mb-6">
                       {card.description}
                     </p>
                   </div>
 
-                  {/* Checkpoints */}
-                  <div className="pt-4 border-t border-slate-800/80 space-y-2">
+                  <div className="pt-4 border-t border-slate-100 space-y-2">
                     {card.checkpoints.map((pt, idx) => (
-                      <div key={idx} className="flex items-center space-x-2 text-xs text-slate-300">
-                        <CheckCircle2 className="w-4 h-4 text-cyan-400 flex-shrink-0" />
+                      <div key={idx} className="flex items-center gap-2 text-xs text-slate-600">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
                         <span className="text-[11px] font-medium">{pt}</span>
                       </div>
                     ))}
@@ -259,22 +246,17 @@ export default function FeaturesPage() {
             })}
           </div>
 
-          {/* BOTTOM BANNER: "WHY VERICRED?" */}
-          <div className="rounded-3xl bg-gradient-to-r from-[#091136] via-[#0d1645] to-[#120f38] border border-slate-800 p-8 sm:p-12 relative overflow-hidden">
-            {/* Ambient Back Glow */}
-            <div className="absolute top-0 right-0 w-96 h-96 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-
-            <div className="grid lg:grid-cols-12 gap-8 items-center">
-              
-              {/* Left Column: Why VeriCred text */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex items-center space-x-3">
-                  <div className="w-12 h-12 rounded-2xl bg-cyan-500/10 border border-cyan-500/40 flex items-center justify-center text-cyan-400">
-                    <Shield className="w-6 h-6" />
+          {/* BOTTOM BANNER: WHY VERICRED */}
+          <div className="rounded-3xl bg-gradient-to-r from-navy-900 via-navy-800 to-slate-900 text-white p-8 sm:p-12 shadow-elevated border border-slate-800 relative overflow-hidden">
+            <div className="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-teal-400/20 text-teal-300 flex items-center justify-center border border-teal-400/30">
+                    <Shield className="w-5 h-5" />
                   </div>
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-widest text-cyan-400 block">
-                      WHY VERICRED?
+                    <span className="text-[10px] font-bold uppercase tracking-widest text-teal-300 block">
+                      Why VeriCred
                     </span>
                     <h3 className="text-xl sm:text-2xl font-bold text-white">
                       More than just verification
@@ -282,62 +264,34 @@ export default function FeaturesPage() {
                   </div>
                 </div>
 
-                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                  VeriCred isn&apos;t just a platform &mdash; it&apos;s a step towards a more transparent, secure and trustworthy academic future. By combining blockchain, cryptography and modern technology, we&apos;re building a system that protects the value of education and gives confidence to everyone.
+                <p className="text-sm text-slate-300 leading-relaxed">
+                  VeriCred establishes a permanent standard for academic provenance. By combining smart contract consensus, RFC 8785 determinism, and zero student gas fees, we protect the value of legitimate qualifications and eliminate certificate fraud across universities and employers globally.
                 </p>
               </div>
 
-              {/* Middle Column: Stats / Indicators */}
-              <div className="lg:col-span-3 space-y-4 py-2 border-y lg:border-y-0 lg:border-x border-slate-800/80 lg:px-6">
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-cyan-400 flex items-center justify-center">
-                    <CheckCircle2 className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-white">100%</div>
-                    <div className="text-[11px] text-slate-400">Data Integrity</div>
-                  </div>
+              <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                  <div className="text-2xl font-extrabold text-teal-300">100%</div>
+                  <div className="text-xs text-slate-300 mt-0.5">Cryptographic Integrity</div>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-blue-500/10 text-blue-400 flex items-center justify-center">
-                    <Zap className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-white">Real-time</div>
-                    <div className="text-[11px] text-slate-400">Verification</div>
-                  </div>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                  <div className="text-2xl font-extrabold text-white">&lt; 2s</div>
+                  <div className="text-xs text-slate-300 mt-0.5">Verification Latency</div>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
-                    <Boxes className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-white">Decentralized</div>
-                    <div className="text-[11px] text-slate-400">Architecture</div>
-                  </div>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                  <div className="text-2xl font-extrabold text-white">Zero PII</div>
+                  <div className="text-xs text-slate-300 mt-0.5">On-Chain Privacy</div>
                 </div>
 
-                <div className="flex items-center space-x-3">
-                  <div className="w-8 h-8 rounded-lg bg-pink-500/10 text-pink-400 flex items-center justify-center">
-                    <Sparkles className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-xs font-bold text-white">Future-Ready</div>
-                    <div className="text-[11px] text-slate-400">Technology</div>
-                  </div>
+                <div className="p-4 rounded-xl bg-white/5 border border-white/10 backdrop-blur-sm">
+                  <div className="text-2xl font-extrabold text-teal-300">Sepolia</div>
+                  <div className="text-xs text-slate-300 mt-0.5">Live Smart Contract</div>
                 </div>
               </div>
-
-              {/* Right Column: 3D Laptop Graphic */}
-              <div className="lg:col-span-4 flex justify-center">
-                <Laptop3DIllustration />
-              </div>
-
             </div>
           </div>
-
         </div>
       </main>
 

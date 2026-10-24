@@ -169,17 +169,24 @@ export default function UsersPage() {
       }
     } catch {
       // Offline fallback: load default seeded users + locally registered accounts
-      const localUsers = JSON.parse(localStorage.getItem('vericred_local_users') || '[]');
+      let localUsers: any[] = [];
+      if (typeof window !== 'undefined') {
+        try {
+          localUsers = JSON.parse(localStorage.getItem('vericred_local_users') || '[]');
+        } catch {
+          localUsers = [];
+        }
+      }
       const formattedLocal: UserRecord[] = localUsers.map((item: any) => ({
-        id: item.user.id || 'user-' + item.email,
-        email: item.user.email,
-        firstName: item.user.firstName,
-        lastName: item.user.lastName,
-        role: item.user.role,
-        matricNumber: item.user.matricNumber || null,
+        id: item.user?.id || 'user-' + item.email,
+        email: item.user?.email || item.email,
+        firstName: item.user?.firstName || item.firstName || 'User',
+        lastName: item.user?.lastName || item.lastName || '',
+        role: item.user?.role || item.role || 'STUDENT',
+        matricNumber: item.user?.matricNumber || null,
         walletAddress: null,
-        institutionId: item.user.institutionId || 'inst-futa',
-        institution: item.user.institution || { id: 'inst-futa', name: 'Federal University of Technology, Akure', code: 'FUTA' },
+        institutionId: item.user?.institutionId || 'inst-futa',
+        institution: item.user?.institution || { id: 'inst-futa', name: 'Federal University of Technology, Akure', code: 'FUTA' },
         isActive: true,
         createdAt: new Date().toISOString(),
       }));
@@ -219,35 +226,35 @@ export default function UsersPage() {
     switch (role) {
       case 'SUPER_ADMIN':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300">
-            <ShieldAlert className="w-3 h-3 mr-1" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">
+            <ShieldAlert className="w-3.5 h-3.5 text-purple-600" />
             Super Admin
           </span>
         );
       case 'INSTITUTION_ADMIN':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300">
-            <Building className="w-3 h-3 mr-1" />
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200">
+            <Building className="w-3.5 h-3.5 text-blue-600" />
             Institution Admin
           </span>
         );
       case 'ISSUER':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300">
-            <Award className="w-3 h-3 mr-1" />
-            Faculty Issuer
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+            <Award className="w-3.5 h-3.5 text-emerald-600" />
+            Faculty Registrar
           </span>
         );
       case 'STUDENT':
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
-            <GraduationCap className="w-3 h-3 mr-1" />
-            Student / Holder
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">
+            <GraduationCap className="w-3.5 h-3.5 text-amber-600" />
+            Student Holder
           </span>
         );
       default:
         return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-800">
+          <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
             {role}
           </span>
         );
@@ -256,81 +263,81 @@ export default function UsersPage() {
 
   return (
     <AppShell
-      title="User Directory & Role Registry"
-      subtitle="Access control, institutional personnel affiliation, and credential recipient identity records."
+      title="User Directory &amp; Access Control"
+      subtitle="Role-based permissions, university registrar identities, and graduate recipient records."
       breadcrumbs={[{ label: 'Dashboard', href: '/dashboard' }, { label: 'Users' }]}
       action={
         <button
           onClick={fetchUsers}
           disabled={loading}
-          className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700/50 shadow-sm transition"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 shadow-subtle transition"
         >
-          <RefreshCw className={`w-3.5 h-3.5 mr-1.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh Users
+          <RefreshCw className={`w-3.5 h-3.5 text-slate-500 ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh Users</span>
         </button>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-6 max-w-7xl mx-auto pb-12">
         {/* Metric Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block mb-1">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 sm:gap-5">
+          <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-subtle">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
               Total Accounts
             </span>
-            <div className="text-2xl font-bold text-slate-900 dark:text-white">{countByRole.total}</div>
-            <p className="text-[11px] text-slate-400 mt-1">Institutional records</p>
+            <div className="text-2xl font-extrabold text-slate-900">{countByRole.total}</div>
+            <p className="text-xs text-slate-400 mt-1">Institutional records</p>
           </div>
 
-          <div className="p-4 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block mb-1">
-              Admins
+          <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-subtle">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
+              Administrators
             </span>
-            <div className="text-2xl font-bold text-blue-600">
+            <div className="text-2xl font-extrabold text-blue-600">
               {countByRole.superAdmin + countByRole.instAdmin}
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">Platform & Uni governance</p>
+            <p className="text-xs text-slate-400 mt-1">Platform &amp; university governance</p>
           </div>
 
-          <div className="p-4 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block mb-1">
-              Issuers
+          <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-subtle">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
+              Issuers / Registrars
             </span>
-            <div className="text-2xl font-bold text-emerald-600">{countByRole.issuer}</div>
-            <p className="text-[11px] text-slate-400 mt-1">Authorized registrars</p>
+            <div className="text-2xl font-extrabold text-emerald-600">{countByRole.issuer}</div>
+            <p className="text-xs text-slate-400 mt-1">Authorized registrars</p>
           </div>
 
-          <div className="p-4 bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wider block mb-1">
-              Students / Holders
+          <div className="p-5 bg-white rounded-2xl border border-slate-200 shadow-subtle">
+            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider block mb-1">
+              Graduates / Students
             </span>
-            <div className="text-2xl font-bold text-amber-600">{countByRole.student}</div>
-            <p className="text-[11px] text-slate-400 mt-1">Credential owners</p>
+            <div className="text-2xl font-extrabold text-amber-600">{countByRole.student}</div>
+            <p className="text-xs text-slate-400 mt-1">Credential owners</p>
           </div>
         </div>
 
         {/* Filter Bar */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white dark:bg-slate-800/80 p-4 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-subtle">
           <div className="relative w-full md:w-80">
-            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search by name, email, matriculation number..."
-              className="w-full pl-9 pr-4 py-2 text-xs border border-slate-200 dark:border-slate-700 rounded-lg bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white"
+              className="w-full pl-10 pr-4 py-2.5 text-xs border border-slate-200 rounded-xl bg-slate-50 text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition"
             />
           </div>
 
           {/* Role Filter Tabs */}
-          <div className="flex items-center space-x-1 overflow-x-auto w-full md:w-auto p-1 bg-slate-100 dark:bg-slate-900 rounded-lg border border-slate-200/60 dark:border-slate-800">
+          <div className="flex items-center gap-1 overflow-x-auto w-full md:w-auto p-1 bg-slate-100 rounded-xl border border-slate-200">
             {['ALL', 'SUPER_ADMIN', 'INSTITUTION_ADMIN', 'ISSUER', 'STUDENT'].map((roleKey) => (
               <button
                 key={roleKey}
                 onClick={() => setRoleFilter(roleKey)}
-                className={`px-3 py-1 text-[11px] font-medium rounded-md whitespace-nowrap transition ${
+                className={`px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition ${
                   roleFilter === roleKey
-                    ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-xs font-semibold'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900'
+                    ? 'bg-white text-blue-600 shadow-sm'
+                    : 'text-slate-600 hover:text-slate-900'
                 }`}
               >
                 {roleKey === 'ALL'
@@ -348,119 +355,119 @@ export default function UsersPage() {
         </div>
 
         {/* Table of Users */}
-        <div className="bg-white dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700/80 shadow-sm overflow-hidden">
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-subtle overflow-hidden">
           {loading ? (
-            <div className="p-12 text-center">
+            <div className="p-16 text-center">
               <RefreshCw className="w-6 h-6 animate-spin text-blue-600 mx-auto mb-2" />
               <p className="text-xs text-slate-500">Querying user registry...</p>
             </div>
           ) : error ? (
-            <div className="p-12 text-center text-red-600">
+            <div className="p-16 text-center text-rose-600">
               <XCircle className="w-8 h-8 mx-auto mb-2 opacity-80" />
               <p className="text-xs font-semibold">{error}</p>
               <button
                 onClick={fetchUsers}
-                className="mt-3 text-xs text-blue-600 hover:underline font-medium"
+                className="mt-3 text-xs text-blue-600 hover:underline font-semibold"
               >
                 Try Again
               </button>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="p-12 text-center">
+            <div className="p-16 text-center">
               <Users className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300">No users found</h3>
-              <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
-                No registered user matches your filter criteria.
+              <h3 className="text-sm font-semibold text-slate-800">No users found</h3>
+              <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+                No user matches your filter criteria. Try adjusting the search text or role category.
               </p>
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200/80 dark:border-slate-700/80 bg-slate-50/75 dark:bg-slate-900/50 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                    <th className="py-3 px-4">User</th>
-                    <th className="py-3 px-4">Role</th>
-                    <th className="py-3 px-4">Institution Affiliation</th>
-                    <th className="py-3 px-4">Matric / Identification</th>
-                    <th className="py-3 px-4">Status</th>
-                    <th className="py-3 px-4">Joined Date</th>
-                    <th className="py-3 px-4 text-right">Actions</th>
+              <table className="w-full text-left text-xs border-collapse">
+                <thead className="bg-slate-50 text-[11px] font-semibold text-slate-600 uppercase tracking-wider border-b border-slate-200">
+                  <tr>
+                    <th className="py-3.5 px-5">User</th>
+                    <th className="py-3.5 px-5">Role</th>
+                    <th className="py-3.5 px-5">Institution Affiliation</th>
+                    <th className="py-3.5 px-5">Matriculation ID</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    <th className="py-3.5 px-5">Joined Date</th>
+                    <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                <tbody className="divide-y divide-slate-100">
                   {filtered.map((u) => {
                     const isSelf = user?.id === u.id;
-                    const initials = `${u.firstName[0] || ''}${u.lastName[0] || ''}`.toUpperCase();
+                    const initials = `${u.firstName?.[0] || ''}${u.lastName?.[0] || ''}`.toUpperCase();
 
                     return (
                       <tr
                         key={u.id}
-                        className={`hover:bg-slate-50/70 dark:hover:bg-slate-700/30 transition ${
-                          isSelf ? 'bg-blue-50/30 dark:bg-blue-950/20' : ''
+                        className={`hover:bg-slate-50/80 transition-colors ${
+                          isSelf ? 'bg-blue-50/40' : ''
                         }`}
                       >
-                        <td className="py-3.5 px-4">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center font-bold text-xs flex-shrink-0">
+                        <td className="py-4 px-5">
+                          <div className="flex items-center gap-3">
+                            <div className="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center font-bold text-xs flex-shrink-0 border border-slate-200">
                               {initials || 'U'}
                             </div>
                             <div>
-                              <div className="font-semibold text-slate-900 dark:text-white flex items-center space-x-1.5">
+                              <div className="font-bold text-slate-900 flex items-center gap-1.5">
                                 <span>
                                   {u.firstName} {u.lastName}
                                 </span>
                                 {isSelf && (
-                                  <span className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 border border-blue-200">
                                     You
                                   </span>
                                 )}
                               </div>
-                              <span className="text-[11px] text-slate-400 block">{u.email}</span>
+                              <span className="text-[11px] text-slate-500 block">{u.email}</span>
                             </div>
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4">{getRoleBadge(u.role)}</td>
+                        <td className="py-4 px-5">{getRoleBadge(u.role)}</td>
 
-                        <td className="py-3.5 px-4">
+                        <td className="py-4 px-5">
                           {u.institution ? (
-                            <span className="font-medium text-slate-800 dark:text-slate-200 flex items-center space-x-1.5">
-                              <span className="font-mono text-[10px] bg-slate-100 dark:bg-slate-900 px-1.5 py-0.5 rounded border border-slate-200 dark:border-slate-800">
+                            <div className="flex items-center gap-2">
+                              <span className="font-mono text-[10px] font-bold bg-slate-100 px-2 py-0.5 rounded border border-slate-200 text-slate-700">
                                 {u.institution.code}
                               </span>
-                              <span className="truncate max-w-[180px]">{u.institution.name}</span>
-                            </span>
+                              <span className="font-medium text-slate-800 truncate max-w-[180px]">{u.institution.name}</span>
+                            </div>
                           ) : (
-                            <span className="text-slate-400 italic">Platform Level</span>
+                            <span className="text-slate-400 italic">Consortium Root Platform</span>
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 font-mono text-[11px] text-slate-600 dark:text-slate-300">
+                        <td className="py-4 px-5 font-mono text-[11px] text-slate-600">
                           {u.matricNumber || '—'}
                         </td>
 
-                        <td className="py-3.5 px-4">
+                        <td className="py-4 px-5">
                           {u.isActive ? (
-                            <span className="inline-flex items-center text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                               Active
                             </span>
                           ) : (
-                            <span className="inline-flex items-center text-[11px] font-medium text-slate-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1.5" />
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-500 border border-slate-200">
+                              <span className="w-1.5 h-1.5 rounded-full bg-slate-400" />
                               Disabled
                             </span>
                           )}
                         </td>
 
-                        <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400 text-[11px]">
+                        <td className="py-4 px-5 text-slate-500 font-mono text-[11px]">
                           {new Date(u.createdAt).toLocaleDateString()}
                         </td>
 
-                        <td className="py-3.5 px-4 text-right">
+                        <td className="py-4 px-5 text-right">
                           <button
                             onClick={() => setSelectedUser(u)}
-                            className="px-2.5 py-1 text-[11px] font-medium text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-400 rounded-md transition"
+                            className="px-3 py-1.5 text-xs font-semibold text-blue-600 hover:text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-lg transition"
                           >
                             Details
                           </button>
@@ -477,85 +484,87 @@ export default function UsersPage() {
 
       {/* User Details Modal */}
       {selectedUser && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-          <div className="bg-white dark:bg-slate-900 rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5 animate-in fade-in zoom-in-95 duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60 backdrop-blur-sm animate-fade-in">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
             <div className="flex items-start justify-between">
-              <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/50 text-blue-600 flex items-center justify-center font-bold text-base">
-                  {selectedUser.firstName[0]}
-                  {selectedUser.lastName[0]}
+              <div className="flex items-center gap-3">
+                <div className="w-12 h-12 rounded-2xl bg-blue-50 text-blue-700 flex items-center justify-center font-bold text-lg border border-blue-100">
+                  {selectedUser.firstName?.[0]}
+                  {selectedUser.lastName?.[0]}
                 </div>
                 <div>
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  <h3 className="text-base font-bold text-slate-900">
                     {selectedUser.firstName} {selectedUser.lastName}
                   </h3>
-                  <div className="flex items-center space-x-2 mt-0.5">
+                  <div className="flex items-center gap-2 mt-0.5">
                     {getRoleBadge(selectedUser.role)}
                   </div>
                 </div>
               </div>
               <button
+                type="button"
                 onClick={() => setSelectedUser(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-800"
+                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition"
               >
-                ✕
+                &times;
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3 rounded-lg bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800 space-y-2">
-                <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500">Email Address</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200 select-all">
+              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                  <span className="text-slate-500 font-medium">Email Address</span>
+                  <span className="font-semibold text-slate-900 select-all">
                     {selectedUser.email}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500">Institutional Affiliation</span>
-                  <span className="font-medium text-slate-800 dark:text-slate-200">
+                <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                  <span className="text-slate-500 font-medium">Institutional Affiliation</span>
+                  <span className="font-semibold text-slate-900">
                     {selectedUser.institution
                       ? `${selectedUser.institution.name} (${selectedUser.institution.code})`
-                      : 'VeriCred Root Platform'}
+                      : 'VeriCred Platform Root'}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500">Matriculation / Student ID</span>
-                  <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                    {selectedUser.matricNumber || 'Not Applicable (Staff / Admin)'}
+                <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                  <span className="text-slate-500 font-medium">Matriculation / Student ID</span>
+                  <span className="font-mono font-bold text-slate-900">
+                    {selectedUser.matricNumber || 'Staff / Administration'}
                   </span>
                 </div>
-                <div className="flex justify-between items-center py-1 border-b border-slate-100 dark:border-slate-800">
-                  <span className="text-slate-500">Account Status</span>
-                  <span className="font-medium text-emerald-600 flex items-center">
-                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Active
+                <div className="flex justify-between items-center py-1 border-b border-slate-200">
+                  <span className="text-slate-500 font-medium">Account Status</span>
+                  <span className="font-semibold text-emerald-700 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" /> Active
                   </span>
                 </div>
                 <div className="flex justify-between items-center py-1">
-                  <span className="text-slate-500">Account ID</span>
+                  <span className="text-slate-500 font-medium">Account ID</span>
                   <span className="font-mono text-[10px] text-slate-400 select-all">{selectedUser.id}</span>
                 </div>
               </div>
 
               {selectedUser.walletAddress && (
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider block mb-1">
+                  <label className="text-[11px] font-bold text-slate-600 uppercase tracking-wider block mb-1">
                     Student Web3 Wallet Binding
                   </label>
-                  <div className="font-mono text-xs p-2.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 break-all select-all text-slate-700 dark:text-slate-300">
+                  <div className="font-mono text-xs p-3 rounded-xl bg-slate-50 border border-slate-200 break-all select-all text-slate-800">
                     {selectedUser.walletAddress}
                   </div>
                 </div>
               )}
             </div>
 
-            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] text-slate-600 dark:text-slate-300">
-              <span className="font-semibold text-slate-800 dark:text-slate-100">Access Control Policy:</span> Role assignments enforce strict multi-tenant boundaries. Institution Admins can only view and manage staff and students within their university.
+            <div className="p-3.5 rounded-xl bg-blue-50 border border-blue-200 text-xs text-blue-900 leading-relaxed">
+              <span className="font-bold">Access Control Policy:</span> Institutional boundaries are strictly enforced. University administrators can only inspect, issue, and manage records scoped within their accredited university authority.
             </div>
 
             <div className="flex justify-end pt-2">
               <button
+                type="button"
                 onClick={() => setSelectedUser(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 rounded-lg transition"
+                className="px-5 py-2.5 text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition"
               >
                 Close
               </button>

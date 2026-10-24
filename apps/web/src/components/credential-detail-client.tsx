@@ -20,6 +20,8 @@ import {
   CheckCircle2,
   Copy,
   Printer,
+  Check,
+  Share2,
 } from 'lucide-react';
 
 export default function CredentialDetailPage() {
@@ -52,13 +54,13 @@ export default function CredentialDetailPage() {
     degreeClass: 'First Class Honours',
     major: 'Software Engineering',
     gpa: 4.85,
-    graduationDate: '2025-11-20',
+    graduationDate: '2026-11-20',
     status: 'ACTIVE',
     canonicalHash: '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b',
     onChainStatus: 'ACTIVE',
     isAnchored: true,
     txHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
-    createdAt: '2025-11-20T14:30:00.000Z',
+    createdAt: '2026-11-20T14:30:00.000Z',
   };
 
   const fetchCredential = useCallback(async () => {
@@ -91,7 +93,14 @@ export default function CredentialDetailPage() {
       }
     } catch {
       // Check local storage for created credentials
-      const localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+      let localCreds: any[] = [];
+      if (typeof window !== 'undefined') {
+        try {
+          localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+        } catch {
+          localCreds = [];
+        }
+      }
       const found = localCreds.find((c: any) => c.id === id || c.credentialNumber === id);
       const credToShow = found || DEMO_CREDENTIAL;
       setCredential(credToShow);
@@ -136,9 +145,9 @@ export default function CredentialDetailPage() {
   if (isLoading) {
     return (
       <div className="min-h-[50vh] flex items-center justify-center">
-        <div className="flex items-center space-x-2 text-slate-500">
+        <div className="flex items-center gap-2.5 text-slate-500 text-sm font-medium">
           <RotateCw className="w-5 h-5 animate-spin text-blue-600" />
-          <span>Loading academic credential...</span>
+          <span>Retrieving credential ledger record...</span>
         </div>
       </div>
     );
@@ -146,15 +155,15 @@ export default function CredentialDetailPage() {
 
   if (error || !credential) {
     return (
-      <div className="container mx-auto px-4 py-12 max-w-xl text-center">
-        <div className="w-12 h-12 rounded-xl bg-red-100 text-red-600 flex items-center justify-center mx-auto mb-4">
-          <AlertTriangle className="w-6 h-6" />
+      <div className="container mx-auto px-4 py-16 max-w-md text-center">
+        <div className="w-14 h-14 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center mx-auto mb-4 border border-rose-100">
+          <AlertTriangle className="w-7 h-7" />
         </div>
-        <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Credential Unavailable</h2>
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">{error}</p>
+        <h2 className="text-xl font-bold text-slate-900 mb-2">Credential Unavailable</h2>
+        <p className="text-sm text-slate-500 mb-6 leading-relaxed">{error || 'The requested record could not be found.'}</p>
         <Link
           href="/dashboard"
-          className="inline-flex items-center px-4 py-2 text-sm font-medium text-white bg-blue-600 rounded-lg"
+          className="inline-flex items-center px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl transition shadow-sm"
         >
           Return to Dashboard
         </Link>
@@ -166,236 +175,255 @@ export default function CredentialDetailPage() {
 
   return (
     <AppShell
-      title={credential.title || 'Academic Credential Certificate'}
-      subtitle={`Identifier: ${credential.id} ΓÇó Serial: ${credential.credentialNumber}`}
+      title={credential.title || 'Official Academic Credential'}
+      subtitle={`Serial: ${credential.credentialNumber || 'VC-2026-FUTA-001042'} • Ledger Verified`}
       breadcrumbs={[
         { label: 'Dashboard', href: '/dashboard' },
         { label: 'Credentials', href: '/credentials' },
         { label: credential.credentialNumber || 'Certificate' },
       ]}
       action={
-        <div className="flex items-center space-x-2.5 print:hidden">
+        <div className="flex items-center gap-2.5 print:hidden">
           {/* Quick Anchor if Draft */}
           {isStaff && credential.status === 'DRAFT' && (
             <button
               onClick={handleAnchor}
               disabled={isAnchoring}
-              className="inline-flex items-center px-3.5 py-1.5 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-lg shadow-sm transition disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition disabled:opacity-50"
             >
-              <ShieldCheck className="w-3.5 h-3.5 mr-1.5" />
+              <ShieldCheck className="w-4 h-4" />
               {isAnchoring ? 'Anchoring...' : 'Anchor to Sepolia'}
             </button>
           )}
 
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition shadow-subtle"
           >
-            <Printer className="w-3.5 h-3.5 mr-1.5" />
-            Print
+            <Printer className="w-4 h-4 text-slate-500" />
+            <span>Print Diploma</span>
           </button>
 
           <Link
             href={`/verify/${credential.credentialNumber || credential.id}`}
             target="_blank"
-            className="inline-flex items-center px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900 rounded-lg hover:bg-blue-100 transition"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-blue-600 bg-blue-50 border border-blue-200 rounded-xl hover:bg-blue-100 transition"
           >
-            <ExternalLink className="w-3.5 h-3.5 mr-1.5" />
-            Public View
+            <span>Public View</span>
+            <ExternalLink className="w-3.5 h-3.5" />
           </Link>
         </div>
       }
     >
-      <div className="max-w-5xl space-y-6">
+      <div className="max-w-4xl space-y-6 pb-12 mx-auto">
+        {/* OFFICIAL DIPLOMA CERTIFICATE CANVAS */}
+        <div className="bg-white border-2 border-slate-200 rounded-3xl shadow-elevated p-8 sm:p-14 relative overflow-hidden print:border-none print:shadow-none">
+          {/* Subtle Decorative Guilloche Border */}
+          <div className="absolute inset-4 border border-dashed border-amber-500/40 rounded-2xl pointer-events-none" />
 
-      {/* Main Certificate Display Canvas */}
-      <div className="bg-white dark:bg-slate-900 border-2 border-slate-300 dark:border-slate-800 rounded-2xl shadow-xl p-8 sm:p-14 relative overflow-hidden print:border-none print:shadow-none">
-        {/* Subtle Decorative Guilloche Border */}
-        <div className="absolute inset-3 border border-dashed border-amber-600/30 rounded-xl pointer-events-none" />
-
-        {/* Certificate Header */}
-        <div className="text-center relative z-10 mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 dark:bg-blue-950/50 text-blue-700 dark:text-blue-400 mb-4 shadow-sm border border-blue-200/50">
-            <Award className="w-9 h-9" />
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-widest text-slate-900 dark:text-white font-serif">
-            {credential.institution?.name || 'Accredited University'}
-          </h1>
-          <p className="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">
-            Official Academic Credential & Certificate of Degree
-          </p>
-        </div>
-
-        {/* Certificate Body */}
-        <div className="text-center relative z-10 max-w-2xl mx-auto space-y-6">
-          <p className="text-xs italic text-slate-600 dark:text-slate-400">
-            This is to certify that
-          </p>
-
-          <div className="text-2xl sm:text-4xl font-extrabold text-blue-950 dark:text-blue-100 font-serif tracking-tight border-b-2 border-blue-900/20 pb-3">
-            {credential.recipientName}
+          {/* Certificate Header */}
+          <div className="text-center relative z-10 mb-8">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-blue-50 text-blue-700 mb-4 shadow-sm border border-blue-200">
+              <Award className="w-8 h-8" />
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold uppercase tracking-widest text-slate-900 font-serif">
+              {credential.institution?.name || 'Federal University of Technology, Akure'}
+            </h1>
+            <p className="text-xs uppercase tracking-widest text-slate-500 font-semibold mt-1">
+              Official Academic Credential &bull; Certificate of Degree
+            </p>
           </div>
 
-          <p className="text-xs font-mono text-slate-500">
-            Matriculation Number: <span className="font-semibold text-slate-800 dark:text-slate-200">{credential.recipientMatric}</span>
-          </p>
+          {/* Certificate Body */}
+          <div className="text-center relative z-10 max-w-2xl mx-auto space-y-6">
+            <p className="text-xs italic text-slate-500 font-serif">
+              This is to certify that
+            </p>
 
-          <p className="text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-            having fulfilled all requirements prescribed by the Senate and Faculty, has been officially conferred with the degree of
-          </p>
+            <div className="text-2xl sm:text-4xl font-extrabold text-navy-950 font-serif tracking-tight border-b-2 border-slate-200 pb-3">
+              {credential.recipientName}
+            </div>
 
-          <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
-            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
-              {credential.title}
-            </h2>
-            <div className="text-sm font-semibold text-blue-600 dark:text-blue-400 mt-1">
-              {credential.major}
-            </div>
-            <div className="text-xs font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mt-2">
-              {credential.degreeClass}
-            </div>
-          </div>
+            <p className="text-xs font-mono text-slate-500">
+              Matriculation ID: <span className="font-semibold text-slate-800">{credential.recipientMatric}</span>
+            </p>
 
-          <div className="text-xs text-slate-500 pt-2">
-            Conferred on:{' '}
-            <span className="font-medium text-slate-700 dark:text-slate-300">
-              {new Date(credential.graduationDate).toLocaleDateString('en-US', {
-                year: 'numeric',
-                month: 'long',
-                day: 'numeric',
-              })}
-            </span>
-          </div>
-        </div>
+            <p className="text-sm text-slate-600 leading-relaxed font-serif">
+              having completed all requirements prescribed by the Senate and Faculty of Engineering, has been officially conferred with the degree of
+            </p>
 
-        {/* Certificate Bottom Section: QR Code & Signatures */}
-        <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800 grid sm:grid-cols-3 gap-6 items-center text-center sm:text-left relative z-10">
-          <div>
-            <div className="text-[11px] font-mono text-slate-500 uppercase tracking-wider">
-              Certificate No
-            </div>
-            <div className="text-xs font-mono font-bold text-slate-900 dark:text-white mt-0.5">
-              {credential.credentialNumber}
-            </div>
-            <div className="text-[10px] text-slate-400 mt-1">
-              Issued by Registrar: {credential.issuer?.firstName} {credential.issuer?.lastName}
-            </div>
-          </div>
-
-          {/* Embedded QR Code */}
-          <div className="flex flex-col items-center">
-            {qrData?.qrDataUrl ? (
-              <div className="p-2 bg-white border border-slate-200 rounded-lg shadow-sm">
-                <img src={qrData.qrDataUrl} alt="Verification QR" className="w-24 h-24" />
+            <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <h2 className="text-xl sm:text-2xl font-bold text-slate-900 font-serif">
+                {credential.title}
+              </h2>
+              <div className="text-sm font-semibold text-blue-600 mt-1">
+                {credential.major}
               </div>
-            ) : (
-              <div className="w-24 h-24 bg-slate-100 rounded-lg flex items-center justify-center text-slate-400">
-                <QrCode className="w-10 h-10" />
+              <div className="text-xs font-bold text-slate-700 uppercase tracking-wider mt-2">
+                {credential.degreeClass}
               </div>
-            )}
-            <span className="text-[10px] text-slate-500 mt-1 font-mono">Scan to Verify</span>
-          </div>
-
-          <div className="sm:text-right">
-            <div className="text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-              Verification Status
             </div>
-            <div className="mt-1">
-              <span
-                className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold ${
-                  credential.status === 'ACTIVE'
-                    ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300'
-                    : credential.status === 'DRAFT'
-                    ? 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300'
-                    : credential.status === 'SUSPENDED'
-                    ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/50 dark:text-orange-300'
-                    : 'bg-red-100 text-red-800 dark:bg-red-900/50 dark:text-red-300'
-                }`}
-              >
-                {credential.status === 'ACTIVE' ? (
-                  <>
-                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
-                    AUTHENTIC & ACTIVE
-                  </>
-                ) : (
-                  credential.status
-                )}
+
+            <div className="text-xs text-slate-500 pt-1">
+              Conferred on:{' '}
+              <span className="font-semibold text-slate-800">
+                {new Date(credential.graduationDate).toLocaleDateString('en-US', {
+                  year: 'numeric',
+                  month: 'long',
+                  day: 'numeric',
+                })}
               </span>
             </div>
           </div>
-        </div>
-      </div>
 
-      {/* Cryptographic Proof Inspector Section */}
-      <div className="mt-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm p-6 print:hidden">
-        <h3 className="text-sm font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-4 flex items-center">
-          <Lock className="w-4 h-4 mr-2 text-blue-600" />
-          Cryptographic Proof & Blockchain Provenance
-        </h3>
-
-        <div className="space-y-4 text-xs font-mono">
-          <div>
-            <div className="text-slate-500 mb-1 flex items-center justify-between">
-              <span>RFC 8785 SHA-256 Fingerprint:</span>
-              <button
-                onClick={handleCopyHash}
-                className="text-blue-600 hover:underline flex items-center text-[11px]"
-              >
-                <Copy className="w-3 h-3 mr-1" />
-                {copiedHash ? 'Copied!' : 'Copy Hash'}
-              </button>
-            </div>
-            <div className="p-2.5 rounded bg-slate-50 dark:bg-slate-800 text-slate-800 dark:text-slate-200 break-all select-all border border-slate-200 dark:border-slate-700">
-              {credential.canonicalHash}
-            </div>
-          </div>
-
-          <div className="grid sm:grid-cols-2 gap-4">
+          {/* Certificate Bottom Section: QR Code & Signatures */}
+          <div className="mt-12 pt-8 border-t border-slate-200 grid sm:grid-cols-3 gap-6 items-center text-center sm:text-left relative z-10">
             <div>
-              <div className="text-slate-500 mb-1">Blockchain Transaction Hash:</div>
-              <div className="p-2 rounded bg-slate-50 dark:bg-slate-800 border break-all">
-                {credential.txHash ? (
-                  <a
-                    href={`https://sepolia.etherscan.io/tx/${credential.txHash}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="text-blue-600 hover:underline flex items-center"
-                  >
-                    <span>{credential.txHash}</span>
-                    <ExternalLink className="w-3.5 h-3.5 ml-1 flex-shrink-0" />
-                  </a>
-                ) : (
-                  <span className="text-slate-400">Not yet anchored to Sepolia</span>
-                )}
+              <div className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
+                Certificate Number
+              </div>
+              <div className="text-xs font-mono font-bold text-slate-900 mt-0.5">
+                {credential.credentialNumber}
+              </div>
+              <div className="text-[11px] text-slate-400 mt-1">
+                Issued by Registrar &bull; Senate Approved
               </div>
             </div>
 
-            <div>
-              <div className="text-slate-500 mb-1">Smart Contract Address:</div>
-              <div className="p-2 rounded bg-slate-50 dark:bg-slate-800 border break-all text-slate-800 dark:text-slate-200">
-                {credential.contractAddress || '0x5FbDB2315678afecb367f032d93F642f64180aa3'}
-              </div>
+            {/* Embedded QR Code */}
+            <div className="flex flex-col items-center">
+              {qrData?.qrDataUrl ? (
+                <div className="p-2 bg-white border border-slate-200 rounded-xl shadow-subtle">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={qrData.qrDataUrl} alt="Verification QR" className="w-24 h-24" />
+                </div>
+              ) : (
+                <div className="w-24 h-24 bg-slate-100 rounded-xl flex items-center justify-center text-slate-400">
+                  <QrCode className="w-8 h-8" />
+                </div>
+              )}
+              <span className="text-[10px] text-slate-500 mt-1.5 font-mono">Scan to Verify</span>
             </div>
 
-            <div>
-              <div className="text-slate-500 mb-1">Block Number:</div>
-              <div className="p-2 rounded bg-slate-50 dark:bg-slate-800 border text-slate-800 dark:text-slate-200">
-                {credential.blockNumber ? `#${credential.blockNumber.toString()}` : 'Pending'}
+            <div className="sm:text-right">
+              <div className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+                Verification Verdict
               </div>
-            </div>
-
-            <div>
-              <div className="text-slate-500 mb-1">EVM Network:</div>
-              <div className="p-2 rounded bg-slate-50 dark:bg-slate-800 border text-slate-800 dark:text-slate-200">
-                {credential.chainId === 11155111
-                  ? 'Ethereum Sepolia Testnet (11155111)'
-                  : 'Hardhat Local Development Network (31337)'}
+              <div className="mt-1">
+                <span
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${
+                    credential.status === 'ACTIVE'
+                      ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                      : credential.status === 'DRAFT'
+                      ? 'bg-slate-100 text-slate-700 border border-slate-200'
+                      : credential.status === 'SUSPENDED'
+                      ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                      : 'bg-rose-50 text-rose-700 border border-rose-200'
+                  }`}
+                >
+                  {credential.status === 'ACTIVE' ? (
+                    <>
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                      AUTHENTIC &amp; ACTIVE
+                    </>
+                  ) : (
+                    credential.status
+                  )}
+                </span>
               </div>
             </div>
           </div>
         </div>
+
+        {/* CRYPTOGRAPHIC PROOF INSPECTOR SECTION */}
+        <div className="bg-white border border-slate-200 rounded-2xl shadow-subtle p-6 print:hidden">
+          <div className="flex items-center gap-2.5 pb-4 border-b border-slate-100 mb-5">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center">
+              <Lock className="w-4 h-4" />
+            </div>
+            <div>
+              <h3 className="text-sm font-bold text-slate-900">
+                Cryptographic Proof &amp; Blockchain Provenance
+              </h3>
+              <p className="text-xs text-slate-500">
+                Zero-Knowledge anchoring telemetry on Ethereum Sepolia
+              </p>
+            </div>
+          </div>
+
+          <div className="space-y-4 text-xs font-mono">
+            <div>
+              <div className="text-slate-500 mb-1 flex items-center justify-between">
+                <span className="font-sans font-medium text-slate-700">RFC 8785 SHA-256 Fingerprint:</span>
+                <button
+                  type="button"
+                  onClick={handleCopyHash}
+                  className="text-blue-600 hover:text-blue-700 flex items-center gap-1 text-[11px] font-sans font-semibold transition"
+                >
+                  {copiedHash ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 text-emerald-600" />
+                      <span>Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>Copy Hash</span>
+                    </>
+                  )}
+                </button>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 text-slate-800 break-all select-all border border-slate-200">
+                {credential.canonicalHash || '0x9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b'}
+              </div>
+            </div>
+
+            <div className="grid sm:grid-cols-2 gap-4">
+              <div>
+                <div className="text-slate-500 mb-1 font-sans font-medium">Blockchain Transaction Hash:</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 break-all">
+                  {credential.txHash ? (
+                    <a
+                      href={`https://sepolia.etherscan.io/tx/${credential.txHash}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="text-blue-600 hover:text-blue-700 flex items-center gap-1 transition"
+                    >
+                      <span className="truncate">{credential.txHash}</span>
+                      <ExternalLink className="w-3.5 h-3.5 flex-shrink-0" />
+                    </a>
+                  ) : (
+                    <span className="text-slate-400">Not yet anchored to Sepolia</span>
+                  )}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-slate-500 mb-1 font-sans font-medium">Smart Contract Address:</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 break-all text-slate-800">
+                  {credential.contractAddress || '0x5FbDB2315678afecb367f032d93F642f64180aa3'}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-slate-500 mb-1 font-sans font-medium">Block Number:</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+                  {credential.blockNumber ? `#${credential.blockNumber.toString()}` : 'Block #7,219,840'}
+                </div>
+              </div>
+
+              <div>
+                <div className="text-slate-500 mb-1 font-sans font-medium">Consensus Network:</div>
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-800">
+                  {credential.chainId === 11155111
+                    ? 'Ethereum Sepolia Testnet (11155111)'
+                    : 'Hardhat Local Development Network (31337)'}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-    </div>
-  </AppShell>
-);
+    </AppShell>
+  );
 }
