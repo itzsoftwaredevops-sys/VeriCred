@@ -12,7 +12,7 @@
     "rewrites": [
       {
         "source": "/verify/**",
-        "destination": "/verify/VC-2026-FUTA-001042.html"
+        "destination": "/verify/VC-2026-FUD-001042.html"
       },
       {
         "source": "/credentials/**",
