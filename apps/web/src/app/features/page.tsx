@@ -130,27 +130,27 @@ export default function FeaturesPage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <PublicHeader />
 
       <main className="flex-1 py-12 lg:py-20">
         <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
           {/* HERO SECTION */}
           <div className="text-center max-w-3xl mx-auto mb-16 lg:mb-20 space-y-4">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400 text-xs font-semibold uppercase tracking-wider">
               <span>Platform Capabilities</span>
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
               <span>Enterprise Grade</span>
             </div>
 
-            <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
               Everything required for{' '}
-              <span className="text-blue-600">
+              <span className="text-blue-600 dark:text-blue-400">
                 flawless credential verification
               </span>
             </h1>
 
-            <p className="text-base sm:text-lg text-slate-600 leading-relaxed">
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-400 leading-relaxed">
               VeriCred combines blockchain technology, deterministic cryptography, and modern software engineering to provide an immutable, transparent academic verification infrastructure.
             </p>
 
@@ -164,7 +164,7 @@ export default function FeaturesPage() {
               </Link>
               <Link
                 href="/verify"
-                className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 rounded-xl transition shadow-subtle"
+                className="inline-flex items-center gap-2 px-6 py-3 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-[#1E293B] border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition shadow-subtle"
               >
                 <span>Try Demo Verification</span>
               </Link>
@@ -173,37 +173,37 @@ export default function FeaturesPage() {
 
           {/* 3 CORE VALUE PROP PILLS */}
           <div className="grid sm:grid-cols-3 gap-5 mb-16 max-w-4xl mx-auto">
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0 border border-blue-100">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center flex-shrink-0 border border-blue-100 dark:border-blue-900/60">
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">100% Tamper-Proof</h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">100% Tamper-Proof</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   Cryptographically immutable records on Ethereum smart contracts.
                 </p>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center flex-shrink-0 border border-teal-100">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center flex-shrink-0 border border-teal-100 dark:border-teal-900/60">
                 <Zap className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Instant Verification</h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Instant Verification</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   Verify certificates in under 2 seconds across 4 independent dimensions.
                 </p>
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle flex items-start gap-4">
-              <div className="w-10 h-10 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center flex-shrink-0 border border-purple-100">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle flex items-start gap-4">
+              <div className="w-10 h-10 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 flex items-center justify-center flex-shrink-0 border border-purple-100 dark:border-purple-900/60">
                 <Users className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-slate-900">Zero Student Fees</h3>
-                <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Zero Student Fees</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   ERC-2771 meta-transaction relayers sponsor all gas costs.
                 </p>
               </div>
@@ -217,26 +217,26 @@ export default function FeaturesPage() {
               return (
                 <div
                   key={card.id}
-                  className="p-6 rounded-2xl bg-white border border-slate-200 shadow-subtle hover:shadow-elevated transition flex flex-col justify-between"
+                  className="p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-elevated transition flex flex-col justify-between"
                 >
                   <div>
                     <div className={`w-11 h-11 rounded-xl border flex items-center justify-center mb-5 ${card.iconColor}`}>
                       <Icon className="w-5 h-5" />
                     </div>
 
-                    <h3 className="text-base font-bold text-slate-900 mb-2">
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white mb-2">
                       {card.title}
                     </h3>
 
-                    <p className="text-xs text-slate-500 leading-relaxed mb-6">
+                    <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-6">
                       {card.description}
                     </p>
                   </div>
 
-                  <div className="pt-4 border-t border-slate-100 space-y-2">
+                  <div className="pt-4 border-t border-slate-100 dark:border-slate-800 space-y-2">
                     {card.checkpoints.map((pt, idx) => (
-                      <div key={idx} className="flex items-center gap-2 text-xs text-slate-600">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
+                      <div key={idx} className="flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                         <span className="text-[11px] font-medium">{pt}</span>
                       </div>
                     ))}

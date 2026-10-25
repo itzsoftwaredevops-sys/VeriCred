@@ -171,14 +171,14 @@ export default function VerificationResultPage() {
 
   if (error || !verdictData) {
     return (
-      <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
+      <div className="flex flex-col min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
         <PublicHeader />
         <main className="flex-1 container mx-auto px-4 py-16 max-w-xl text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-xl bg-red-50 border border-red-200 text-red-600 flex items-center justify-center mx-auto mb-4">
+          <div className="w-12 h-12 rounded-xl bg-red-50 dark:bg-red-950/50 border border-red-200 dark:border-red-900/60 text-red-600 dark:text-red-400 flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="w-6 h-6" />
           </div>
-          <h2 className="text-xl font-bold text-slate-900 mb-2">Verification Failed</h2>
-          <p className="text-sm text-slate-600 mb-6">{error}</p>
+          <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Verification Failed</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400 mb-6">{error}</p>
           <Link
             href="/verify"
             className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-blue-600 rounded-lg hover:bg-blue-700 transition shadow-sm"
@@ -311,19 +311,19 @@ export default function VerificationResultPage() {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-[#F8FAFC]">
+    <div className="flex flex-col min-h-screen bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <PublicHeader />
       <main className="flex-1 py-10">
         <div className="container mx-auto px-4 max-w-4xl">
           <div className="flex items-center justify-between mb-6">
             <Link
               href="/verify"
-              className="inline-flex items-center text-xs font-semibold text-slate-600 hover:text-blue-600 transition"
+              className="inline-flex items-center text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition"
             >
               <Search className="w-4 h-4 mr-1.5" />
               Verify Another Credential
             </Link>
-            <span className="text-[11px] text-slate-500 font-mono">
+            <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
               Audited at: {new Date(verifiedAt).toLocaleString()}
             </span>
           </div>
@@ -367,20 +367,20 @@ export default function VerificationResultPage() {
 
           {/* Safe Public Credential Summary Card */}
           {credentialSummary && (
-            <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8 mb-6">
-              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 pb-4 mb-5 gap-2">
+            <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 mb-6">
+              <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-800 pb-4 mb-5 gap-2">
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-blue-600 flex items-center">
+                  <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-teal-400 flex items-center">
                     <Building className="w-4 h-4 mr-1.5" />
                     {credentialSummary.institutionName} ({credentialSummary.institutionCode})
                   </div>
-                  <h3 className="text-lg sm:text-xl font-bold text-[#102A43] mt-1">
+                  <h3 className="text-lg sm:text-xl font-bold text-[#102A43] dark:text-white mt-1">
                     {credentialSummary.title}
                   </h3>
                 </div>
                 <div className="sm:text-right">
-                  <div className="text-[10px] text-slate-400 uppercase tracking-wider font-mono">Certificate No</div>
-                  <div className="text-sm font-bold font-mono text-slate-900">
+                  <div className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Certificate No</div>
+                  <div className="text-sm font-bold font-mono text-slate-900 dark:text-white">
                     {credentialSummary.credentialNumber}
                   </div>
                 </div>
@@ -388,36 +388,36 @@ export default function VerificationResultPage() {
 
               <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-5 text-xs">
                 <div>
-                  <div className="text-slate-500 uppercase tracking-wider font-medium mb-0.5">Graduate Name</div>
-                  <div className="text-sm sm:text-base font-bold text-slate-900">
+                  <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-0.5">Graduate Name</div>
+                  <div className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                     {credentialSummary.recipientName}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-slate-500 uppercase tracking-wider font-medium mb-0.5">Matriculation No</div>
-                  <div className="text-xs font-semibold font-mono text-slate-800">
+                  <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-0.5">Matriculation No</div>
+                  <div className="text-xs font-semibold font-mono text-slate-800 dark:text-slate-300">
                     {credentialSummary.recipientMatric}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-slate-500 uppercase tracking-wider font-medium mb-0.5">Major / Discipline</div>
-                  <div className="text-xs font-semibold text-slate-800">
+                  <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-0.5">Major / Discipline</div>
+                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-300">
                     {credentialSummary.major}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-slate-500 uppercase tracking-wider font-medium mb-0.5">Class of Degree</div>
-                  <div className="text-xs font-bold text-slate-900">
+                  <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-0.5">Class of Degree</div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white">
                     {credentialSummary.degreeClass}
                   </div>
                 </div>
 
                 <div>
-                  <div className="text-slate-500 uppercase tracking-wider font-medium mb-0.5">Graduation Date</div>
-                  <div className="text-xs font-semibold text-slate-800">
+                  <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-0.5">Graduation Date</div>
+                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-300">
                     {new Date(credentialSummary.graduationDate).toLocaleDateString('en-US', {
                       year: 'numeric',
                       month: 'long',
@@ -427,8 +427,8 @@ export default function VerificationResultPage() {
                 </div>
 
                 <div>
-                  <div className="text-slate-500 uppercase tracking-wider font-medium mb-0.5">Issuing Authority</div>
-                  <div className="text-xs font-semibold text-slate-800">
+                  <div className="text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium mb-0.5">Issuing Authority</div>
+                  <div className="text-xs font-semibold text-slate-800 dark:text-slate-300">
                     Accredited University Registrar
                   </div>
                 </div>
@@ -437,17 +437,17 @@ export default function VerificationResultPage() {
           )}
 
           {/* The 4-Point Independent Audit Breakdown */}
-          <div className="bg-white border border-slate-200 rounded-2xl shadow-sm p-6 sm:p-8">
-            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 mb-5 flex items-center">
+          <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-white mb-5 flex items-center">
               <ShieldCheck className="w-5 h-5 mr-2 text-blue-600" />
               The 4-Point Cryptographic & Lifecycle Verification Audit
             </h3>
 
             <div className="space-y-4">
               {/* Point 1 */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="font-semibold text-xs sm:text-sm text-slate-900 flex items-center">
+                  <div className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center">
                     {checks.existence.passed ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0" />
                     ) : (
@@ -456,19 +456,19 @@ export default function VerificationResultPage() {
                     1. Institutional Registry Existence Check
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.existence.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.existence.passed ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
                       }`}
                   >
                     {checks.existence.passed ? 'PASSED' : 'FAILED'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600">{checks.existence.details}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{checks.existence.details}</p>
               </div>
 
               {/* Point 2 */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="font-semibold text-xs sm:text-sm text-slate-900 flex items-center">
+                  <div className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center">
                     {checks.dataIntegrity.passed ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0" />
                     ) : (
@@ -477,27 +477,27 @@ export default function VerificationResultPage() {
                     2. Data Integrity Check (RFC 8785 Canonical Recalculation + SHA-256)
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.dataIntegrity.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.dataIntegrity.passed ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300'
                       }`}
                   >
                     {checks.dataIntegrity.passed ? 'PASSED' : 'FAILED'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 mb-2">{checks.dataIntegrity.details}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mb-2">{checks.dataIntegrity.details}</p>
 
                 {checks.dataIntegrity.computedHash && (
-                  <div className="text-[11px] font-mono space-y-1 p-2.5 rounded-lg bg-white border border-slate-200">
-                    <div className="flex items-center justify-between text-slate-500">
+                  <div className="text-[11px] font-mono space-y-1 p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <div className="flex items-center justify-between text-slate-500 dark:text-slate-400">
                       <span>Recalculated Canonical Hash:</span>
                       <button
                         onClick={() => handleCopyHash(checks.dataIntegrity.computedHash || '')}
-                        className="text-blue-600 hover:text-blue-700 flex items-center space-x-1"
+                        className="text-blue-600 dark:text-blue-400 hover:text-blue-700 flex items-center space-x-1"
                       >
                         {copiedHash ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
                         <span className="text-[10px]">{copiedHash ? 'Copied' : 'Copy'}</span>
                       </button>
                     </div>
-                    <div className="text-slate-900 break-all select-all font-semibold">
+                    <div className="text-slate-900 dark:text-white break-all select-all font-semibold">
                       {checks.dataIntegrity.computedHash}
                     </div>
                   </div>
@@ -505,9 +505,9 @@ export default function VerificationResultPage() {
               </div>
 
               {/* Point 3 */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="font-semibold text-xs sm:text-sm text-slate-900 flex items-center">
+                  <div className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center">
                     {checks.blockchainProof.passed ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0" />
                     ) : (
@@ -516,31 +516,31 @@ export default function VerificationResultPage() {
                     3. Blockchain Proof & On-Chain Registry Check
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.blockchainProof.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.blockchainProof.passed ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
                       }`}
                   >
                     {checks.blockchainProof.passed ? 'PASSED' : 'INCONCLUSIVE'}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600 mb-2.5">{checks.blockchainProof.details}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400 mb-2.5">{checks.blockchainProof.details}</p>
 
-                <div className="grid sm:grid-cols-2 gap-2 text-[11px] font-mono p-2.5 rounded-lg bg-white border border-slate-200">
+                <div className="grid sm:grid-cols-2 gap-2 text-[11px] font-mono p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                   <div>
-                    <span className="text-slate-500">Contract Address: </span>
-                    <span className="text-slate-800 font-semibold">{checks.blockchainProof.contractAddress}</span>
+                    <span className="text-slate-500 dark:text-slate-400">Contract Address: </span>
+                    <span className="text-slate-800 dark:text-slate-200 font-semibold">{checks.blockchainProof.contractAddress}</span>
                   </div>
                   <div>
-                    <span className="text-slate-500">Chain ID: </span>
-                    <span className="text-slate-800 font-semibold">{checks.blockchainProof.chainId} (Sepolia)</span>
+                    <span className="text-slate-500 dark:text-slate-400">Chain ID: </span>
+                    <span className="text-slate-800 dark:text-slate-200 font-semibold">{checks.blockchainProof.chainId} (Sepolia)</span>
                   </div>
                   {checks.blockchainProof.txHash && (
                     <div className="sm:col-span-2">
-                      <span className="text-slate-500">Transaction Hash: </span>
+                      <span className="text-slate-500 dark:text-slate-400">Transaction Hash: </span>
                       <a
                         href={`https://sepolia.etherscan.io/tx/${checks.blockchainProof.txHash}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-blue-600 hover:underline inline-flex items-center"
+                        className="text-blue-600 dark:text-teal-400 hover:underline inline-flex items-center"
                       >
                         <span className="truncate">{checks.blockchainProof.txHash}</span>
                         <ExternalLink className="w-3 h-3 ml-1 flex-shrink-0" />
@@ -551,9 +551,9 @@ export default function VerificationResultPage() {
               </div>
 
               {/* Point 4 */}
-              <div className="p-4 rounded-xl border border-slate-200 bg-slate-50/70">
+              <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/60">
                 <div className="flex items-center justify-between mb-1.5">
-                  <div className="font-semibold text-xs sm:text-sm text-slate-900 flex items-center">
+                  <div className="font-semibold text-xs sm:text-sm text-slate-900 dark:text-white flex items-center">
                     {checks.lifecycleStatus.passed ? (
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-2 flex-shrink-0" />
                     ) : (
@@ -562,13 +562,13 @@ export default function VerificationResultPage() {
                     4. Credential Lifecycle State Verification
                   </div>
                   <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.lifecycleStatus.passed ? 'bg-emerald-100 text-emerald-800' : 'bg-orange-100 text-orange-800'
+                    className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${checks.lifecycleStatus.passed ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300' : 'bg-orange-100 text-orange-800 dark:bg-orange-950/60 dark:text-orange-300'
                       }`}
                   >
                     STATUS: {checks.lifecycleStatus.status}
                   </span>
                 </div>
-                <p className="text-xs text-slate-600">{checks.lifecycleStatus.details}</p>
+                <p className="text-xs text-slate-600 dark:text-slate-400">{checks.lifecycleStatus.details}</p>
               </div>
             </div>
           </div>

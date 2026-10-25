@@ -44,7 +44,7 @@ export default function DocsPage() {
   const codeSnippet = `git clone https://github.com/itzsoftwaredevops-sys/VeriCred.git\ncd VeriCred\nnpm install\nnpm run build`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
       <PublicHeader showSearch={true} />
 
       <div className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 max-w-7xl">
@@ -62,7 +62,7 @@ export default function DocsPage() {
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
                     activeNav === 'getting-started'
                       ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <Home className="w-4 h-4" />
@@ -74,7 +74,7 @@ export default function DocsPage() {
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
                     activeNav === 'quick-start'
                       ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <Rocket className="w-4 h-4" />
@@ -86,7 +86,7 @@ export default function DocsPage() {
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
                     activeNav === 'installation'
                       ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <Download className="w-4 h-4" />
@@ -98,7 +98,7 @@ export default function DocsPage() {
                   className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
                     activeNav === 'configuration'
                       ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                   }`}
                 >
                   <Settings className="w-4 h-4" />
@@ -128,8 +128,8 @@ export default function DocsPage() {
                       onClick={() => setActiveNav(item.id)}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
                         activeNav === item.id
-                          ? 'bg-blue-50 text-blue-700 font-bold border border-blue-200'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-bold border border-blue-200 dark:border-blue-900/60'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -159,8 +159,8 @@ export default function DocsPage() {
                       onClick={() => setActiveNav(item.id)}
                       className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
                         activeNav === item.id
-                          ? 'bg-blue-50 text-blue-700 font-bold border border-blue-200'
-                          : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-bold border border-blue-200 dark:border-blue-900/60'
+                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                       }`}
                     >
                       <Icon className="w-4 h-4" />
@@ -187,7 +187,7 @@ export default function DocsPage() {
                     <button
                       key={item.id}
                       onClick={() => setActiveNav(item.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition"
                     >
                       <Icon className="w-4 h-4" />
                       <span>{item.label}</span>
@@ -202,57 +202,57 @@ export default function DocsPage() {
           <main className="lg:col-span-6 space-y-10">
             {/* Header Badge & Title */}
             <div>
-              <div className="inline-block px-3 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-700 text-xs font-semibold mb-3">
+              <div className="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/60 text-blue-700 dark:text-blue-400 text-xs font-semibold mb-3">
                 Documentation &bull; v1.0.0
               </div>
 
-              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
                 VeriCred Architecture &amp; Developer Guides
               </h1>
 
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 VeriCred is a decentralized academic credential verification infrastructure that leverages Ethereum smart contracts, RFC 8785 deterministic canonicalization, and zero-PII proofs to make academic credentials permanently tamper-evident and immediately verifiable.
               </p>
             </div>
 
             {/* 4 Feature Highlight Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center mb-2.5">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
+                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2.5">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Secure</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Secure</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Cryptographic hashing &amp; consensus integrity
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center mb-2.5">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
+                <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-2.5">
                   <Zap className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Decentralized</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Decentralized</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Immutable records on Ethereum Sepolia
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-teal-50 text-teal-600 flex items-center justify-center mb-2.5">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
+                <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2.5">
                   <Users className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Transparent</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Transparent</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Openly verifiable by employers anywhere
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center mb-2.5">
+              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
+                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2.5">
                   <Lock className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Zero PII</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Zero PII</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Full GDPR &amp; NDPR privacy compliance
                 </div>
               </div>
@@ -260,8 +260,8 @@ export default function DocsPage() {
 
             {/* SECTION 1: QUICK START */}
             <div id="quick-start" className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900">1. Quick Start</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">1. Quick Start</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Get up and running with VeriCred in a few steps. Follow this guide to set up your local development environment or explore the live testnet application.
               </p>
 
@@ -279,7 +279,7 @@ export default function DocsPage() {
                     className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
                       activeTab === t.id
                         ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-white text-slate-600 hover:text-slate-900 border border-slate-200'
+                        : 'bg-white dark:bg-[#0F172A] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
                     }`}
                   >
                     {t.label}
@@ -288,14 +288,14 @@ export default function DocsPage() {
               </div>
 
               {/* System Requirements Card */}
-              <div className="p-6 rounded-2xl bg-white border border-slate-200 shadow-subtle space-y-4">
+              <div className="p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle space-y-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center border border-blue-100">
+                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60">
                     <Monitor className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-bold text-slate-900">Development Environment</h3>
-                    <p className="text-xs text-slate-500">Ensure your system satisfies the following prerequisites:</p>
+                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">Development Environment</h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">Ensure your system satisfies the following prerequisites:</p>
                   </div>
                 </div>
 
@@ -307,8 +307,8 @@ export default function DocsPage() {
                     'Git command line tools',
                     'Modern browser (Chrome, Safari, Firefox, Edge)',
                   ].map((req, idx) => (
-                    <div key={idx} className="flex items-center gap-2.5 text-slate-700">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0" />
+                    <div key={idx} className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
                       <span>{req}</span>
                     </div>
                   ))}
@@ -318,8 +318,8 @@ export default function DocsPage() {
 
             {/* SECTION 2: INSTALLATION */}
             <div id="installation" className="space-y-4 pt-2">
-              <h2 className="text-xl font-bold text-slate-900">2. Installation &amp; Setup</h2>
-              <p className="text-sm text-slate-600 leading-relaxed">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">2. Installation &amp; Setup</h2>
+              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Clone the repository and install all monorepo dependencies:
               </p>
 
@@ -370,8 +370,8 @@ export default function DocsPage() {
           {/* RIGHT COLUMN: ON THIS PAGE TOC & ACTION CARD */}
           <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-24">
             {/* Table of Contents */}
-            <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle">
-              <div className="text-xs font-bold text-slate-900 uppercase tracking-wider mb-3">
+            <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
+              <div className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
                 On this page
               </div>
               <div className="space-y-2 text-xs">
@@ -389,11 +389,11 @@ export default function DocsPage() {
                     key={item.id}
                     className={`flex items-center gap-2 py-1 transition cursor-pointer ${
                       item.active
-                        ? 'text-blue-600 font-bold'
-                        : 'text-slate-500 hover:text-slate-800'
+                        ? 'text-blue-600 dark:text-teal-400 font-bold'
+                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
                     }`}
                   >
-                    {item.active && <span className="w-1.5 h-1.5 rounded-full bg-blue-600" />}
+                    {item.active && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-teal-400" />}
                     <span>{item.title}</span>
                   </div>
                 ))}

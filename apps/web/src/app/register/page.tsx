@@ -150,7 +150,7 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-slate-900 selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 selection:bg-blue-600 selection:text-white">
       <PublicHeader />
 
       <main className="flex-1 container mx-auto px-4 lg:px-8 py-10 lg:py-16 flex items-center justify-center">
@@ -160,21 +160,21 @@ export default function RegisterPage() {
           <div className="lg:col-span-5 flex flex-col justify-center space-y-6">
             <div>
               {/* Badge */}
-              <div className="inline-flex items-center space-x-2 text-xs font-bold tracking-wider text-blue-600 uppercase mb-3">
+              <div className="inline-flex items-center space-x-2 text-xs font-bold tracking-wider text-blue-600 dark:text-blue-400 uppercase mb-3">
                 <ShieldCheck className="w-4 h-4" />
                 <span>JOIN VERICRED NETWORK</span>
               </div>
 
               {/* Hero Title */}
-              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#102A43] leading-tight">
+              <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#102A43] dark:text-white leading-tight">
                 Create Your Account on the{' '}
-                <span className="text-blue-600">
+                <span className="text-blue-600 dark:text-teal-400">
                   Trusted Academic Network
                 </span>
               </h1>
 
               {/* Subtitle */}
-              <p className="mt-3 text-sm text-slate-600 leading-relaxed">
+              <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 Experience a secure, transparent, and decentralized platform to issue, manage, and verify academic credentials using RFC 8785 canonicalization and Ethereum smart contracts.
               </p>
             </div>
@@ -182,52 +182,52 @@ export default function RegisterPage() {
             {/* 4 Feature Cards */}
             <div className="grid grid-cols-2 gap-3">
               {/* Card 1 */}
-              <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2">
                   <ShieldCheck className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Secure</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Secure</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Zero-PII on-chain proof
                 </div>
               </div>
 
               {/* Card 2 */}
-              <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2">
                   <Zap className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Transparent</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Transparent</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Public instant audit
                 </div>
               </div>
 
               {/* Card 3 */}
-              <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-2">
                   <Share2 className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Decentralized</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Decentralized</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Sepolia anchored
                 </div>
               </div>
 
               {/* Card 4 */}
-              <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-sm">
-                <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center mb-2">
+              <div className="p-3.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2">
                   <GraduationCap className="w-4 h-4" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 mb-0.5">Future-Ready</div>
-                <div className="text-[11px] text-slate-500 leading-tight">
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Future-Ready</div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
                   Tamper-proof diplomas
                 </div>
               </div>
             </div>
 
             {/* Bottom Indicator */}
-            <div className="pt-2 text-xs font-medium text-slate-500 flex items-center space-x-2">
+            <div className="pt-2 text-xs font-medium text-slate-500 dark:text-slate-400 flex items-center space-x-2">
               <span>Zero-PII Privacy</span>
               <span>•</span>
               <span>RFC 8785 Canonicalizer</span>
@@ -238,11 +238,11 @@ export default function RegisterPage() {
 
           {/* RIGHT COLUMN: REGISTRATION FORM CARD */}
           <div className="lg:col-span-7 flex justify-center">
-            <div className="w-full max-w-xl rounded-2xl bg-white border border-slate-200 shadow-md p-6 sm:p-8">
+            <div className="w-full max-w-xl rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-md p-6 sm:p-8">
               {/* Form Heading */}
               <div className="text-left mb-5">
-                <h2 className="text-xl sm:text-2xl font-bold text-[#102A43] tracking-tight">Create an Account</h2>
-                <p className="text-xs text-slate-500 mt-0.5">Fill in your details to get started</p>
+                <h2 className="text-xl sm:text-2xl font-bold text-[#102A43] dark:text-white tracking-tight">Create an Account</h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Fill in your details to get started</p>
               </div>
 
               {/* Error / Success Feedback */}
@@ -265,7 +265,7 @@ export default function RegisterPage() {
                 {/* Full Name & Email Address Row */}
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
                     <div className="relative">
                       <User className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
                       <input
@@ -275,13 +275,13 @@ export default function RegisterPage() {
                         value={formData.fullName}
                         onChange={handleChange}
                         placeholder="e.g. Aminu Garba"
-                        className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition shadow-inner"
+                        className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none transition shadow-inner"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Email Address</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
                     <div className="relative">
                       <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
                       <input
@@ -291,7 +291,7 @@ export default function RegisterPage() {
                         value={formData.email}
                         onChange={handleChange}
                         placeholder="e.g. aminu.garba@fud.edu.ng"
-                        className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition shadow-inner"
+                        className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none transition shadow-inner"
                       />
                     </div>
                   </div>
@@ -299,8 +299,8 @@ export default function RegisterPage() {
 
                 {/* Matriculation Number */}
                 <div>
-                  <label className="block text-xs font-semibold text-slate-700 mb-1">
-                    Matriculation / Staff ID <span className="text-slate-400 font-normal">(Optional for general users)</span>
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                    Matriculation / Staff ID <span className="text-slate-400 dark:text-slate-500 font-normal">(Optional for general users)</span>
                   </label>
                   <div className="relative">
                     <GraduationCap className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
@@ -310,7 +310,7 @@ export default function RegisterPage() {
                       value={formData.matricNumber}
                       onChange={handleChange}
                       placeholder="e.g. FUD/2022/CSC/0104"
-                      className="w-full pl-9 pr-3 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition shadow-inner"
+                      className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none transition shadow-inner"
                     />
                   </div>
                 </div>
@@ -318,7 +318,7 @@ export default function RegisterPage() {
                 {/* Password & Confirm Password Row */}
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Password</label>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
                       <input
@@ -328,12 +328,12 @@ export default function RegisterPage() {
                         value={formData.password}
                         onChange={handleChange}
                         placeholder="At least 8 characters"
-                        className="w-full pl-9 pr-9 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition shadow-inner"
+                        className="w-full pl-9 pr-9 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none transition shadow-inner"
                       />
                       <button
                         type="button"
                         onClick={() => setShowPassword(!showPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700"
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                         aria-label="Toggle password visibility"
                       >
                         {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -342,7 +342,7 @@ export default function RegisterPage() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-semibold text-slate-700 mb-1">Confirm Password</label>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">Confirm Password</label>
                     <div className="relative">
                       <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
                       <input
@@ -352,12 +352,12 @@ export default function RegisterPage() {
                         value={formData.confirmPassword}
                         onChange={handleChange}
                         placeholder="Confirm password"
-                        className="w-full pl-9 pr-9 py-2 bg-slate-50 border border-slate-200 focus:bg-white focus:border-blue-500 rounded-lg text-xs text-slate-900 placeholder-slate-400 focus:outline-none transition shadow-inner"
+                        className="w-full pl-9 pr-9 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-900 focus:border-blue-500 rounded-lg text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none transition shadow-inner"
                       />
                       <button
                         type="button"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700"
+                        className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                         aria-label="Toggle confirm password visibility"
                       >
                         {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -368,7 +368,7 @@ export default function RegisterPage() {
 
                 {/* Select Your Role Grid */}
                 <div className="pt-1">
-                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
                     Select Your Role
                   </label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -378,8 +378,8 @@ export default function RegisterPage() {
                       onClick={() => setFormData({ ...formData, role: 'STUDENT' })}
                       className={`cursor-pointer p-2.5 rounded-xl border text-left relative transition ${
                         formData.role === 'STUDENT'
-                          ? 'bg-blue-50 border-blue-500 shadow-sm'
-                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 shadow-sm'
+                          : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {formData.role === 'STUDENT' && (
@@ -387,9 +387,9 @@ export default function RegisterPage() {
                           <CheckCircle2 className="w-3 h-3" />
                         </div>
                       )}
-                      <User className="w-4 h-4 text-blue-600 mb-1" />
-                      <div className="text-xs font-bold text-slate-900">Student</div>
-                      <div className="text-[10px] text-slate-500 leading-tight">
+                      <User className="w-4 h-4 text-blue-600 dark:text-blue-400 mb-1" />
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Student</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
                         View & share credentials
                       </div>
                     </div>
@@ -399,8 +399,8 @@ export default function RegisterPage() {
                       onClick={() => setFormData({ ...formData, role: 'INSTITUTION' })}
                       className={`cursor-pointer p-2.5 rounded-xl border text-left relative transition ${
                         formData.role === 'INSTITUTION'
-                          ? 'bg-blue-50 border-blue-500 shadow-sm'
-                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 shadow-sm'
+                          : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {formData.role === 'INSTITUTION' && (
@@ -408,9 +408,9 @@ export default function RegisterPage() {
                           <CheckCircle2 className="w-3 h-3" />
                         </div>
                       )}
-                      <Building2 className="w-4 h-4 text-indigo-600 mb-1" />
-                      <div className="text-xs font-bold text-slate-900">Institution</div>
-                      <div className="text-[10px] text-slate-500 leading-tight">
+                      <Building2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400 mb-1" />
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Institution</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
                         Manage university portal
                       </div>
                     </div>
@@ -420,8 +420,8 @@ export default function RegisterPage() {
                       onClick={() => setFormData({ ...formData, role: 'ISSUER' })}
                       className={`cursor-pointer p-2.5 rounded-xl border text-left relative transition ${
                         formData.role === 'ISSUER'
-                          ? 'bg-blue-50 border-blue-500 shadow-sm'
-                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 shadow-sm'
+                          : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {formData.role === 'ISSUER' && (
@@ -429,9 +429,9 @@ export default function RegisterPage() {
                           <CheckCircle2 className="w-3 h-3" />
                         </div>
                       )}
-                      <Shield className="w-4 h-4 text-teal-600 mb-1" />
-                      <div className="text-xs font-bold text-slate-900">Issuer</div>
-                      <div className="text-[10px] text-slate-500 leading-tight">
+                      <Shield className="w-4 h-4 text-teal-600 dark:text-teal-400 mb-1" />
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Issuer</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
                         Issue diploma batches
                       </div>
                     </div>
@@ -441,8 +441,8 @@ export default function RegisterPage() {
                       onClick={() => setFormData({ ...formData, role: 'VERIFIER' })}
                       className={`cursor-pointer p-2.5 rounded-xl border text-left relative transition ${
                         formData.role === 'VERIFIER'
-                          ? 'bg-blue-50 border-blue-500 shadow-sm'
-                          : 'bg-slate-50 border-slate-200 hover:border-slate-300'
+                          ? 'bg-blue-50 dark:bg-blue-950/60 border-blue-500 shadow-sm'
+                          : 'bg-slate-50 dark:bg-slate-900/60 border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
                       }`}
                     >
                       {formData.role === 'VERIFIER' && (
@@ -450,9 +450,9 @@ export default function RegisterPage() {
                           <CheckCircle2 className="w-3 h-3" />
                         </div>
                       )}
-                      <Network className="w-4 h-4 text-amber-600 mb-1" />
-                      <div className="text-xs font-bold text-slate-900">Verifier</div>
-                      <div className="text-[10px] text-slate-500 leading-tight">
+                      <Network className="w-4 h-4 text-amber-600 dark:text-amber-400 mb-1" />
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">Verifier</div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400 leading-tight">
                         Employer / Embassy
                       </div>
                     </div>
@@ -474,25 +474,25 @@ export default function RegisterPage() {
 
                 {/* OR Divider */}
                 <div className="flex items-center space-x-3 py-0.5">
-                  <div className="flex-1 h-[1px] bg-slate-200" />
-                  <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">OR</span>
-                  <div className="flex-1 h-[1px] bg-slate-200" />
+                  <div className="flex-1 h-[1px] bg-slate-200 dark:bg-slate-800" />
+                  <span className="text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">OR</span>
+                  <div className="flex-1 h-[1px] bg-slate-200 dark:bg-slate-800" />
                 </div>
 
                 {/* Sign up with Google */}
                 <button
                   type="button"
                   onClick={() => setIsGoogleModalOpen(true)}
-                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-slate-700 bg-white border border-slate-200 hover:bg-slate-50 active:scale-[0.98] transition flex items-center justify-center space-x-2.5 shadow-sm"
+                  className="w-full py-2.5 px-4 rounded-xl font-semibold text-xs text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 active:scale-[0.98] transition flex items-center justify-center space-x-2.5 shadow-sm"
                 >
                   <GoogleIcon size={18} />
                   <span>Sign up with Google</span>
                 </button>
 
                 {/* Already have an account */}
-                <div className="pt-2 text-center text-xs text-slate-500">
+                <div className="pt-2 text-center text-xs text-slate-500 dark:text-slate-400">
                   Already have an account?{' '}
-                  <Link href="/login" className="text-blue-600 font-semibold hover:underline">
+                  <Link href="/login" className="text-blue-600 dark:text-blue-400 font-semibold hover:underline">
                     Sign In
                   </Link>
                 </div>

@@ -5,7 +5,7 @@ import { Lock, Github, ShieldCheck } from 'lucide-react';
 
 export function PublicFooter() {
   return (
-    <footer className="border-t border-slate-200 bg-[#102A43] text-slate-300">
+    <footer className="border-t border-slate-200 dark:border-slate-850 bg-[#102A43] dark:bg-[#080C14] text-slate-300">
       <div className="container mx-auto px-4 lg:px-8 py-12 lg:py-16">
         <div className="grid grid-cols-1 md:grid-cols-5 gap-8 lg:gap-12">
           {/* Brand & Mission */}
