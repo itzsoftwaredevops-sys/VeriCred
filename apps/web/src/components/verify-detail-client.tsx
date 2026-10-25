@@ -8,6 +8,7 @@ import { apiClient } from '../lib/api';
 import { VerificationVerdict } from '@vericred/shared-types';
 import { PublicHeader } from './public-header';
 import { PublicFooter } from './public-footer';
+import { SepoliaExplorerModal } from './sepolia-explorer-modal';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -37,6 +38,7 @@ export default function VerificationResultPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [copiedHash, setCopiedHash] = useState(false);
+  const [isExplorerOpen, setIsExplorerOpen] = useState(false);
 
   const runVerification = useCallback(async () => {
     setIsLoading(true);
@@ -534,17 +536,31 @@ export default function VerificationResultPage() {
                     <span className="text-slate-800 dark:text-slate-200 font-semibold">{checks.blockchainProof.chainId} (Sepolia)</span>
                   </div>
                   {checks.blockchainProof.txHash && (
-                    <div className="sm:col-span-2">
-                      <span className="text-slate-500 dark:text-slate-400">Transaction Hash: </span>
-                      <a
-                        href={`https://sepolia.etherscan.io/tx/${checks.blockchainProof.txHash}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="text-blue-600 dark:text-teal-400 hover:underline inline-flex items-center"
+                    <div className="sm:col-span-2 flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <span className="text-slate-500 dark:text-slate-400">Transaction Hash: </span>
+                        <a
+                          href={`https://sepolia.etherscan.io/tx/${checks.blockchainProof.txHash}`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="text-blue-600 dark:text-teal-400 hover:underline inline-flex items-center"
+                        >
+                          <span className="truncate">{checks.blockchainProof.txHash}</span>
+                          <ExternalLink className="w-3 h-3 ml-1 flex-shrink-0" />
+                        </a>
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          soundFx.playClick();
+                          setIsExplorerOpen(true);
+                        }}
+                        className="px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 dark:hover:bg-purple-900/50 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[11px] font-bold transition flex items-center gap-1 active:scale-95"
                       >
-                        <span className="truncate">{checks.blockchainProof.txHash}</span>
-                        <ExternalLink className="w-3 h-3 ml-1 flex-shrink-0" />
-                      </a>
+                        <span>Inspect On-Chain Ledger</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </button>
                     </div>
                   )}
                 </div>
@@ -575,6 +591,14 @@ export default function VerificationResultPage() {
         </div>
       </main>
       <PublicFooter />
+
+      {/* Sepolia Live Explorer Modal */}
+      <SepoliaExplorerModal
+        isOpen={isExplorerOpen}
+        onClose={() => setIsExplorerOpen(false)}
+        txHash={checks?.blockchainProof?.txHash}
+        contractAddress={checks?.blockchainProof?.contractAddress}
+      />
     </div>
   );
 }

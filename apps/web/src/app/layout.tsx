@@ -3,6 +3,7 @@ import { Inter } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "../lib/auth-context";
 import { ThemeProvider } from "../lib/theme-context";
+import { Web3Provider } from "../lib/web3-context";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -197,11 +198,13 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 min-h-screen antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200`}>
         <ThemeProvider>
-          <AuthProvider>
-            <div className="min-h-screen flex flex-col">
-              {children}
-            </div>
-          </AuthProvider>
+          <Web3Provider>
+            <AuthProvider>
+              <div className="min-h-screen flex flex-col">
+                {children}
+              </div>
+            </AuthProvider>
+          </Web3Provider>
         </ThemeProvider>
       </body>
     </html>

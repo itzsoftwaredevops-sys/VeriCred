@@ -4,8 +4,12 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
+import { useWeb3 } from '../lib/web3-context';
+import { soundFx } from '../lib/sound-fx';
 import { VeriCredLogo } from './vericred-logo';
 import { ThemeToggle } from './theme-toggle';
+import { CommandPalette } from './command-palette';
+import { WalletModal } from './wallet-modal';
 import {
   Search,
   Menu,
@@ -14,16 +18,32 @@ import {
   ShieldCheck,
   ArrowRight,
   Sparkles,
+  Wallet,
 } from 'lucide-react';
 
 interface PublicHeaderProps {
   showSearch?: boolean;
 }
 
-export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
+export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
   const pathname = usePathname();
   const { user, isAuthenticated } = useAuth();
+  const { wallet, setIsModalOpen: openWalletModal } = useWeb3();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+
+  // Global ⌘K / Ctrl+K keyboard shortcut listener
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        soundFx.playClick();
+        setCommandPaletteOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   // Close mobile drawer on route change
   useEffect(() => {
@@ -92,21 +112,52 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
           {/* Right Actions */}
           <div className="hidden sm:flex items-center space-x-2.5">
             {showSearch && (
-              <div className="relative flex items-center">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" />
-                <input
-                  type="text"
-                  placeholder="Search credentials..."
-                  className="w-44 lg:w-52 pl-9 pr-12 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500/30 transition shadow-inner"
-                />
-                <span className="absolute right-2 px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[10px] font-mono text-slate-500 dark:text-slate-400 shadow-xs">
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.playClick();
+                  setCommandPaletteOpen(true);
+                }}
+                className="relative flex items-center w-40 lg:w-48 pl-8 pr-11 py-1.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500 rounded-lg text-xs text-slate-500 dark:text-slate-400 transition shadow-inner text-left cursor-pointer group"
+                title="Search credentials, universities, or actions (⌘K)"
+              >
+                <Search className="w-3.5 h-3.5 text-slate-400 group-hover:text-blue-500 absolute left-2.5 pointer-events-none transition" />
+                <span className="truncate text-slate-500 dark:text-slate-400">Search or ⌘K...</span>
+                <span className="absolute right-1.5 px-1.5 py-0.5 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[9px] font-mono text-slate-500 dark:text-slate-400 shadow-xs">
                   ⌘K
                 </span>
-              </div>
+              </button>
             )}
 
             {/* Interactive Theme Switcher */}
             <ThemeToggle size="sm" />
+
+            {/* Web3 Wallet Trigger Pill */}
+            <button
+              type="button"
+              onClick={() => {
+                soundFx.playClick();
+                openWalletModal(true);
+              }}
+              className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition active:scale-95 shadow-xs ${
+                wallet.isConnected
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+                  : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 border-slate-200 dark:border-slate-700 hover:border-blue-400 dark:hover:border-blue-500'
+              }`}
+              title={wallet.isConnected ? `Connected: ${wallet.address}` : 'Connect Web3 Wallet (Sepolia)'}
+            >
+              {wallet.isConnected && wallet.address ? (
+                <>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="font-mono">{wallet.address.slice(0, 6)}...{wallet.address.slice(-4)}</span>
+                </>
+              ) : (
+                <>
+                  <Wallet className="w-3.5 h-3.5 text-blue-600 dark:text-teal-400" />
+                  <span>Connect Wallet</span>
+                </>
+              )}
+            </button>
 
             {isAuthenticated && user ? (
               <Link
@@ -135,8 +186,20 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
             )}
           </div>
 
-          {/* Mobile Actions: Theme Toggle + Menu Button */}
+          {/* Mobile Actions: Search + Theme Toggle + Menu Button */}
           <div className="flex items-center space-x-1.5 md:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                soundFx.playClick();
+                setCommandPaletteOpen(true);
+              }}
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition"
+              aria-label="Open search palette"
+              title="Open Spotlight Search (⌘K)"
+            >
+              <Search className="w-4.5 h-4.5" />
+            </button>
             <ThemeToggle size="sm" />
             <button
               type="button"
@@ -233,6 +296,15 @@ export function PublicHeader({ showSearch = false }: PublicHeaderProps) {
           </div>
         </div>
       )}
+
+      {/* ⌘K Global Spotlight Search Command Palette */}
+      <CommandPalette
+        isOpen={commandPaletteOpen}
+        onClose={() => setCommandPaletteOpen(false)}
+      />
+
+      {/* Web3 Wallet Connection Modal */}
+      <WalletModal />
     </>
   );
 }
