@@ -8,6 +8,7 @@ import { AntigravityParticles } from '../components/antigravity-particles';
 import { Antigravity3DScene } from '../components/antigravity-3d-scene';
 import { ParallaxCard } from '../components/parallax-card';
 import { InteractiveCredentialDiploma } from '../components/interactive-credential-diploma';
+import { HelixChronoMatrix } from '../components/ui/helix-chrono-matrix';
 import {
   ShieldCheck,
   Search,
@@ -148,6 +149,31 @@ export default function HomePage() {
               <div className="lg:col-span-6 flex justify-center">
                 <Antigravity3DScene />
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ========================================================= */}
+        {/* THE CRYPTOGRAPHIC MATRIX — INTERACTIVE TOPOLOGY VISUALIZER*/}
+        {/* ========================================================= */}
+        <section className="py-16 lg:py-24 relative border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#07090E] transition-colors duration-200">
+          <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+            <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-2 text-xs font-semibold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 rounded-full border border-blue-200 dark:border-blue-800">
+                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                <span>Living Cryptographic Substrate</span>
+              </div>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A43] dark:text-white tracking-tight">
+                The Chrono Matrix: On-Chain Topology
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                Interactive WebGL-grade canvas rendering stratified 3D fiber rings. Move your cursor to bend the cryptographic lattice or switch topologies between Double Helix, Neural Strata, and Quantum Ribbons.
+              </p>
+            </div>
+
+            {/* Helix Chrono Matrix Canvas Wrapper */}
+            <div className="h-[460px] sm:h-[540px] w-full rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl relative">
+              <HelixChronoMatrix headline="VERICRED" />
             </div>
           </div>
         </section>

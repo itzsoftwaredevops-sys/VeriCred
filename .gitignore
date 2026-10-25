@@ -55,3 +55,5 @@ apps/api/.postgres-data/
 .firebase/
 firebase-debug.log
 firebase-debug.*.log
+*.tsbuildinfo
+
