@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
+import { CryptographicLabSandbox } from '../../components/cryptographic-lab-sandbox';
 import {
   ShieldCheck,
   Zap,
@@ -244,6 +245,11 @@ export default function FeaturesPage() {
                 </div>
               );
             })}
+          </div>
+
+          {/* INTERACTIVE CRYPTOGRAPHIC LAB & TAMPER PLAYGROUND */}
+          <div className="mb-20">
+            <CryptographicLabSandbox />
           </div>
 
           {/* BOTTOM BANNER: WHY VERICRED */}

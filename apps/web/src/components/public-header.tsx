@@ -19,6 +19,8 @@ import {
   ArrowRight,
   Sparkles,
   Wallet,
+  Volume2,
+  VolumeX,
 } from 'lucide-react';
 
 interface PublicHeaderProps {
@@ -31,6 +33,19 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
   const { wallet, setIsModalOpen: openWalletModal } = useWeb3();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
+  const [soundMuted, setSoundMuted] = useState(false);
+
+  useEffect(() => {
+    setSoundMuted(soundFx.isMute());
+  }, []);
+
+  const handleToggleSound = () => {
+    const next = soundFx.toggleMute();
+    setSoundMuted(next);
+    if (!next) {
+      soundFx.playSuccess();
+    }
+  };
 
   // Global ⌘K / Ctrl+K keyboard shortcut listener
   useEffect(() => {
@@ -132,6 +147,21 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
             {/* Interactive Theme Switcher */}
             <ThemeToggle size="sm" />
 
+            {/* Audio Feedback FX Switch */}
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition active:scale-95 shadow-xs"
+              title={soundMuted ? 'Sound FX Muted (Click to unmute)' : 'Sound FX Active (Click to mute)'}
+              aria-label={soundMuted ? 'Unmute Audio' : 'Mute Audio'}
+            >
+              {soundMuted ? (
+                <VolumeX className="w-4 h-4 text-rose-500" />
+              ) : (
+                <Volume2 className="w-4 h-4 text-emerald-500" />
+              )}
+            </button>
+
             {/* Web3 Wallet Trigger Pill */}
             <button
               type="button"
@@ -186,7 +216,7 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
             )}
           </div>
 
-          {/* Mobile Actions: Search + Theme Toggle + Menu Button */}
+          {/* Mobile Actions: Search + Audio + Theme Toggle + Menu Button */}
           <div className="flex items-center space-x-1.5 md:hidden">
             <button
               type="button"
@@ -199,6 +229,15 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
               title="Open Spotlight Search (⌘K)"
             >
               <Search className="w-4.5 h-4.5" />
+            </button>
+            <button
+              type="button"
+              onClick={handleToggleSound}
+              className="p-2 text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 active:scale-95 transition"
+              title={soundMuted ? 'Unmute Sound' : 'Mute Sound'}
+              aria-label="Toggle Sound"
+            >
+              {soundMuted ? <VolumeX className="w-4.5 h-4.5 text-rose-500" /> : <Volume2 className="w-4.5 h-4.5 text-emerald-500" />}
             </button>
             <ThemeToggle size="sm" />
             <button
