@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { AppShell } from '../../components/app-shell';
 import { apiClient } from '../../lib/api';
 import { useAuth } from '../../lib/auth-context';
+import { UniversityRoiCalculator } from '../../components/university-roi-calculator';
 import {
   Building2,
   Search,
@@ -472,6 +473,9 @@ export default function InstitutionsPage() {
             </div>
           )}
         </div>
+
+        {/* Institutional ROI & Savings Calculator */}
+        <UniversityRoiCalculator />
       </div>
 
       {/* Details Modal */}

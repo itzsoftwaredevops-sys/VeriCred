@@ -4,6 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
+import { UniversityRoiCalculator } from '../../components/university-roi-calculator';
 import {
   ShieldCheck,
   Check,
@@ -166,6 +167,11 @@ export default function PricingPage() {
                 </Link>
               </div>
             ))}
+          </div>
+
+          {/* INSTITUTIONAL ROI & SAVINGS CALCULATOR */}
+          <div className="mb-14">
+            <UniversityRoiCalculator />
           </div>
 
           {/* FAQ SECTION */}

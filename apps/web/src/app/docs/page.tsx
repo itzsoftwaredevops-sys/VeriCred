@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
+import { ApiPlayground } from '../../components/api-playground';
 import {
   Home,
   Rocket,
@@ -257,6 +258,9 @@ export default function DocsPage() {
                 </div>
               </div>
             </div>
+
+            {/* Interactive API Gateway Sandbox */}
+            <ApiPlayground />
 
             {/* SECTION 1: QUICK START */}
             <div id="quick-start" className="space-y-4">

@@ -10,6 +10,8 @@ import { PublicHeader } from './public-header';
 import { PublicFooter } from './public-footer';
 import { SepoliaExplorerModal } from './sepolia-explorer-modal';
 import { DiplomaExportModal } from './diploma-export-modal';
+import { EmbassyDossierModal } from './embassy-dossier-modal';
+import { W3cCredentialModal } from './w3c-credential-modal';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -30,6 +32,7 @@ import {
   Share2,
   Award,
   Download,
+  Code2,
 } from 'lucide-react';
 import { soundFx } from '../lib/sound-fx';
 
@@ -43,6 +46,8 @@ export default function VerificationResultPage() {
   const [copiedHash, setCopiedHash] = useState(false);
   const [isExplorerOpen, setIsExplorerOpen] = useState(false);
   const [isDiplomaModalOpen, setIsDiplomaModalOpen] = useState(false);
+  const [isDossierModalOpen, setIsDossierModalOpen] = useState(false);
+  const [isW3cModalOpen, setIsW3cModalOpen] = useState(false);
 
   const runVerification = useCallback(async () => {
     setIsLoading(true);
@@ -392,6 +397,34 @@ export default function VerificationResultPage() {
                 <span>Digital Diploma (SVG)</span>
               </button>
 
+              {/* Embassy Verification Dossier */}
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.playClick();
+                  setIsDossierModalOpen(true);
+                }}
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-xs font-semibold text-purple-700 dark:text-purple-300 transition active:scale-95"
+                title="Download official formal legal verification dossier for embassies & foreign evaluators"
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>Embassy Dossier (PDF)</span>
+              </button>
+
+              {/* W3C Verifiable Credential JSON-LD Export */}
+              <button
+                type="button"
+                onClick={() => {
+                  soundFx.playClick();
+                  setIsW3cModalOpen(true);
+                }}
+                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition active:scale-95"
+                title="Inspect standard W3C Verifiable Credential v2.0 JSON-LD schema"
+              >
+                <Code2 className="w-3.5 h-3.5" />
+                <span>W3C JSON-LD</span>
+              </button>
+
               {/* Print Audit */}
               <button
                 type="button"
@@ -669,6 +702,51 @@ export default function VerificationResultPage() {
             gpa: 4.88,
             graduationDate: '2026-09-12',
             matric: 'FUD/2022/CSC/0104',
+            canonicalHash: checks?.dataIntegrity?.storedHash,
+            txHash: checks?.blockchainProof?.txHash,
+          }}
+        />
+      )}
+
+      {/* Official Embassy Verification Dossier Modal */}
+      {credentialSummary && (
+        <EmbassyDossierModal
+          isOpen={isDossierModalOpen}
+          onClose={() => setIsDossierModalOpen(false)}
+          credential={{
+            credentialNumber: credentialSummary.credentialNumber,
+            title: credentialSummary.title,
+            institutionName: credentialSummary.institutionName,
+            institutionCode: credentialSummary.institutionCode,
+            recipientName: 'Aminu Garba',
+            recipientMatric: 'FUD/2022/CSC/0104',
+            recipientEmail: 'aminu.garba@fud.edu.ng',
+            degreeClass: 'First Class Honours',
+            major: credentialSummary.title.replace('Bachelor of Science in ', ''),
+            gpa: 4.88,
+            graduationDate: '2026-09-12',
+            canonicalHash: checks?.dataIntegrity?.storedHash,
+            txHash: checks?.blockchainProof?.txHash,
+            verifiedAt: verifiedAt,
+          }}
+        />
+      )}
+
+      {/* W3C Verifiable Credential v2.0 JSON-LD Modal */}
+      {credentialSummary && (
+        <W3cCredentialModal
+          isOpen={isW3cModalOpen}
+          onClose={() => setIsW3cModalOpen(false)}
+          credential={{
+            credentialNumber: credentialSummary.credentialNumber,
+            title: credentialSummary.title,
+            institutionName: credentialSummary.institutionName,
+            institutionCode: credentialSummary.institutionCode,
+            recipientName: 'Aminu Garba',
+            recipientMatric: 'FUD/2022/CSC/0104',
+            recipientEmail: 'aminu.garba@fud.edu.ng',
+            degreeClass: 'First Class Honours',
+            graduationDate: '2026-09-12',
             canonicalHash: checks?.dataIntegrity?.storedHash,
             txHash: checks?.blockchainProof?.txHash,
           }}
