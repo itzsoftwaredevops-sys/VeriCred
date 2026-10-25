@@ -4,11 +4,8 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../components/public-header';
 import { PublicFooter } from '../components/public-footer';
-import { AntigravityParticles } from '../components/antigravity-particles';
-import { Antigravity3DScene } from '../components/antigravity-3d-scene';
-import { ParallaxCard } from '../components/parallax-card';
 import { InteractiveCredentialDiploma } from '../components/interactive-credential-diploma';
-import { HelixChronoMatrix } from '../components/ui/helix-chrono-matrix';
+import { ScrollGlobe } from '../components/ui/landing-page';
 import {
   ShieldCheck,
   Search,
@@ -28,6 +25,95 @@ import {
   Sliders,
   ExternalLink,
 } from 'lucide-react';
+
+const vericredSections = [
+  {
+    id: "hero",
+    badge: "DECENTRALIZED CREDENTIAL PROTOCOL",
+    title: "Academic Trust,",
+    subtitle: "Decoupled From Fraud.",
+    description: "VeriCred eliminates diploma forgery and verification bottlenecks through deterministic mathematical canonicalization and blockchain anchoring. Zero student PII touches the public ledger.",
+    align: "left" as const,
+    actions: [
+      {
+        label: "Verify a Credential (Zero Auth)",
+        variant: "primary" as const,
+        onClick: () => { window.location.href = '/verify'; }
+      },
+      {
+        label: "Try Live Tamper Engine ↓",
+        variant: "secondary" as const,
+        onClick: () => {
+          document.getElementById('simulator')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      },
+    ]
+  },
+  {
+    id: "infrastructure",
+    badge: "Zero-Gas Relayer",
+    title: "Registrar-Funded Infrastructure",
+    subtitle: "Ethereum Sepolia Anchoring",
+    description: "Universities sign and anchor academic records to Ethereum Sepolia without paying per-transaction gas fees. Federal University Dutse (FUD) anchors live credentials with automated gas subsidization.",
+    align: "center" as const,
+    actions: [
+      {
+        label: "View FUD Genesis Credential",
+        variant: "primary" as const,
+        onClick: () => { window.location.href = '/verify?id=VC-2026-FUD-001042'; }
+      },
+      {
+        label: "Issue New Credential",
+        variant: "secondary" as const,
+        onClick: () => { window.location.href = '/credentials/new'; }
+      }
+    ]
+  },
+  {
+    id: "checkpoints",
+    badge: "Cryptographic Guarantees",
+    title: "Deterministic 4-Point Invariant Engine",
+    subtitle: "RFC 8785 Standard",
+    description: "Every document is normalized through RFC 8785 Canonical JSON before SHA-256 hashing. Modifying a single character irreversibly shatters the 32-byte digest.",
+    align: "left" as const,
+    features: [
+      {
+        title: "RFC 8785 Canonical JSON",
+        description: "Zero key permutation ambiguity across different runtime platforms and signature architectures."
+      },
+      {
+        title: "Zero-Knowledge / Zero-PII",
+        description: "Strictly off-chain student identity; only non-invertible cryptographic digests are anchored on-chain."
+      },
+      {
+        title: "Instant Zero-Auth Verification",
+        description: "Employers and embassies verify authenticity in sub-second latency with zero login requirements."
+      }
+    ]
+  },
+  {
+    id: "coalition",
+    badge: "Institutional Trust",
+    title: "Federal University Dutse",
+    subtitle: "Flagship Academic Node",
+    description: "FUD pioneers transparent credential issuance across Nigeria and West Africa, eliminating paper transcript delays and safeguarding graduate reputations worldwide.",
+    align: "center" as const,
+    actions: [
+      {
+        label: "Open Public Verifier",
+        variant: "primary" as const,
+        onClick: () => { window.location.href = '/verify'; }
+      },
+      {
+        label: "Inspect Live Degree Diploma ↓",
+        variant: "secondary" as const,
+        onClick: () => {
+          document.getElementById('simulator')?.scrollIntoView({ behavior: 'smooth' });
+        }
+      }
+    ]
+  }
+];
 
 export default function HomePage() {
   // Interactive Live Tamper Simulation State
@@ -51,132 +137,9 @@ export default function HomePage() {
 
       <main className="flex-1">
         {/* ========================================================= */}
-        {/* HERO SECTION — CLEAN FINTECH SAAS HERO                   */}
+        {/* INTERACTIVE SCROLL EXPERIENCE WITH 3D VERICRED EMBLEM     */}
         {/* ========================================================= */}
-        <section className="relative min-h-[85vh] flex items-center justify-center overflow-hidden border-b border-slate-200/80 bg-white fintech-grid-pattern">
-          {/* Subtle Background Particles */}
-          <AntigravityParticles
-            particleCount={60}
-            interactiveRadius={160}
-            repulsionStrength={6}
-          />
-
-          {/* Central Radial Light Gradient */}
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-to-tr from-blue-100/60 via-teal-50/40 to-indigo-100/50 rounded-full blur-[100px] pointer-events-none -z-10" />
-
-          <div className="container mx-auto px-4 lg:px-8 py-16 lg:py-24 relative z-10 max-w-7xl">
-            <div className="grid lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-              
-              {/* LEFT COLUMN: Headlines & Value Proposition */}
-              <div className="lg:col-span-6 space-y-6 text-center lg:text-left">
-                {/* Protocol Badge */}
-                <div className="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200/80 text-blue-700 text-xs font-semibold shadow-sm">
-                  <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-                  <span className="tracking-wide uppercase font-mono text-[11px]">DECENTRALIZED CREDENTIAL PROTOCOL</span>
-                  <span className="w-1 h-1 rounded-full bg-blue-300" />
-                  <span className="text-slate-600 font-normal">Ethereum Sepolia + RFC 8785</span>
-                </div>
-
-                {/* Main Hero Title */}
-                <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-[#102A43] leading-[1.12]">
-                  Academic Trust,{' '}
-                  <span className="text-blue-600">
-                    Decoupled From Fraud.
-                  </span>
-                </h1>
-
-                {/* Subtitle */}
-                <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl mx-auto lg:mx-0">
-                  VeriCred eliminates diploma forgery and verification bottlenecks through deterministic mathematical canonicalization and blockchain anchoring. Zero student PII touches the public ledger.
-                </p>
-
-                {/* Action CTAs */}
-                <div className="flex flex-wrap items-center justify-center lg:justify-start gap-3.5 pt-2">
-                  <Link
-                    href="/verify"
-                    className="px-6 py-3 rounded-xl text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 shadow-sm hover:shadow transition transform hover:-translate-y-0.5 flex items-center space-x-2"
-                  >
-                    <Search className="w-4 h-4" />
-                    <span>Verify a Credential (Zero Auth)</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-
-                  <a
-                    href="#simulator"
-                    className="px-5 py-3 rounded-xl text-xs font-semibold text-slate-700 bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition shadow-sm"
-                  >
-                    Try Live Tamper Engine ↓
-                  </a>
-                </div>
-
-                {/* Invariant Trust Metrics */}
-                <div className="pt-6 border-t border-slate-200 grid grid-cols-2 sm:grid-cols-4 gap-4 text-left">
-                  <div className="space-y-1">
-                    <div className="text-xs font-bold text-slate-900 flex items-center">
-                      <Lock className="w-3.5 h-3.5 text-teal-600 mr-1.5" />
-                      Zero-PII
-                    </div>
-                    <div className="text-[11px] text-slate-500">Strictly Off-Chain</div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="text-xs font-bold text-slate-900 flex items-center">
-                      <Cpu className="w-3.5 h-3.5 text-indigo-600 mr-1.5" />
-                      RFC 8785
-                    </div>
-                    <div className="text-[11px] text-slate-500">Canonical JSON</div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="text-xs font-bold text-slate-900 flex items-center">
-                      <Zap className="w-3.5 h-3.5 text-amber-500 mr-1.5" />
-                      Zero Gas
-                    </div>
-                    <div className="text-[11px] text-slate-500">Registrar Relayer</div>
-                  </div>
-
-                  <div className="space-y-1">
-                    <div className="text-xs font-bold text-slate-900 flex items-center">
-                      <ShieldCheck className="w-3.5 h-3.5 text-blue-600 mr-1.5" />
-                      SHA-256
-                    </div>
-                    <div className="text-[11px] text-slate-500">32-Byte Digest</div>
-                  </div>
-                </div>
-              </div>
-
-              {/* RIGHT COLUMN: Interactive 3D Fintech Centerpiece */}
-              <div className="lg:col-span-6 flex justify-center">
-                <Antigravity3DScene />
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ========================================================= */}
-        {/* THE CRYPTOGRAPHIC MATRIX — INTERACTIVE TOPOLOGY VISUALIZER*/}
-        {/* ========================================================= */}
-        <section className="py-16 lg:py-24 relative border-b border-slate-200/80 dark:border-slate-800 bg-white dark:bg-[#07090E] transition-colors duration-200">
-          <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
-            <div className="text-center max-w-3xl mx-auto mb-10 space-y-2">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 mb-2 text-xs font-semibold text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/50 rounded-full border border-blue-200 dark:border-blue-800">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Living Cryptographic Substrate</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A43] dark:text-white tracking-tight">
-                The Chrono Matrix: On-Chain Topology
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
-                Interactive WebGL-grade canvas rendering stratified 3D fiber rings. Move your cursor to bend the cryptographic lattice or switch topologies between Double Helix, Neural Strata, and Quantum Ribbons.
-              </p>
-            </div>
-
-            {/* Helix Chrono Matrix Canvas Wrapper */}
-            <div className="h-[460px] sm:h-[540px] w-full rounded-3xl overflow-hidden border border-slate-200 dark:border-slate-800 shadow-2xl relative">
-              <HelixChronoMatrix headline="VERICRED" />
-            </div>
-          </div>
-        </section>
+        <ScrollGlobe sections={vericredSections} />
 
         {/* ========================================================= */}
         {/* INTERACTIVE 3D DIPLOMA & LIVE CRYPTOGRAPHIC SANDBOX       */}
