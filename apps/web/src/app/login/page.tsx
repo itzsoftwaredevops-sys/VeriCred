@@ -34,7 +34,15 @@ export default function LoginPage() {
 
     try {
       await login(email, password);
-      router.push('/dashboard');
+      let targetPath = '/dashboard';
+      if (typeof window !== 'undefined') {
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectParam = urlParams.get('redirect');
+        if (redirectParam && redirectParam.startsWith('/')) {
+          targetPath = redirectParam;
+        }
+      }
+      router.push(targetPath);
     } catch (err: any) {
       setError(
         err.response?.data?.message || 'Invalid credentials or connection error. Please verify your email and password.',
@@ -150,11 +158,11 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            {/* SIWES Demo Accounts Quick Fill */}
+            {/* Institutional Role Presets Quick Fill */}
             <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
               <div className="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
                 <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Demo Accounts (1-Click Fill)</span>
+                <span>Institutional Role Presets (1-Click Fill)</span>
               </div>
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <button

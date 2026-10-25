@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '../lib/auth-context';
@@ -41,7 +41,7 @@ export function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated, isLoading, logout } = useAuth();
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
@@ -49,6 +49,13 @@ export function AppShell({
     pathname.startsWith('/credentials') || pathname.startsWith('/verify'),
   );
   const [searchQuery, setSearchQuery] = useState('');
+
+  // Authentication Guard: Redirect unauthenticated visitors to login
+  useEffect(() => {
+    if (!isLoading && !isAuthenticated) {
+      router.replace(`/login?redirect=${encodeURIComponent(pathname)}`);
+    }
+  }, [isLoading, isAuthenticated, router, pathname]);
 
   const [notifications, setNotifications] = useState([
     {
@@ -116,8 +123,8 @@ export function AppShell({
   };
 
   const displayName = user
-    ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || 'Abdulganiyyu M. Muhammad'
-    : 'Abdulganiyyu M. Muhammad';
+    ? `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email.split('@')[0]
+    : 'Authorized Member';
 
   const userRole = user?.role === 'SUPER_ADMIN'
     ? 'Super Admin'
@@ -125,7 +132,32 @@ export function AppShell({
     ? 'Institution Admin'
     : user?.role === 'ISSUER'
     ? 'Credential Issuer'
-    : 'Student';
+    : 'Student / Graduate';
+
+  // Session verification loading state
+  if (isLoading) {
+    return (
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+        <div className="w-12 h-12 rounded-2xl bg-blue-600/10 border border-blue-500/20 flex items-center justify-center animate-pulse mb-3">
+          <Shield className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+        </div>
+        <p className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400">
+          Verifying session authorization...
+        </p>
+      </div>
+    );
+  }
+
+  // Prevent unauthorized portal rendering while redirecting
+  if (!isAuthenticated || !user) {
+    return (
+      <div className="h-screen w-full flex flex-col items-center justify-center bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+        <p className="text-xs font-semibold tracking-wide text-slate-500 dark:text-slate-400">
+          Redirecting to Institutional Login...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="h-screen flex bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 overflow-hidden transition-colors duration-200">
