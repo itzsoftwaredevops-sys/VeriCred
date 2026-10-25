@@ -26,12 +26,15 @@ import {
   QrCode,
   Check,
   Cpu,
+  Layers,
 } from 'lucide-react';
+import { BatchIssuanceSandbox } from '../../../components/batch-issuance-sandbox';
 
 export default function NewCredentialPage() {
   const router = useRouter();
   const { user, isAuthenticated, isLoading: authLoading } = useAuth();
 
+  const [mode, setMode] = useState<'single' | 'batch'>('single');
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [formData, setFormData] = useState({
     title: 'Bachelor of Science in Computer Science',
@@ -208,6 +211,45 @@ export default function NewCredentialPage() {
       ]}
     >
       <div className="max-w-7xl mx-auto space-y-6 pb-12">
+        {/* Mode Toggle: Single vs Batch */}
+        <div className="flex items-center justify-between bg-slate-100 dark:bg-slate-900/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-800">
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              setMode('single');
+            }}
+            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
+              mode === 'single'
+                ? 'bg-white dark:bg-[#0F172A] text-blue-600 dark:text-blue-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <GraduationCap className="w-4 h-4" />
+            <span>Single Credential Issuance Wizard</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              soundFx.playClick();
+              setMode('batch');
+            }}
+            className={`flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition flex items-center justify-center gap-2 ${
+              mode === 'batch'
+                ? 'bg-white dark:bg-[#0F172A] text-blue-600 dark:text-blue-400 shadow-sm'
+                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+            }`}
+          >
+            <Layers className="w-4 h-4 text-teal-500" />
+            <span className="flex items-center gap-1.5">
+              <span>Batch CSV Merkle Tree Engine</span>
+              <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300">
+                FUD REGISTRAR
+              </span>
+            </span>
+          </button>
+        </div>
+
         {error && (
           <div className="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 flex items-center gap-3 text-rose-700 dark:text-rose-300 text-xs sm:text-sm animate-fade-in">
             <AlertTriangle className="w-5 h-5 flex-shrink-0" />
@@ -215,8 +257,12 @@ export default function NewCredentialPage() {
           </div>
         )}
 
-        {/* Step Indicator Bar */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-2 sm:p-3 rounded-2xl shadow-sm">
+        {mode === 'batch' ? (
+          <BatchIssuanceSandbox />
+        ) : (
+          <>
+            {/* Step Indicator Bar */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-4 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-2 sm:p-3 rounded-2xl shadow-sm">
           <div
             onClick={() => setStep(1)}
             className={`flex items-center space-x-2 sm:space-x-3 p-2.5 sm:p-3 rounded-xl cursor-pointer transition ${
@@ -630,8 +676,9 @@ export default function NewCredentialPage() {
               </div>
             </div>
           </div>
-
         </div>
+          </>
+        )}
       </div>
     </AppShell>
   );
