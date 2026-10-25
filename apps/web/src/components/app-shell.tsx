@@ -128,10 +128,10 @@ export function AppShell({
     : 'Student';
 
   return (
-    <div className="min-h-screen flex bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200">
+    <div className="h-screen flex bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 overflow-hidden transition-colors duration-200">
       
-      {/* DESKTOP SIDEBAR */}
-      <aside className="hidden lg:flex flex-col w-64 bg-[#102A43] text-slate-300 border-r border-[#1E3A5F] p-5 justify-between select-none">
+      {/* DESKTOP SIDEBAR - Stationary & Fixed to Viewport */}
+      <aside className="hidden lg:flex flex-col w-64 h-full flex-shrink-0 bg-[#102A43] text-slate-300 border-r border-[#1E3A5F] p-5 justify-between select-none overflow-y-auto">
         <div className="space-y-6">
           {/* Logo */}
           <div className="px-1 pt-1 pb-2">
@@ -326,10 +326,10 @@ export function AppShell({
       )}
 
       {/* MAIN CONTAINER */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         
         {/* TOP BAR */}
-        <header className="h-16 sm:h-18 bg-white dark:bg-[#0F172A] border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between relative z-40 shadow-sm transition-colors duration-200">
+        <header className="h-16 sm:h-18 flex-shrink-0 bg-white dark:bg-[#0F172A] border-b border-slate-200/80 dark:border-slate-800 px-4 lg:px-8 flex items-center justify-between relative z-40 shadow-sm transition-colors duration-200">
           
           {/* Left: Mobile Toggle & Global Search */}
           <div className="flex items-center space-x-3 flex-1 max-w-xl">
