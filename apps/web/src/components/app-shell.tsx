@@ -49,6 +49,18 @@ export function AppShell({
     pathname.startsWith('/credentials') || pathname.startsWith('/verify'),
   );
   const [searchQuery, setSearchQuery] = useState('');
+  const [customAvatar, setCustomAvatar] = useState<string | null>(null);
+
+  useEffect(() => {
+    const loadAvatar = () => {
+      if (typeof window !== 'undefined') {
+        setCustomAvatar(localStorage.getItem('vericred_user_avatar'));
+      }
+    };
+    loadAvatar();
+    window.addEventListener('vericred_avatar_updated', loadAvatar);
+    return () => window.removeEventListener('vericred_avatar_updated', loadAvatar);
+  }, []);
 
   // Authentication Guard: Redirect unauthenticated visitors to login
   useEffect(() => {
@@ -494,9 +506,17 @@ export function AppShell({
                 className="flex items-center space-x-2.5 cursor-pointer p-1 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition"
               >
                 {/* Avatar */}
-                <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
-                  {displayName.substring(0, 2).toUpperCase()}
-                </div>
+                {customAvatar ? (
+                  <img
+                    src={customAvatar}
+                    alt="Avatar"
+                    className="w-8 h-8 rounded-lg object-cover shadow-sm border border-slate-200 dark:border-slate-700"
+                  />
+                ) : (
+                  <div className="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center font-bold text-xs shadow-sm">
+                    {displayName.substring(0, 2).toUpperCase()}
+                  </div>
+                )}
                 {/* Details */}
                 <div className="hidden sm:block text-left leading-tight">
                   <div className="text-xs font-bold text-slate-900 dark:text-white">{displayName}</div>

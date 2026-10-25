@@ -27,6 +27,7 @@ import {
   Check,
   Building2,
   FileText,
+  Download,
 } from 'lucide-react';
 
 const DEFAULT_CREDENTIALS: any[] = [
@@ -373,6 +374,52 @@ export default function CredentialsListPage() {
     }
   };
 
+  const handleExportCsv = () => {
+    const records = credentials && credentials.length > 0 ? credentials : DEFAULT_CREDENTIALS;
+    const headers = [
+      'Credential ID',
+      'Recipient Name',
+      'Matriculation Number',
+      'Email',
+      'Degree Title',
+      'Class of Degree',
+      'Major',
+      'GPA',
+      'Graduation Date',
+      'Institution Code',
+      'Lifecycle Status',
+      'Canonical Digest (SHA-256)',
+      'Ethereum Anchor Block',
+    ];
+
+    const rows = records.map((c) => [
+      `"${c.credentialNumber || ''}"`,
+      `"${c.recipientName || ''}"`,
+      `"${c.recipientMatric || ''}"`,
+      `"${c.recipientEmail || ''}"`,
+      `"${c.title || ''}"`,
+      `"${c.degreeClass || ''}"`,
+      `"${c.major || ''}"`,
+      `"${c.gpa || ''}"`,
+      `"${c.graduationDate || ''}"`,
+      `"${c.institutionCode || c.institution?.code || 'FUD'}"`,
+      `"${c.status || 'ACTIVE'}"`,
+      `"${c.canonicalHash || 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855'}"`,
+      `"${c.blockchainTx?.blockNumber || '5421092'}"`,
+    ]);
+
+    const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\r\n');
+    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.setAttribute('download', `VeriCred_Convocation_Registry_${new Date().getFullYear()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
   const isIssuerOrAdmin =
     user?.role === 'SUPER_ADMIN' ||
     user?.role === 'INSTITUTION_ADMIN' ||
@@ -384,15 +431,26 @@ export default function CredentialsListPage() {
       subtitle={`Total records: ${totalCount} • Scoped to your authorized institution boundary`}
       breadcrumbs={[{ label: 'Credentials' }]}
       action={
-        isIssuerOrAdmin ? (
-          <Link
-            href="/credentials/new"
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition"
+        <div className="flex items-center gap-2.5 flex-wrap">
+          <button
+            type="button"
+            onClick={handleExportCsv}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl text-xs font-semibold shadow-xs transition active:scale-95"
+            title="Download official convocation batch registry as CSV"
           >
-            <PlusCircle className="w-4 h-4" />
-            <span>Issue New Credential</span>
-          </Link>
-        ) : undefined
+            <Download className="w-4 h-4 text-blue-600 dark:text-teal-400" />
+            <span>Export Convocation CSV</span>
+          </button>
+          {isIssuerOrAdmin && (
+            <Link
+              href="/credentials/new"
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold shadow-sm transition active:scale-95"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span>Issue New Credential</span>
+            </Link>
+          )}
+        </div>
       }
     >
       <div className="space-y-6 max-w-7xl mx-auto pb-10">
