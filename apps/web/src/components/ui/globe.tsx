@@ -55,19 +55,16 @@ const Globe: React.FC = () => {
             style={{ animation: 'ringRotate 34s linear infinite reverse' }}
           />
 
-          {/* Central 3D VeriCred Logo Emblem */}
+          {/* Central 3D VeriCred Logo Emblem - 100% Transparent Background */}
           <div
-            className="relative w-[180px] h-[180px] sm:w-[220px] sm:h-[220px] rounded-3xl p-3.5 bg-gradient-to-tr from-[#0B132B]/90 via-[#102A43]/90 to-[#1E3A8A]/90 shadow-[0_0_60px_rgba(37,99,235,0.4),0_0_25px_rgba(6,182,212,0.3)] border border-blue-400/40 flex items-center justify-center overflow-hidden backdrop-blur-2xl"
+            className="relative w-[190px] h-[190px] sm:w-[240px] sm:h-[240px] flex items-center justify-center bg-transparent pointer-events-none"
             style={{ animation: 'logoFloat 6s ease-in-out infinite' }}
           >
-            {/* Gloss reflection overlay */}
-            <div className="absolute inset-0 bg-gradient-to-b from-white/20 via-transparent to-black/50 pointer-events-none" />
-
-            {/* VeriCred Official 3D Brand Logo Asset */}
+            {/* VeriCred Official 3D Brand Logo Asset with Transparent Holographic Silhouette Glow */}
             <img
               src="/logo-icon.png"
               alt="VeriCred 3D Holographic Logo Emblem"
-              className="w-full h-full object-contain relative z-10 drop-shadow-[0_12px_28px_rgba(0,0,0,0.7)]"
+              className="w-full h-full object-contain relative z-10 drop-shadow-[0_0_35px_rgba(59,130,246,0.65)] drop-shadow-[0_0_65px_rgba(6,182,212,0.4)] drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]"
             />
           </div>
 
