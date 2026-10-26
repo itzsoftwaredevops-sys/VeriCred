@@ -33,6 +33,148 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+export const DEMO_ACCOUNTS: Record<string, UserProfile> = {
+  'registrar@fud.edu.ng': {
+    id: 'demo-issuer-fud',
+    email: 'registrar@fud.edu.ng',
+    firstName: 'FUD',
+    lastName: 'Registrar',
+    role: UserRole.ISSUER,
+    walletAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    institutionId: 'inst-fud',
+    institution: {
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    },
+  },
+  'admin@fud.edu.ng': {
+    id: 'demo-admin-fud',
+    email: 'admin@fud.edu.ng',
+    firstName: 'FUD',
+    lastName: 'Admin',
+    role: UserRole.INSTITUTION_ADMIN,
+    institutionId: 'inst-fud',
+    institution: {
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    },
+  },
+  'aminu.garba@fud.edu.ng': {
+    id: 'demo-student-fud',
+    email: 'aminu.garba@fud.edu.ng',
+    firstName: 'Aminu',
+    lastName: 'Garba',
+    role: UserRole.STUDENT,
+    matricNumber: 'FUD/2022/CSC/0104',
+    institutionId: 'inst-fud',
+    institution: {
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    },
+  },
+  'registrar@futa.edu.ng': {
+    id: 'demo-issuer-fud',
+    email: 'registrar@fud.edu.ng',
+    firstName: 'FUD',
+    lastName: 'Registrar',
+    role: UserRole.ISSUER,
+    walletAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    institutionId: 'inst-fud',
+    institution: {
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    },
+  },
+  'admin@futa.edu.ng': {
+    id: 'demo-admin-fud',
+    email: 'admin@fud.edu.ng',
+    firstName: 'FUD',
+    lastName: 'Admin',
+    role: UserRole.INSTITUTION_ADMIN,
+    institutionId: 'inst-fud',
+    institution: {
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    },
+  },
+  'chinedu@futa.edu.ng': {
+    id: 'demo-student-fud',
+    email: 'aminu.garba@fud.edu.ng',
+    firstName: 'Aminu',
+    lastName: 'Garba',
+    role: UserRole.STUDENT,
+    matricNumber: 'FUD/2022/CSC/0104',
+    institutionId: 'inst-fud',
+    institution: {
+      id: 'inst-fud',
+      name: 'Federal University Dutse',
+      code: 'FUD',
+      issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+    },
+  },
+  'admin@vericred.org': {
+    id: 'demo-superadmin',
+    email: 'admin@vericred.org',
+    firstName: 'System',
+    lastName: 'SuperAdmin',
+    role: UserRole.SUPER_ADMIN,
+  },
+  'exams@unilag.edu.ng': {
+    id: 'demo-issuer-unilag',
+    email: 'exams@unilag.edu.ng',
+    firstName: 'UNILAG',
+    lastName: 'ExamsOfficer',
+    role: UserRole.ISSUER,
+    walletAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+    institutionId: 'inst-unilag',
+    institution: {
+      id: 'inst-unilag',
+      name: 'University of Lagos',
+      code: 'UNILAG',
+      issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+    },
+  },
+  'admin@unilag.edu.ng': {
+    id: 'demo-admin-unilag',
+    email: 'admin@unilag.edu.ng',
+    firstName: 'UNILAG',
+    lastName: 'Admin',
+    role: UserRole.INSTITUTION_ADMIN,
+    institutionId: 'inst-unilag',
+    institution: {
+      id: 'inst-unilag',
+      name: 'University of Lagos',
+      code: 'UNILAG',
+      issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+    },
+  },
+  'amina@unilag.edu.ng': {
+    id: 'demo-student-unilag',
+    email: 'amina@unilag.edu.ng',
+    firstName: 'Amina',
+    lastName: 'Bello',
+    role: UserRole.STUDENT,
+    matricNumber: 'ECN/2020/2091',
+    institutionId: 'inst-unilag',
+    institution: {
+      id: 'inst-unilag',
+      name: 'University of Lagos',
+      code: 'UNILAG',
+      issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
+    },
+  },
+};
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -100,148 +242,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Check known seeded demo accounts
-      const DEMO_ACCOUNTS: Record<string, UserProfile> = {
-        'registrar@fud.edu.ng': {
-          id: 'demo-issuer-fud',
-          email: 'registrar@fud.edu.ng',
-          firstName: 'FUD',
-          lastName: 'Registrar',
-          role: UserRole.ISSUER,
-          walletAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          institutionId: 'inst-fud',
-          institution: {
-            id: 'inst-fud',
-            name: 'Federal University Dutse',
-            code: 'FUD',
-            issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          },
-        },
-        'admin@fud.edu.ng': {
-          id: 'demo-admin-fud',
-          email: 'admin@fud.edu.ng',
-          firstName: 'FUD',
-          lastName: 'Admin',
-          role: UserRole.INSTITUTION_ADMIN,
-          institutionId: 'inst-fud',
-          institution: {
-            id: 'inst-fud',
-            name: 'Federal University Dutse',
-            code: 'FUD',
-            issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          },
-        },
-        'aminu.garba@fud.edu.ng': {
-          id: 'demo-student-fud',
-          email: 'aminu.garba@fud.edu.ng',
-          firstName: 'Aminu',
-          lastName: 'Garba',
-          role: UserRole.STUDENT,
-          matricNumber: 'FUD/2022/CSC/0104',
-          institutionId: 'inst-fud',
-          institution: {
-            id: 'inst-fud',
-            name: 'Federal University Dutse',
-            code: 'FUD',
-            issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          },
-        },
-        // Legacy FUTA aliases supported for backward compatibility
-        'registrar@futa.edu.ng': {
-          id: 'demo-issuer-fud',
-          email: 'registrar@fud.edu.ng',
-          firstName: 'FUD',
-          lastName: 'Registrar',
-          role: UserRole.ISSUER,
-          walletAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          institutionId: 'inst-fud',
-          institution: {
-            id: 'inst-fud',
-            name: 'Federal University Dutse',
-            code: 'FUD',
-            issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          },
-        },
-        'admin@futa.edu.ng': {
-          id: 'demo-admin-fud',
-          email: 'admin@fud.edu.ng',
-          firstName: 'FUD',
-          lastName: 'Admin',
-          role: UserRole.INSTITUTION_ADMIN,
-          institutionId: 'inst-fud',
-          institution: {
-            id: 'inst-fud',
-            name: 'Federal University Dutse',
-            code: 'FUD',
-            issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          },
-        },
-        'chinedu@futa.edu.ng': {
-          id: 'demo-student-fud',
-          email: 'aminu.garba@fud.edu.ng',
-          firstName: 'Aminu',
-          lastName: 'Garba',
-          role: UserRole.STUDENT,
-          matricNumber: 'FUD/2022/CSC/0104',
-          institutionId: 'inst-fud',
-          institution: {
-            id: 'inst-fud',
-            name: 'Federal University Dutse',
-            code: 'FUD',
-            issuerAddress: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-          },
-        },
-        'admin@vericred.org': {
-          id: 'demo-superadmin',
-          email: 'admin@vericred.org',
-          firstName: 'System',
-          lastName: 'SuperAdmin',
-          role: UserRole.SUPER_ADMIN,
-        },
-        'exams@unilag.edu.ng': {
-          id: 'demo-issuer-unilag',
-          email: 'exams@unilag.edu.ng',
-          firstName: 'UNILAG',
-          lastName: 'ExamsOfficer',
-          role: UserRole.ISSUER,
-          walletAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
-          institutionId: 'inst-unilag',
-          institution: {
-            id: 'inst-unilag',
-            name: 'University of Lagos',
-            code: 'UNILAG',
-            issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
-          },
-        },
-        'admin@unilag.edu.ng': {
-          id: 'demo-admin-unilag',
-          email: 'admin@unilag.edu.ng',
-          firstName: 'UNILAG',
-          lastName: 'Admin',
-          role: UserRole.INSTITUTION_ADMIN,
-          institutionId: 'inst-unilag',
-          institution: {
-            id: 'inst-unilag',
-            name: 'University of Lagos',
-            code: 'UNILAG',
-            issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
-          },
-        },
-        'amina@unilag.edu.ng': {
-          id: 'demo-student-unilag',
-          email: 'amina@unilag.edu.ng',
-          firstName: 'Amina',
-          lastName: 'Bello',
-          role: UserRole.STUDENT,
-          matricNumber: 'ECN/2020/2091',
-          institutionId: 'inst-unilag',
-          institution: {
-            id: 'inst-unilag',
-            name: 'University of Lagos',
-            code: 'UNILAG',
-            issuerAddress: '0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC',
-          },
-        },
-      };
 
       if (DEMO_ACCOUNTS[normalizedEmail]) {
         const demoUser = DEMO_ACCOUNTS[normalizedEmail];
@@ -290,17 +290,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const loginWithGoogle = async (googleEmail?: string, googleName?: string) => {
     setIsLoading(true);
     const email = (googleEmail || 'student.google@vericred.ng').trim().toLowerCase();
-    const nameParts = (googleName || 'Google Student').trim().split(' ');
+    const nameParts = (googleName || 'Google User').trim().split(' ');
     const firstName = nameParts[0] || 'Google';
-    const lastName = nameParts.slice(1).join(' ') || 'User';
+    const lastName = nameParts.slice(1).join(' ') || '';
+
+    // Check if email matches seeded demo accounts
+    if (DEMO_ACCOUNTS[email]) {
+      const demoUser = DEMO_ACCOUNTS[email];
+      const matchedProfile: UserProfile = {
+        ...demoUser,
+        firstName: googleName ? firstName : demoUser.firstName,
+        lastName: googleName && lastName ? lastName : demoUser.lastName,
+      };
+      localStorage.setItem('vericred_access_token', 'google-oauth-token-' + Date.now());
+      localStorage.setItem('vericred_user', JSON.stringify(matchedProfile));
+      setUser(matchedProfile);
+      setIsLoading(false);
+      return;
+    }
+
+    // Infer role dynamically from email pattern
+    let userRole = UserRole.STUDENT;
+    if (email.includes('superadmin') || email === 'admin@vericred.org') {
+      userRole = UserRole.SUPER_ADMIN;
+    } else if (email.includes('admin') || email.includes('director')) {
+      userRole = UserRole.INSTITUTION_ADMIN;
+    } else if (email.includes('registrar') || email.includes('issuer') || email.includes('exams')) {
+      userRole = UserRole.ISSUER;
+    }
 
     const googleProfile: UserProfile = {
       id: 'google-' + Date.now(),
       email,
       firstName,
       lastName,
-      role: UserRole.STUDENT,
-      matricNumber: 'FUD/' + new Date().getFullYear() + '/CSC/' + Math.floor(1000 + Math.random() * 9000),
+      role: userRole,
+      matricNumber: userRole === UserRole.STUDENT ? 'FUD/' + new Date().getFullYear() + '/CSC/' + Math.floor(1000 + Math.random() * 9000) : null,
       institutionId: 'inst-fud',
       institution: {
         id: 'inst-fud',

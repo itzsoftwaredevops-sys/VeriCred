@@ -14,7 +14,6 @@ import {
   Mail,
   ArrowRight,
   AlertCircle,
-  Sparkles,
 } from 'lucide-react';
 
 export default function LoginPage() {
@@ -50,12 +49,6 @@ export default function LoginPage() {
     } finally {
       setIsSubmitting(false);
     }
-  };
-
-  const handleQuickLogin = (demoEmail: string) => {
-    setEmail(demoEmail);
-    setPassword('Password123!');
-    setError(null);
   };
 
   return (
@@ -109,7 +102,6 @@ export default function LoginPage() {
                   <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     Password
                   </label>
-                  <span className="text-[11px] text-slate-400 dark:text-slate-500 font-mono">Demo: Password123!</span>
                 </div>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -158,49 +150,10 @@ export default function LoginPage() {
               </Link>
             </div>
 
-            {/* Institutional Role Presets Quick Fill */}
-            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800">
-              <div className="flex items-center space-x-1.5 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-2">
-                <Sparkles className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-                <span>Institutional Role Presets (1-Click Fill)</span>
-              </div>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('registrar@fud.edu.ng')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 active:scale-[0.98] border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 transition"
-                >
-                  <div className="font-semibold text-slate-900 dark:text-white">FUD Registrar</div>
-                  <div className="text-[10px] text-blue-600 dark:text-blue-400 font-mono">Role: ISSUER</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('admin@fud.edu.ng')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-blue-50/60 dark:hover:bg-blue-950/40 active:scale-[0.98] border border-slate-200 dark:border-slate-700 hover:border-blue-300 dark:hover:border-blue-500 transition"
-                >
-                  <div className="font-semibold text-slate-900 dark:text-white">FUD Admin</div>
-                  <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-mono">Role: INST_ADMIN</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('aminu.garba@fud.edu.ng')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-emerald-50/60 dark:hover:bg-emerald-950/40 active:scale-[0.98] border border-slate-200 dark:border-slate-700 hover:border-emerald-300 dark:hover:border-emerald-500 transition"
-                >
-                  <div className="font-semibold text-slate-900 dark:text-white">Aminu Garba</div>
-                  <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">Role: STUDENT</div>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('admin@vericred.org')}
-                  className="p-2.5 text-left rounded-xl bg-slate-50 dark:bg-slate-900/90 hover:bg-purple-50/60 dark:hover:bg-purple-950/40 active:scale-[0.98] border border-slate-200 dark:border-slate-700 hover:border-purple-300 dark:hover:border-purple-500 transition"
-                >
-                  <div className="font-semibold text-slate-900 dark:text-white">Super Admin</div>
-                  <div className="text-[10px] text-purple-600 dark:text-purple-400 font-mono">Role: SUPER_ADMIN</div>
-                </button>
-              </div>
+            {/* Security Compliance Notice */}
+            <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-center space-x-2 text-[11px] text-slate-400 dark:text-slate-500">
+              <Lock className="w-3.5 h-3.5 text-slate-400 dark:text-slate-500 flex-shrink-0" />
+              <span>TLS 1.3 End-to-End Encrypted Session &middot; Zero-Trust Audit Logging</span>
             </div>
           </div>
         </div>
