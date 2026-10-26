@@ -226,19 +226,19 @@ export default function DashboardPage() {
         {/* 2. STAT METRIC CARDS */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
           {/* Stat 1: Total Credentials */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center text-blue-600">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-100 dark:border-blue-900 flex items-center justify-center text-blue-600 dark:text-blue-400">
                 <FileText className="w-5 h-5" />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
                 <TrendingUp className="w-3 h-3" />
                 +12% this month
               </span>
             </div>
             <div>
-              <div className="text-xs font-medium text-slate-500">Total Anchored Credentials</div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">1,248</div>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Anchored Credentials</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">1,248</div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -254,19 +254,19 @@ export default function DashboardPage() {
           </div>
 
           {/* Stat 2: Active */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-emerald-600">
+              <div className="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-100 dark:border-emerald-900 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-0.5 rounded-md border border-emerald-200 dark:border-emerald-800/60">
                 <TrendingUp className="w-3 h-3" />
                 95.0% verified
               </span>
             </div>
             <div>
-              <div className="text-xs font-medium text-slate-500">Active &amp; Valid Credentials</div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">1,186</div>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Active &amp; Valid Credentials</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">1,186</div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -282,18 +282,18 @@ export default function DashboardPage() {
           </div>
 
           {/* Stat 3: Suspended */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-50 border border-amber-100 flex items-center justify-center text-amber-600">
+              <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-100 dark:border-amber-900 flex items-center justify-center text-amber-600 dark:text-amber-400">
                 <AlertTriangle className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
                 Requires review
               </span>
             </div>
             <div>
-              <div className="text-xs font-medium text-slate-500">Temporarily Suspended</div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">24</div>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Temporarily Suspended</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">24</div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -309,18 +309,18 @@ export default function DashboardPage() {
           </div>
 
           {/* Stat 4: Revoked */}
-          <div className="p-5 rounded-2xl bg-white border border-slate-200 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
+          <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle hover:shadow-elevated transition-shadow flex flex-col justify-between">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
+              <div className="w-10 h-10 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-100 dark:border-rose-900 flex items-center justify-center text-rose-600 dark:text-rose-400">
                 <XCircle className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-medium text-slate-500 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200">
+              <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700">
                 Zero tampering
               </span>
             </div>
             <div>
-              <div className="text-xs font-medium text-slate-500">Revoked / Disqualified</div>
-              <div className="text-2xl font-extrabold text-slate-900 mt-1">12</div>
+              <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Revoked / Disqualified</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">12</div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -339,24 +339,24 @@ export default function DashboardPage() {
         {/* 3. CHARTS ROW */}
         <div className="grid lg:grid-cols-12 gap-6 items-stretch">
           {/* Line Chart: Issuance & Verification Activity (8 cols) */}
-          <div className="lg:col-span-8 p-6 rounded-2xl bg-white border border-slate-200 shadow-subtle flex flex-col justify-between">
+          <div className="lg:col-span-8 p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle flex flex-col justify-between">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-6">
               <div>
-                <h3 className="text-base font-bold text-slate-900">Credential Issuance Trend</h3>
-                <p className="text-xs text-slate-500 mt-0.5">30-day cryptographic anchoring volume across verified universities</p>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Credential Issuance Trend</h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">30-day cryptographic anchoring volume across verified universities</p>
               </div>
-              <div className="inline-flex rounded-lg bg-slate-100 p-0.5 border border-slate-200 text-xs font-semibold">
+              <div className="inline-flex rounded-lg bg-slate-100 dark:bg-slate-800 p-0.5 border border-slate-200 dark:border-slate-700 text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => setTimeRange('30d')}
-                  className={`px-3 py-1.5 rounded-md transition ${timeRange === '30d' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                  className={`px-3 py-1.5 rounded-md transition ${timeRange === '30d' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`}
                 >
                   Last 30 Days
                 </button>
                 <button
                   type="button"
                   onClick={() => setTimeRange('7d')}
-                  className={`px-3 py-1.5 rounded-md transition ${timeRange === '7d' ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500 hover:text-slate-800'}`}
+                  className={`px-3 py-1.5 rounded-md transition ${timeRange === '7d' ? 'bg-white dark:bg-slate-700 text-slate-900 dark:text-white shadow-sm' : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'}`}
                 >
                   Last 7 Days
                 </button>
@@ -656,14 +656,14 @@ export default function DashboardPage() {
         </div>
 
         {/* 4. RECENT CREDENTIALS TABLE SECTION */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-subtle overflow-hidden">
-          <div className="p-5 sm:p-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle overflow-hidden">
+          <div className="p-5 sm:p-6 border-b border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <FileText className="w-5 h-5 text-blue-600" />
-                <h3 className="text-base font-bold text-slate-900">Recently Registered Credentials</h3>
+                <FileText className="w-5 h-5 text-blue-600 dark:text-teal-400" />
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">Recently Registered Credentials</h3>
               </div>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
                 Latest degrees, diplomas, and certifications anchored into the VeriCred ledger.
               </p>
             </div>
@@ -671,7 +671,7 @@ export default function DashboardPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/credentials"
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 bg-slate-100 hover:bg-slate-200 transition"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition"
               >
                 <span>View Full Registry</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -681,7 +681,7 @@ export default function DashboardPage() {
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200">
+              <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200 dark:border-slate-800">
                 <tr>
                   <th className="py-3.5 px-5">Credential Number</th>
                   <th className="py-3.5 px-5">Recipient</th>
@@ -691,41 +691,41 @@ export default function DashboardPage() {
                   <th className="py-3.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
+              <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                 {credentials.map((cred) => (
-                  <tr key={cred.id} className="hover:bg-slate-50/70 transition-colors">
+                  <tr key={cred.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition-colors">
                     <td className="py-3.5 px-5">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-semibold text-blue-600">
+                        <span className="font-mono font-semibold text-blue-600 dark:text-teal-400">
                           {cred.credentialNumber}
                         </span>
                         <button
                           type="button"
                           onClick={() => handleCopy(cred.credentialNumber, cred.id)}
-                          className="text-slate-400 hover:text-slate-600 transition"
+                          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition"
                           title="Copy Credential ID"
                         >
                           {copiedId === cred.id ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
+                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                           ) : (
                             <Copy className="w-3.5 h-3.5" />
                           )}
                         </button>
                       </div>
                     </td>
-                    <td className="py-3.5 px-5 font-medium text-slate-900">
+                    <td className="py-3.5 px-5 font-medium text-slate-900 dark:text-white">
                       <div>{cred.recipientName}</div>
                       {cred.degree && (
-                        <div className="text-[11px] text-slate-500 font-normal">{cred.degree}</div>
+                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">{cred.degree}</div>
                       )}
                     </td>
-                    <td className="py-3.5 px-5 text-slate-600">
-                      {cred.institution || 'Federal University of Technology Akure'}
+                    <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300">
+                      {cred.institution || 'Federal University Dutse'}
                     </td>
                     <td className="py-3.5 px-5">
                       {getStatusBadge(cred.status)}
                     </td>
-                    <td className="py-3.5 px-5 text-slate-500 font-mono text-[11px]">
+                    <td className="py-3.5 px-5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
                       {cred.issuedDate || '2026-10-15'}
                     </td>
                     <td className="py-3.5 px-5 text-right">
@@ -733,7 +733,7 @@ export default function DashboardPage() {
                         <button
                           type="button"
                           onClick={() => handleViewQr(cred.id)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 transition"
+                          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-teal-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition"
                           title="Generate QR Code"
                         >
                           <QrCode className="w-4 h-4" />

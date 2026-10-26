@@ -481,7 +481,7 @@ export default function CredentialsListPage() {
         )}
 
         {/* SEARCH & FILTER CONTROLS */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-4 sm:p-5 shadow-subtle">
+        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-subtle">
           <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
             <div className="relative flex-1">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3.5" />
@@ -490,7 +490,7 @@ export default function CredentialsListPage() {
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 placeholder="Search by student name, matriculation number, or certificate ID..."
-                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-900 placeholder-slate-400 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
+                className="w-full pl-10 pr-4 py-2.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
               />
             </div>
 
@@ -501,7 +501,7 @@ export default function CredentialsListPage() {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="py-2.5 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-xs font-medium text-slate-700 focus:bg-white focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
+                className="py-2.5 px-3.5 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-700 dark:text-slate-300 focus:bg-white dark:focus:bg-slate-900 focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:outline-none transition"
               >
                 <option value="">All Lifecycle States</option>
                 <option value="ACTIVE">Active (Valid)</option>
@@ -512,7 +512,7 @@ export default function CredentialsListPage() {
 
               <button
                 type="submit"
-                className="py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-800 rounded-xl text-xs font-semibold transition"
+                className="py-2.5 px-4 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-xl text-xs font-semibold transition"
               >
                 Filter
               </button>
@@ -521,21 +521,21 @@ export default function CredentialsListPage() {
         </div>
 
         {/* CREDENTIALS TABLE CARD */}
-        <div className="bg-white border border-slate-200 rounded-2xl shadow-subtle overflow-hidden">
+        <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-subtle overflow-hidden">
           {isLoading ? (
             <div className="py-20 text-center text-slate-400 text-xs flex flex-col items-center">
-              <RotateCw className="w-6 h-6 animate-spin text-blue-600 mb-2" />
+              <RotateCw className="w-6 h-6 animate-spin text-blue-600 dark:text-teal-400 mb-2" />
               <span>Querying blockchain records and database...</span>
             </div>
           ) : credentials.length === 0 ? (
             <div className="py-20 text-center px-4">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+              <div className="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto mb-3">
                 <Award className="w-6 h-6" />
               </div>
-              <h4 className="text-sm font-semibold text-slate-800 mb-1">
+              <h4 className="text-sm font-semibold text-slate-800 dark:text-white mb-1">
                 No matching credentials found
               </h4>
-              <p className="text-xs text-slate-500 max-w-sm mx-auto mb-4">
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto mb-4">
                 Try adjusting your search criteria or resetting the lifecycle filter.
               </p>
               <button
@@ -544,7 +544,7 @@ export default function CredentialsListPage() {
                   setSearchTerm('');
                   setStatusFilter('');
                 }}
-                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold transition"
+                className="px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-semibold transition"
               >
                 Reset Filters
               </button>
@@ -552,7 +552,7 @@ export default function CredentialsListPage() {
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 text-slate-600 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200">
+                <thead className="bg-slate-50 dark:bg-slate-900/80 text-slate-600 dark:text-slate-400 uppercase tracking-wider text-[11px] font-semibold border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="py-3.5 px-5">Certificate &amp; Title</th>
                     <th className="py-3.5 px-5">Graduate / Matric</th>
@@ -562,31 +562,31 @@ export default function CredentialsListPage() {
                     <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100">
+                <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {credentials.map((cred) => (
                     <tr
                       key={cred.id}
-                      className="hover:bg-slate-50/80 transition-colors"
+                      className="hover:bg-slate-50/80 dark:hover:bg-slate-850/50 transition-colors"
                     >
                       <td className="py-4 px-5">
                         <Link
                           href={`/credentials/${cred.id}`}
-                          className="font-bold text-slate-900 hover:text-blue-600 block text-xs transition"
+                          className="font-bold text-slate-900 dark:text-white hover:text-blue-600 dark:hover:text-teal-400 block text-xs transition"
                         >
                           {cred.title}
                         </Link>
                         <div className="flex items-center gap-2 mt-1">
-                          <span className="font-mono text-[11px] text-blue-600 font-semibold">
+                          <span className="font-mono text-[11px] text-blue-600 dark:text-teal-400 font-semibold">
                             {cred.credentialNumber}
                           </span>
                           <button
                             type="button"
                             onClick={() => handleCopy(cred.credentialNumber, cred.id)}
-                            className="text-slate-400 hover:text-slate-600 transition"
+                            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition"
                             title="Copy Credential ID"
                           >
                             {copiedId === cred.id ? (
-                              <Check className="w-3.5 h-3.5 text-emerald-600" />
+                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                             ) : (
                               <Copy className="w-3.5 h-3.5" />
                             )}
@@ -594,10 +594,10 @@ export default function CredentialsListPage() {
                         </div>
                       </td>
                       <td className="py-4 px-5">
-                        <div className="font-semibold text-slate-900">
+                        <div className="font-semibold text-slate-900 dark:text-white">
                           {cred.recipientName}
                         </div>
-                        <span className="font-mono text-[11px] text-slate-500">
+                        <span className="font-mono text-[11px] text-slate-500 dark:text-slate-400">
                           {cred.recipientMatric || 'N/A'}
                         </span>
                       </td>

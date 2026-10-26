@@ -207,7 +207,7 @@ export default function AboutPage() {
           </h2>
 
           <p className="text-sm text-slate-600 dark:text-slate-400 max-w-2xl mx-auto leading-relaxed">
-            VeriCred was engineered by <strong>Abdulganiyyu Mustapha Muhammad</strong> as an advanced Technical Defense MVP and Final Year Project (FYP) architecture under the Department of Software Engineering. Tested across 100 passing automated unit/integration tests and verified on Ethereum Sepolia.
+            VeriCred was architected and engineered by <strong>Abdulganiyyu Mustapha Muhammad</strong> as an institutional-grade decentralized academic qualification protocol under advanced Software Engineering principles. Designed for federated university consortia, verified across comprehensive cryptographic test suites, and anchored to the Ethereum Sepolia network.
           </p>
 
           <div className="pt-3 flex flex-wrap items-center justify-center gap-6 text-xs text-slate-600 dark:text-slate-400 font-medium">
