@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { PublicHeader } from '../../components/public-header';
 import { PublicFooter } from '../../components/public-footer';
 import { ApiPlayground } from '../../components/api-playground';
+import { soundFx } from '../../lib/sound-fx';
 import {
   Home,
   Rocket,
@@ -29,313 +30,436 @@ import {
   Check,
   ArrowRight,
   Zap,
+  PanelLeftClose,
+  PanelLeftOpen,
+  ChevronDown,
+  ChevronUp,
+  Search,
+  Sparkles,
+  ExternalLink,
+  GraduationCap,
+  Award,
+  Globe2,
 } from 'lucide-react';
+
+type AudienceFilter = 'all' | 'university' | 'employer' | 'student' | 'developer';
 
 export default function DocsPage() {
   const [activeNav, setActiveNav] = useState('getting-started');
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isTocCollapsed, setIsTocCollapsed] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [audienceFilter, setAudienceFilter] = useState<AudienceFilter>('all');
   const [activeTab, setActiveTab] = useState<'prerequisites' | 'installation' | 'env' | 'running'>('prerequisites');
-  const [copied, setCopied] = useState(false);
+  const [copiedCode, setCopiedCode] = useState<string | null>(null);
 
-  const handleCopy = (code: string) => {
+  // Keyboard shortcut listener: Cmd+B or Ctrl+B to toggle sidebar on desktop
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        soundFx.playClick();
+        setIsSidebarCollapsed((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  const handleCopy = (code: string, id: string) => {
     navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+    setCopiedCode(id);
+    soundFx.playSuccess();
+    setTimeout(() => setCopiedCode(null), 2000);
   };
 
-  const codeSnippet = `git clone https://github.com/itzsoftwaredevops-sys/VeriCred.git\ncd VeriCred\nnpm install\nnpm run build`;
+  const navItems = [
+    // Group 1: Quick Start & Foundations
+    { id: 'getting-started', label: 'Platform Overview', icon: Home, audience: ['all', 'university', 'student', 'employer'] },
+    { id: 'quick-start', label: 'Quick Start Walkthrough', icon: Rocket, audience: ['all', 'university', 'developer'] },
+    { id: 'architecture', label: 'Cryptographic Protocol', icon: ShieldCheck, audience: ['all', 'developer'] },
+    
+    // Group 2: Approachable User Role Guides
+    { id: 'university-guide', label: 'University Registrar Guide', icon: Building2, audience: ['all', 'university'] },
+    { id: 'verifier-guide', label: 'Employer & Embassy Verification', icon: Award, audience: ['all', 'employer'] },
+    { id: 'student-guide', label: 'Student Credential Ownership', icon: GraduationCap, audience: ['all', 'student'] },
+
+    // Group 3: Technical & Integration
+    { id: 'api-reference', label: 'REST API & Webhooks', icon: Code2, audience: ['all', 'developer'] },
+    { id: 'smart-contracts', label: 'Ethereum Sepolia Contract', icon: Boxes, audience: ['all', 'developer'] },
+    { id: 'sis-integration', label: 'Student Portal (SIS) Sync', icon: Database, audience: ['all', 'university', 'developer'] },
+
+    // Group 4: Compliance & Support
+    { id: 'data-privacy', label: 'UNESCO & NDPR Privacy', icon: Lock, audience: ['all', 'university', 'employer'] },
+    { id: 'troubleshooting', label: 'Troubleshooting & FAQ', icon: HelpCircle, audience: ['all', 'university', 'student', 'employer'] },
+  ];
+
+  const filteredNav = navItems.filter((item) => {
+    const matchesAudience = audienceFilter === 'all' || item.audience.includes(audienceFilter);
+    const matchesSearch = item.label.toLowerCase().includes(searchQuery.toLowerCase());
+    return matchesAudience && matchesSearch;
+  });
+
+  const curlVerification = `curl -X POST https://api.vericred.org/v1/credentials/verify \\
+  -H "Content-Type: application/json" \\
+  -d '{"credentialNumber": "VC-2026-FUD-001042"}'`;
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100">
+    <div className="min-h-screen flex flex-col bg-[#F8FAFC] dark:bg-[#0B0F17] text-slate-900 dark:text-slate-100 transition-colors duration-200">
       <PublicHeader showSearch={true} />
 
-      <div className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12 max-w-7xl">
+      <div className="flex-1 container mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-10 max-w-7xl">
+        {/* Top Control Bar: Audience Filter + Desktop Collapse Button */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8 pb-5 border-b border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-2.5">
+            {/* Desktop Collapse / Expand Sidebar Button */}
+            <button
+              type="button"
+              onClick={() => {
+                soundFx.playClick();
+                setIsSidebarCollapsed(!isSidebarCollapsed);
+              }}
+              className="hidden lg:inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 hover:text-blue-600 dark:hover:text-blue-400 hover:border-blue-300 dark:hover:border-blue-700 shadow-sm transition active:scale-95"
+              title={isSidebarCollapsed ? 'Expand sidebar (Ctrl+B / ⌘B)' : 'Collapse sidebar (Ctrl+B / ⌘B)'}
+            >
+              {isSidebarCollapsed ? (
+                <>
+                  <PanelLeftOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <span>Show Sidebar</span>
+                  <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">⌘B</kbd>
+                </>
+              ) : (
+                <>
+                  <PanelLeftClose className="w-4 h-4 text-slate-400" />
+                  <span>Collapse Sidebar</span>
+                  <kbd className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">⌘B</kbd>
+                </>
+              )}
+            </button>
+
+            <span className="hidden lg:inline-block w-[1px] h-4 bg-slate-200 dark:bg-slate-800" />
+
+            {/* Audience Segment Switcher */}
+            <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-900 rounded-xl text-xs font-semibold overflow-x-auto max-w-full">
+              {[
+                { id: 'all', label: 'All Guides' },
+                { id: 'university', label: 'Universities' },
+                { id: 'employer', label: 'Employers & Embassies' },
+                { id: 'student', label: 'Graduates' },
+                { id: 'developer', label: 'Developers & API' },
+              ].map((tab) => (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    soundFx.playClick();
+                    setAudienceFilter(tab.id as AudienceFilter);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg whitespace-nowrap transition ${
+                    audienceFilter === tab.id
+                      ? 'bg-white dark:bg-[#0F172A] text-blue-600 dark:text-blue-400 shadow-sm font-bold'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Quick Search */}
+          <div className="relative w-full sm:w-64">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+            <input
+              type="text"
+              placeholder="Search guides, endpoints..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-8 pr-3 py-1.5 bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-blue-500 transition shadow-sm"
+            />
+          </div>
+        </div>
+
+        {/* 3-Column or 2-Column Responsive Layout */}
         <div className="grid lg:grid-cols-12 gap-8 items-start">
-          {/* LEFT COLUMN: SIDEBAR NAVIGATION */}
-          <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2">
-            {/* Group 1: Documentation */}
-            <div>
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 px-3">
-                Documentation
+          {/* LEFT COLUMN: COLLAPSIBLE SIDEBAR NAVIGATION */}
+          {!isSidebarCollapsed && (
+            <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2 animate-fadeIn">
+              <div className="flex items-center justify-between px-3 mb-1">
+                <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                  Documentation Hub
+                </span>
+                <button
+                  onClick={() => setIsSidebarCollapsed(true)}
+                  className="hidden lg:block text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition p-1 rounded-lg"
+                  title="Collapse sidebar"
+                >
+                  <PanelLeftClose className="w-3.5 h-3.5" />
+                </button>
               </div>
+
               <div className="space-y-1">
-                <button
-                  onClick={() => setActiveNav('getting-started')}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                    activeNav === 'getting-started'
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <Home className="w-4 h-4" />
-                  <span>Getting Started</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveNav('quick-start')}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                    activeNav === 'quick-start'
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <Rocket className="w-4 h-4" />
-                  <span>Quick Start</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveNav('installation')}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                    activeNav === 'installation'
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <Download className="w-4 h-4" />
-                  <span>Installation</span>
-                </button>
-
-                <button
-                  onClick={() => setActiveNav('configuration')}
-                  className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                    activeNav === 'configuration'
-                      ? 'bg-blue-600 text-white shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                  }`}
-                >
-                  <Settings className="w-4 h-4" />
-                  <span>Configuration</span>
-                </button>
-              </div>
-            </div>
-
-            {/* Group 2: User Guides */}
-            <div>
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 px-3">
-                User Guides
-              </div>
-              <div className="space-y-1">
-                {[
-                  { id: 'auth', label: 'Authentication & Roles', icon: Lock },
-                  { id: 'cred-mgmt', label: 'Credential Lifecycle', icon: FileText },
-                  { id: 'institutions', label: 'University Registry', icon: Building2 },
-                  { id: 'users', label: 'Access Control (RBAC)', icon: Users },
-                  { id: 'verification', label: '4-Point Verification', icon: ShieldCheck },
-                  { id: 'audit', label: 'Forensic Audit Logs', icon: Clock },
-                ].map((item) => {
+                {filteredNav.map((item) => {
                   const Icon = item.icon;
+                  const isActive = activeNav === item.id;
                   return (
                     <button
                       key={item.id}
-                      onClick={() => setActiveNav(item.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                        activeNav === item.id
-                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-bold border border-blue-200 dark:border-blue-900/60'
+                      onClick={() => {
+                        soundFx.playClick();
+                        setActiveNav(item.id);
+                      }}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-semibold transition ${
+                        isActive
+                          ? 'bg-blue-600 text-white shadow-sm'
                           : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
                       }`}
                     >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
+                      <Icon className="w-4 h-4 flex-shrink-0" />
+                      <span className="truncate">{item.label}</span>
                     </button>
                   );
                 })}
               </div>
-            </div>
 
-            {/* Group 3: Developer Resources */}
-            <div>
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 px-3">
-                Developer Resources
+              {/* Sepolia Smart Contract Quick Reference Card */}
+              <div className="p-3.5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                  <span className="flex items-center gap-1.5">
+                    <Boxes className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
+                    <span>Sepolia Contract</span>
+                  </span>
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                </div>
+                <div className="text-[10px] font-mono text-slate-700 dark:text-slate-300 break-all bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
+                  0x0165878A594ca255338adfa4d48449f69242Eb8F
+                </div>
+                <a
+                  href="https://sepolia.etherscan.io/address/0x0165878A594ca255338adfa4d48449f69242Eb8F"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-[10px] text-blue-600 dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1 pt-0.5"
+                >
+                  <span>View Contract on Etherscan</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
               </div>
-              <div className="space-y-1">
-                {[
-                  { id: 'api-ref', label: 'REST API Reference', icon: Code2 },
-                  { id: 'smart-contracts', label: 'Sepolia Smart Contracts', icon: Boxes },
-                  { id: 'database-schema', label: 'Prisma Schema Models', icon: Database },
-                  { id: 'code-examples', label: 'Verification SDK', icon: FileCode },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveNav(item.id)}
-                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium transition ${
-                        activeNav === item.id
-                          ? 'bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-400 font-bold border border-blue-200 dark:border-blue-900/60'
-                          : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-                      }`}
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+            </aside>
+          )}
 
-            {/* Group 4: Additional */}
-            <div>
-              <div className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-2.5 px-3">
-                Support &amp; Community
-              </div>
-              <div className="space-y-1">
-                {[
-                  { id: 'troubleshooting', label: 'Troubleshooting Guide', icon: HelpCircle },
-                  { id: 'faq', label: 'Platform FAQ', icon: MessageSquare },
-                  { id: 'changelog', label: 'Version Changelog', icon: History },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.id}
-                      onClick={() => setActiveNav(item.id)}
-                      className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60 transition"
-                    >
-                      <Icon className="w-4 h-4" />
-                      <span>{item.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          </aside>
-
-          {/* MIDDLE COLUMN: MAIN DOCUMENTATION CONTENT */}
-          <main className="lg:col-span-6 space-y-10">
+          {/* MAIN DOCUMENTATION CONTENT */}
+          <main
+            className={`${
+              isSidebarCollapsed
+                ? isTocCollapsed
+                  ? 'lg:col-span-12 max-w-4xl mx-auto'
+                  : 'lg:col-span-9'
+                : isTocCollapsed
+                ? 'lg:col-span-9'
+                : 'lg:col-span-6'
+            } space-y-10 transition-all duration-200`}
+          >
             {/* Header Badge & Title */}
             <div>
-              <div className="inline-block px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-900/60 text-blue-700 dark:text-blue-400 text-xs font-semibold mb-3">
-                Documentation &bull; v1.0.0
+              <div className="flex items-center gap-2 mb-3">
+                <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-blue-700 dark:text-blue-400 text-xs font-bold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Approachable Documentation Hub</span>
+                </span>
+                <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">v1.0.0 · Production Ready</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-tight">
-                VeriCred Architecture &amp; Developer Guides
+                VeriCred Guides &amp; Integration Specs
               </h1>
 
               <p className="mt-3 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                VeriCred is a decentralized academic credential verification infrastructure that leverages Ethereum smart contracts, RFC 8785 deterministic canonicalization, and zero-PII proofs to make academic credentials permanently tamper-evident and immediately verifiable.
+                Everything you need to understand, issue, verify, and integrate tamper-proof academic credentials anchored on the Ethereum blockchain. Designed for university administrators, employers, graduates, and engineers.
               </p>
             </div>
 
-            {/* 4 Feature Highlight Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2.5">
-                  <ShieldCheck className="w-4 h-4" />
+            {/* Approachable Guide Cards */}
+            <div className="grid sm:grid-cols-3 gap-4">
+              <div
+                onClick={() => setActiveNav('university-guide')}
+                className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 hover:border-blue-300 dark:hover:border-blue-600 shadow-sm transition cursor-pointer group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-2.5">
+                  <Building2 className="w-5 h-5" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Secure</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                  Cryptographic hashing &amp; consensus integrity
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-1 group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
+                  For Universities
                 </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-2.5">
-                  <Zap className="w-4 h-4" />
-                </div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Decentralized</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                  Immutable records on Ethereum Sepolia
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Batch issue degrees via CSV, sponsor gas via relayer, and manage faculty registries.
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-600 dark:text-teal-400 flex items-center justify-center mb-2.5">
-                  <Users className="w-4 h-4" />
+              <div
+                onClick={() => setActiveNav('verifier-guide')}
+                className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 hover:border-emerald-300 dark:hover:border-emerald-600 shadow-sm transition cursor-pointer group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2.5">
+                  <ShieldCheck className="w-5 h-5" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Transparent</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                  Openly verifiable by employers anywhere
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-1 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition">
+                  For Verifiers &amp; Embassies
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Verify certificates in 3 seconds via QR code, dropzone, or direct hash inspector.
                 </div>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
-                <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-950/50 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-2.5">
-                  <Lock className="w-4 h-4" />
+              <div
+                onClick={() => setActiveNav('student-guide')}
+                className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 hover:border-indigo-300 dark:hover:border-indigo-600 shadow-sm transition cursor-pointer group"
+              >
+                <div className="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-2.5">
+                  <GraduationCap className="w-5 h-5" />
                 </div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white mb-0.5">Zero PII</div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-tight">
-                  Full GDPR &amp; NDPR privacy compliance
+                <div className="text-xs font-bold text-slate-900 dark:text-white mb-1 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                  For Graduates
+                </div>
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed">
+                  Own your degree permanently, download W3C JSON-LD, and share verified proof links.
                 </div>
               </div>
             </div>
 
-            {/* Interactive API Gateway Sandbox */}
-            <ApiPlayground />
-
-            {/* SECTION 1: QUICK START */}
-            <div id="quick-start" className="space-y-4">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">1. Quick Start</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Get up and running with VeriCred in a few steps. Follow this guide to set up your local development environment or explore the live testnet application.
+            {/* SECTION 1: UNIVERSITY REGISTRAR GUIDE */}
+            <div id="university-guide" className="space-y-4 pt-2">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  University Registrar &amp; Issuance Walkthrough
+                </h2>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Learn how university registrars issue tamper-proof diplomas with zero Ethereum gas costs using VeriCred&apos;s sponsored ERC-2771 meta-transaction relayer.
               </p>
 
-              {/* Quick Start Tabs */}
-              <div className="flex flex-wrap gap-2 pt-1">
-                {[
-                  { id: 'prerequisites', label: 'Prerequisites' },
-                  { id: 'installation', label: 'Installation' },
-                  { id: 'env', label: 'Environment Setup' },
-                  { id: 'running', label: 'Running the App' },
-                ].map((t) => (
-                  <button
-                    key={t.id}
-                    onClick={() => setActiveTab(t.id as any)}
-                    className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition ${
-                      activeTab === t.id
-                        ? 'bg-blue-600 text-white shadow-sm'
-                        : 'bg-white dark:bg-[#0F172A] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-                    }`}
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-xs">
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-1">Step 1</span>
+                    <strong className="block text-slate-900 dark:text-white mb-1">Enroll Registry</strong>
+                    <span className="text-slate-500 dark:text-slate-400">Institutional admins assign issuer roles to accredited registrar officers.</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-1">Step 2</span>
+                    <strong className="block text-slate-900 dark:text-white mb-1">Batch CSV Upload</strong>
+                    <span className="text-slate-500 dark:text-slate-400">Import graduation lists with matric numbers, CGPA, degree title, and recipient email.</span>
+                  </div>
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+                    <span className="text-[10px] font-bold text-blue-600 dark:text-blue-400 uppercase tracking-wider block mb-1">Step 3</span>
+                    <strong className="block text-slate-900 dark:text-white mb-1">Sponsored Relayer</strong>
+                    <span className="text-slate-500 dark:text-slate-400">Credentials commit to Sepolia automatically with zero gas fees charged to university staff.</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between p-3 rounded-xl bg-blue-50/60 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-blue-900 dark:text-blue-300">
+                  <span className="text-xs">Ready to try credential issuance in our sandbox?</span>
+                  <Link
+                    href="/credentials/new"
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-bold hover:bg-blue-700 transition"
                   >
-                    {t.label}
-                  </button>
-                ))}
-              </div>
-
-              {/* System Requirements Card */}
-              <div className="p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle space-y-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 flex items-center justify-center border border-blue-100 dark:border-blue-900/60">
-                    <Monitor className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-sm font-bold text-slate-900 dark:text-white">Development Environment</h3>
-                    <p className="text-xs text-slate-500 dark:text-slate-400">Ensure your system satisfies the following prerequisites:</p>
-                  </div>
-                </div>
-
-                <div className="space-y-2.5 pt-1 text-xs">
-                  {[
-                    'Node.js 18.x or 20.x (LTS recommended)',
-                    'npm, pnpm, or yarn package manager',
-                    'PostgreSQL 14+ (for local API backend)',
-                    'Git command line tools',
-                    'Modern browser (Chrome, Safari, Firefox, Edge)',
-                  ].map((req, idx) => (
-                    <div key={idx} className="flex items-center gap-2.5 text-slate-700 dark:text-slate-300">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
-                      <span>{req}</span>
-                    </div>
-                  ))}
+                    <span>Open Issuance Sandbox</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
             </div>
 
-            {/* SECTION 2: INSTALLATION */}
-            <div id="installation" className="space-y-4 pt-2">
-              <h2 className="text-xl font-bold text-slate-900 dark:text-white">2. Installation &amp; Setup</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                Clone the repository and install all monorepo dependencies:
+            {/* SECTION 2: VERIFICATION PROTOCOL */}
+            <div id="verifier-guide" className="space-y-4 pt-2">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                  4-Point Cryptographic Verification
+                </h2>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                VeriCred performs an instant, 4-point cryptographic audit on every diploma presented:
               </p>
 
-              {/* Code Snippet Box */}
-              <div className="rounded-2xl bg-navy-950 border border-slate-800 overflow-hidden font-mono text-xs shadow-elevated">
-                <div className="flex items-center justify-between px-4 py-2.5 bg-slate-900 border-b border-slate-800">
-                  <span className="text-[11px] text-slate-400">bash</span>
+              <div className="grid sm:grid-cols-2 gap-3.5 text-xs">
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold">
+                    <span className="w-5 h-5 rounded-full bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-400 flex items-center justify-center text-[10px]">1</span>
+                    <span>RFC 8785 Canonical Hash Check</span>
+                  </div>
+                  <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+                    Deterministic JSON serialization guarantees that any byte alteration changes the SHA-256 digest immediately.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold">
+                    <span className="w-5 h-5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400 flex items-center justify-center text-[10px]">2</span>
+                    <span>On-Chain Commitment Lookup</span>
+                  </div>
+                  <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+                    Queries the deployed smart contract on Ethereum Sepolia to prove the hash was registered by an authorized authority.
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold">
+                    <span className="w-5 h-5 rounded-full bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-400 flex items-center justify-center text-[10px]">3</span>
+                    <span>Accredited Issuer Public Key</span>
+                  </div>
+                  <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+                    Cross-references the signing Ethereum address with the national university registry (e.g. FUD Dutse 0x15d34...A65).
+                  </p>
+                </div>
+
+                <div className="p-4 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center gap-2 text-slate-900 dark:text-white font-bold">
+                    <span className="w-5 h-5 rounded-full bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-400 flex items-center justify-center text-[10px]">4</span>
+                    <span>Lifecycle Status (Revoke/Suspend)</span>
+                  </div>
+                  <p className="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+                    Real-time state machine inspection verifies the certificate has not been revoked or suspended by the university senate.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Interactive API Playground Sandbox */}
+            <div id="api-reference" className="space-y-4 pt-2">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Code2 className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                  <h2 className="text-xl font-bold text-slate-900 dark:text-white">
+                    Interactive API Gateway
+                  </h2>
+                </div>
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-300 font-bold">
+                  LIVE REST ENGINE
+                </span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Test API endpoints directly in your browser. Send live verification requests and inspect real JSON responses.
+              </p>
+
+              <ApiPlayground />
+            </div>
+
+            {/* SECTION 3: QUICK START CODE & REPOSITORY SETUP */}
+            <div id="quick-start" className="space-y-4 pt-2">
+              <h2 className="text-xl font-bold text-slate-900 dark:text-white">Quick Start &amp; Integration</h2>
+              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                Connect your backend or student information system to verify credentials programmatically:
+              </p>
+
+              {/* cURL Snippet Box */}
+              <div className="rounded-2xl bg-slate-900 border border-slate-800 overflow-hidden font-mono text-xs shadow-md">
+                <div className="flex items-center justify-between px-4 py-2.5 bg-slate-950 border-b border-slate-800">
+                  <span className="text-[11px] text-slate-400">cURL Example</span>
                   <button
-                    onClick={() => handleCopy(codeSnippet)}
+                    onClick={() => handleCopy(curlVerification, 'curl')}
                     className="flex items-center gap-1.5 text-[11px] text-slate-300 hover:text-white transition"
                   >
-                    {copied ? (
+                    {copiedCode === 'curl' ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-400" />
                         <span className="text-emerald-400 font-semibold">Copied!</span>
@@ -343,89 +467,70 @@ export default function DocsPage() {
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>Copy</span>
+                        <span>Copy cURL</span>
                       </>
                     )}
                   </button>
                 </div>
-
-                <div className="p-4 space-y-1 text-slate-200">
-                  <div className="flex">
-                    <span className="w-6 text-slate-600 select-none">1</span>
-                    <span className="text-teal-300">git clone https://github.com/itzsoftwaredevops-sys/VeriCred.git</span>
-                  </div>
-                  <div className="flex">
-                    <span className="w-6 text-slate-600 select-none">2</span>
-                    <span className="text-white">cd VeriCred</span>
-                  </div>
-                  <div className="flex">
-                    <span className="w-6 text-slate-600 select-none">3</span>
-                    <span className="text-blue-300">npm install</span>
-                  </div>
-                  <div className="flex">
-                    <span className="w-6 text-slate-600 select-none">4</span>
-                    <span className="text-emerald-300">npm run build</span>
-                  </div>
-                </div>
+                <pre className="p-4 text-emerald-300 overflow-x-auto text-[11px] leading-relaxed">
+                  {curlVerification}
+                </pre>
               </div>
             </div>
           </main>
 
-          {/* RIGHT COLUMN: ON THIS PAGE TOC & ACTION CARD */}
-          <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-24">
-            {/* Table of Contents */}
-            <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle">
-              <div className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
-                On this page
-              </div>
-              <div className="space-y-2 text-xs">
-                {[
-                  { id: '1', title: '1. Quick Start', active: true },
-                  { id: '2', title: '2. Installation & Setup' },
-                  { id: '3', title: '3. Project Structure' },
-                  { id: '4', title: '4. Environment Variables' },
-                  { id: '5', title: '5. Running the Application' },
-                  { id: '6', title: '6. Cryptographic Protocol' },
-                  { id: '7', title: '7. REST API Overview' },
-                  { id: '8', title: '8. Smart Contract Deployment' },
-                ].map((item) => (
-                  <div
-                    key={item.id}
-                    className={`flex items-center gap-2 py-1 transition cursor-pointer ${
-                      item.active
-                        ? 'text-blue-600 dark:text-teal-400 font-bold'
-                        : 'text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white'
-                    }`}
+          {/* RIGHT COLUMN: COLLAPSIBLE TABLE OF CONTENTS */}
+          {!isTocCollapsed && (
+            <aside className="lg:col-span-3 space-y-6 lg:sticky lg:top-24">
+              <div className="p-5 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-sm">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider mb-3">
+                  <span>On This Page</span>
+                  <button
+                    onClick={() => setIsTocCollapsed(true)}
+                    className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200"
+                    title="Collapse TOC"
                   >
-                    {item.active && <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-teal-400" />}
-                    <span>{item.title}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+                    <ChevronUp className="w-3.5 h-3.5" />
+                  </button>
+                </div>
 
-            {/* "Ready to Build?" Callout Card */}
-            <div className="p-6 rounded-2xl bg-gradient-to-br from-navy-900 to-navy-800 text-white shadow-elevated border border-slate-800 space-y-4">
-              <div className="w-10 h-10 rounded-xl bg-white/10 text-teal-300 flex items-center justify-center border border-white/10">
-                <Rocket className="w-5 h-5" />
+                <div className="space-y-2 text-xs">
+                  {[
+                    { id: 'university-guide', title: '1. University Registrar Guide' },
+                    { id: 'verifier-guide', title: '2. 4-Point Verification Engine' },
+                    { id: 'api-reference', title: '3. Interactive REST API' },
+                    { id: 'quick-start', title: '4. cURL & Code Examples' },
+                  ].map((item) => (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      className="block py-1 text-slate-600 dark:text-slate-400 hover:text-blue-600 dark:hover:text-blue-400 transition"
+                    >
+                      {item.title}
+                    </a>
+                  ))}
+                </div>
               </div>
 
-              <div>
-                <h3 className="text-sm font-bold text-white mb-1">Ready to Deploy?</h3>
-                <p className="text-xs text-slate-300 leading-relaxed">
-                  Start experimenting with VeriCred and inspect our verifiable smart contracts on Ethereum Sepolia.
+              {/* Ready to Deploy Box */}
+              <div className="p-5 rounded-2xl bg-gradient-to-br from-blue-900 to-indigo-950 text-white shadow-md space-y-3">
+                <div className="w-9 h-9 rounded-xl bg-white/10 text-white flex items-center justify-center">
+                  <Rocket className="w-4 h-4" />
+                </div>
+                <h4 className="text-sm font-bold text-white">Need Custom SIS Integration?</h4>
+                <p className="text-xs text-blue-200 leading-relaxed">
+                  Our engineering team assists universities with bespoke SIS/ERP connectors for Moodle, Canvas, and custom portals.
                 </p>
+                <Link
+                  href="/pricing"
+                  className="inline-flex items-center gap-1.5 w-full py-2 px-3 rounded-xl bg-white text-blue-900 hover:bg-blue-50 text-xs font-bold transition justify-center shadow-sm"
+                >
+                  <span>Explore Campus Plans</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
               </div>
-
-              <Link
-                href="/register"
-                className="w-full py-2.5 px-4 rounded-xl font-bold text-xs text-navy-950 bg-teal-400 hover:bg-teal-300 transition flex items-center justify-center gap-1.5 shadow-sm"
-              >
-                <span>Create Account</span>
-                <ArrowRight className="w-3.5 h-3.5 text-navy-950" />
-              </Link>
-            </div>
-          </aside>
+            </aside>
+          )}
         </div>
       </div>
 
