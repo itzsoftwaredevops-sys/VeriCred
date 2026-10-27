@@ -274,6 +274,9 @@ export function PublicFooter() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-6">
+            <Link href="/contact" className="hover:text-white transition font-semibold text-teal-400">
+              Contact Consortium
+            </Link>
             <Link href="/docs" className="hover:text-white transition">
               Security Model
             </Link>
