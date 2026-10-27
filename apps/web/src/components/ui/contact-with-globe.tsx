@@ -21,6 +21,12 @@ const smoothEase = [0.25, 0.1, 0.25, 1] as const;
 const CONTACT_LINKS = [
   {
     icon: Mail,
+    label: "agmuhammadmustapha@gmail.com",
+    href: "mailto:agmuhammadmustapha@gmail.com",
+    title: "Consortium Directorate & Lead Architect",
+  },
+  {
+    icon: Mail,
     label: "consortium@vericred.org",
     href: "mailto:consortium@vericred.org",
     title: "University & Ministry Partnerships",
@@ -33,8 +39,8 @@ const CONTACT_LINKS = [
   },
   {
     icon: Phone,
-    label: "+234 803 000 8374 / +1 (800) 555-VERI",
-    href: "tel:+2348030008374",
+    label: "+234 703 949 2702 / +234 901 103 5583",
+    href: "tel:+2347039492702",
     title: "Consortium Technical Desk",
   },
 ];
