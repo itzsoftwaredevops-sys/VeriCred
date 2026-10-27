@@ -1,19 +1,13 @@
 "use client";
 
 import * as React from "react";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
-import { ArrowRight, Mail, Phone, Headphones, CheckCircle2, Building2, Send, ShieldCheck } from "lucide-react";
+import { ArrowRight, Mail, Phone, Headphones, CheckCircle2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import * as d3 from "d3";
 import { feature } from "topojson-client";
-import type {
-  Topology,
-  GeometryCollection,
-  GeometryObject,
-} from "topojson-specification";
-import type { GeoPermissibleObjects } from "d3";
 import { soundFx } from "@/lib/sound-fx";
 
 const smoothEase = [0.25, 0.1, 0.25, 1] as const;
@@ -46,540 +40,171 @@ const CONTACT_LINKS = [
 ];
 
 interface GlobeWireframeProps {
-  width?: number;
-  height?: number;
   className?: string;
   strokeColor?: string;
-  strokeWidth?: number;
-  graticuleColor?: string;
-  graticuleOpacity?: number;
   sphereOutlineColor?: string;
-  sphereOutlineWidth?: number;
+  graticuleColor?: string;
   autoRotate?: boolean;
   autoRotateSpeed?: number;
-  rotateToLocation?: string | [number, number];
-  rotateCities?: string[];
-  rotationSpeed?: number;
-  initialRotation?: [number, number];
   enableInteraction?: boolean;
-  showGraticule?: boolean;
-  animationDuration?: number;
-  startAsGlobe?: boolean;
-  countryFillColor?: string;
-  countryHoverColor?: string;
-  variant?: "wireframe" | "wireframesolid" | "solid";
-  scale?: number;
-  backgroundColor?: string;
-}
-
-interface GeoFeature {
-  type: string;
-  geometry: GeometryObject;
-  properties: Record<string, unknown>;
-}
-
-interface WorldAtlasTopology extends Topology {
-  objects: {
-    countries: GeometryCollection;
-  };
-}
-
-interface CustomProjection extends d3.GeoProjection {
-  alpha(value: number): CustomProjection;
-  alpha(): number;
-}
-
-const cityCoordinates: Record<string, [number, number]> = {
-  "abuja": [9.0765, 7.3986],
-  "dutse": [11.7562, 9.3390],
-  "lagos": [6.5244, 3.3792],
-  "london": [51.5074, -0.1278],
-  "new york": [40.7128, -74.006],
-  "paris": [48.8566, 2.3522],
-  "dubai": [25.2048, 55.2708],
-  "singapore": [1.3521, 103.8198],
-  "tokyo": [35.6762, 139.6503],
-};
-
-function orthographicRaw(x: number, y: number): [number, number] {
-  const cosy = Math.cos(y);
-  return [cosy * Math.sin(x), Math.sin(y)];
-}
-
-function equirectangularRaw(lambda: number, phi: number): [number, number] {
-  return [lambda, phi];
-}
-
-function interpolateProjection(
-  raw0: (lambda: number, phi: number) => [number, number],
-  raw1: (lambda: number, phi: number) => [number, number],
-): CustomProjection {
-  let t = 0;
-
-  const createRawProjection = (
-    alpha: number,
-  ): ((lambda: number, phi: number) => [number, number]) => {
-    return (lambda: number, phi: number): [number, number] => {
-      const [x0, y0] = raw0(lambda, phi);
-      const [x1, y1] = raw1(lambda, phi);
-      return [x0 + alpha * (x1 - x0), y0 + alpha * (y1 - y0)];
-    };
-  };
-
-  const projection = d3.geoProjection(
-    createRawProjection(t),
-  ) as unknown as CustomProjection;
-
-  const alphaMethod = ((value?: number): CustomProjection | number => {
-    if (value !== undefined) {
-      t = +value;
-      const newProjection = d3.geoProjection(
-        createRawProjection(t),
-      ) as unknown as CustomProjection;
-
-      if (projection.scale()) newProjection.scale(projection.scale());
-      if (projection.translate())
-        newProjection.translate(projection.translate());
-      if (projection.rotate()) newProjection.rotate(projection.rotate());
-      if (projection.precision())
-        newProjection.precision(projection.precision());
-
-      newProjection.alpha = alphaMethod as CustomProjection["alpha"];
-
-      return newProjection;
-    }
-    return t;
-  }) as CustomProjection["alpha"];
-
-  projection.alpha = alphaMethod;
-
-  return projection;
 }
 
 function GlobeWireframe({
-  width,
-  height,
-  className = "aspect-square w-full max-w-150",
-  strokeColor = "currentColor",
-  strokeWidth = 1.0,
-  graticuleColor = "currentColor",
-  graticuleOpacity = 0.2,
-  sphereOutlineColor = "currentColor",
-  sphereOutlineWidth = 1,
+  className = "w-full h-full",
+  strokeColor = "rgba(96, 165, 250, 0.8)",
+  sphereOutlineColor = "rgba(59, 130, 246, 0.65)",
+  graticuleColor = "rgba(148, 163, 184, 0.22)",
   autoRotate = true,
-  autoRotateSpeed = 0.5,
-  rotateToLocation,
-  rotateCities = ["abuja", "dutse", "lagos", "london", "new york", "dubai"],
-  rotationSpeed = 3500,
-  initialRotation = [0, 0],
+  autoRotateSpeed = 0.6,
   enableInteraction = true,
-  showGraticule = true,
-  variant = "wireframe",
-  scale = 1,
-  backgroundColor,
 }: GlobeWireframeProps) {
-  const svgRef = useRef<SVGSVGElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const [worldData, setWorldData] = useState<GeoFeature[]>([]);
-  const [rotation, setRotation] = useState<[number, number]>(initialRotation);
-  const [isDragging, setIsDragging] = useState(false);
-  const [lastMouse, setLastMouse] = useState([0, 0]);
-  const [isVisible, setIsVisible] = useState(false);
-  const rotationInterval = useRef<ReturnType<typeof setInterval> | null>(null);
-  const rotationAnimFrame = useRef<number | null>(null);
-  const rotationStartTime = useRef<number | null>(null);
-  const rotationFrom = useRef<[number, number]>([0, 0]);
-  const rotationTo = useRef<[number, number]>([0, 0]);
-  const animationFrame = useRef<number | null>(null);
-  const [currentCityIndex, setCurrentCityIndex] = useState(0);
-  const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
-  const resizeObserver = useRef<ResizeObserver | null>(null);
-  const rotationRef = useRef(rotation);
+  const [worldData, setWorldData] = useState<any[]>([]);
+  const rotationRef = useRef<[number, number]>([15, -12]);
+  const isDraggingRef = useRef(false);
+  const lastMouseRef = useRef<[number, number]>([0, 0]);
 
+  // Load world countries topology
   useEffect(() => {
-    rotationRef.current = rotation;
-  }, [rotation]);
-
-  const useResponsive = !width && !height;
-  const finalWidth = useResponsive ? dimensions.width : width || 800;
-  const finalHeight = useResponsive ? dimensions.height : height || 500;
-
-  const defaultStrokeColor = strokeColor || "currentColor";
-  const defaultGraticuleColor = graticuleColor || "currentColor";
-  const defaultSphereOutlineColor = sphereOutlineColor || "currentColor";
-  const defaultCountryFillColor = "none";
-  const defaultBackgroundColor = backgroundColor || "transparent";
-
-  useEffect(() => {
-    if (!containerRef.current) return;
-
-    const container = containerRef.current;
-
-    const updateDimensions = () => {
-      if (container && useResponsive) {
-        const width = container.offsetWidth || 300;
-        setDimensions({ width, height: width });
-      }
-    };
-
-    updateDimensions();
-
-    if (useResponsive) {
-      resizeObserver.current = new ResizeObserver(updateDimensions);
-      resizeObserver.current.observe(container);
-    }
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const [entry] = entries;
-        setIsVisible(entry.isIntersecting);
-      },
-      { threshold: 0.1 },
-    );
-
-    observer.observe(container);
-
+    let active = true;
+    fetch("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+      .then((res) => res.json())
+      .then((world: any) => {
+        if (!active) return;
+        try {
+          const countries = (feature(world, world.objects.countries) as any).features;
+          setWorldData(countries || []);
+        } catch {
+          // ignore
+        }
+      })
+      .catch(() => {
+        // Fallback gracefully
+      });
     return () => {
-      if (resizeObserver.current) {
-        resizeObserver.current.disconnect();
-      }
-      observer.unobserve(container);
+      active = false;
     };
-  }, [useResponsive]);
-
-  useEffect(() => {
-    const loadWorldData = async () => {
-      try {
-        const response = await fetch(
-          "https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json",
-        );
-        const world = (await response.json()) as WorldAtlasTopology;
-        const countries = feature(world, world.objects.countries)
-          .features as GeoFeature[];
-        setWorldData(countries);
-      } catch (error) {
-        console.error("Error loading world data:", error);
-        const fallbackData: GeoFeature[] = [
-          {
-            type: "Feature",
-            geometry: {
-              type: "Polygon",
-              coordinates: [
-                [
-                  [-180, -90],
-                  [180, -90],
-                  [180, 90],
-                  [-180, 90],
-                  [-180, -90],
-                ],
-              ],
-            } as unknown as GeometryObject,
-            properties: {},
-          },
-        ];
-        setWorldData(fallbackData);
-      }
-    };
-    loadWorldData();
   }, []);
 
+  // 60FPS continuous rotation loop on high-performance Canvas
   useEffect(() => {
-    if (!autoRotate || !isVisible || isDragging || rotateCities.length > 0) {
-      if (animationFrame.current) {
-        cancelAnimationFrame(animationFrame.current);
-        animationFrame.current = null;
-      }
-      return;
-    }
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const context = canvas.getContext("2d");
+    if (!context) return;
 
-    const rotate = () => {
-      setRotation((prev) => [(prev[0] + autoRotateSpeed) % 360, prev[1]]);
-      animationFrame.current = requestAnimationFrame(rotate);
-    };
+    let animId: number;
+    let lastTime = performance.now();
 
-    animationFrame.current = requestAnimationFrame(rotate);
+    const render = (now: number) => {
+      const delta = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
 
-    return () => {
-      if (animationFrame.current) {
-        cancelAnimationFrame(animationFrame.current);
-      }
-    };
-  }, [autoRotate, autoRotateSpeed, isVisible, isDragging, rotateCities.length]);
-
-  const animateRotationTo = useCallback(
-    (target: [number, number], duration = 1200) => {
-      if (rotationAnimFrame.current) {
-        cancelAnimationFrame(rotationAnimFrame.current);
+      // Continuously rotate around the vertical axis
+      if (autoRotate && !isDraggingRef.current) {
+        rotationRef.current[0] = (rotationRef.current[0] + autoRotateSpeed * 35 * delta) % 360;
       }
 
-      rotationFrom.current = rotationRef.current;
-      rotationTo.current = target;
-      rotationStartTime.current = performance.now();
+      const rect = canvas.getBoundingClientRect();
+      const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+      const width = rect.width || 320;
+      const height = rect.height || 320;
 
-      const animate = (time: number) => {
-        const elapsed = time - (rotationStartTime.current || 0);
-        const t = Math.min(elapsed / duration, 1);
+      if (canvas.width !== width * dpr || canvas.height !== height * dpr) {
+        canvas.width = width * dpr;
+        canvas.height = height * dpr;
+      }
 
-        const eased = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      context.save();
+      context.scale(dpr, dpr);
+      context.clearRect(0, 0, width, height);
 
-        const lon =
-          rotationFrom.current[0] +
-          (rotationTo.current[0] - rotationFrom.current[0]) * eased;
+      const radius = (Math.min(width, height) / 2) * 0.94;
+      const projection = d3
+        .geoOrthographic()
+        .scale(radius)
+        .translate([width / 2, height / 2])
+        .rotate([rotationRef.current[0], rotationRef.current[1]])
+        .precision(0.2);
 
-        const lat =
-          rotationFrom.current[1] +
-          (rotationTo.current[1] - rotationFrom.current[1]) * eased;
+      const path = d3.geoPath(projection, context);
 
-        setRotation([lon, lat]);
+      // 1. Transparent subtle sphere backing
+      context.beginPath();
+      context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+      context.fillStyle = "rgba(15, 23, 42, 0.35)";
+      context.fill();
 
-        if (t < 1) {
-          rotationAnimFrame.current = requestAnimationFrame(animate);
+      // 2. Graticule latitude and longitude wireframe
+      const graticule = d3.geoGraticule10();
+      context.beginPath();
+      path(graticule);
+      context.strokeStyle = graticuleColor;
+      context.lineWidth = 0.75;
+      context.stroke();
+
+      // 3. World landmass wireframe
+      if (worldData && worldData.length > 0) {
+        context.beginPath();
+        for (let i = 0; i < worldData.length; i++) {
+          path(worldData[i]);
         }
-      };
-
-      rotationAnimFrame.current = requestAnimationFrame(animate);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    if (rotateCities.length === 0 || !isVisible) return;
-
-    const rotateToNextCity = () => {
-      const nextIndex = (currentCityIndex + 1) % rotateCities.length;
-      const city = rotateCities[nextIndex].toLowerCase();
-      const coordinates = cityCoordinates[city];
-
-      if (coordinates) {
-        animateRotationTo(
-          [-coordinates[1], -coordinates[0]],
-          rotationSpeed * 0.6,
-        );
-        setCurrentCityIndex(nextIndex);
+        context.strokeStyle = strokeColor;
+        context.lineWidth = 0.9;
+        context.stroke();
       }
+
+      // 4. Outer sphere boundary ring
+      context.beginPath();
+      context.arc(width / 2, height / 2, radius, 0, Math.PI * 2);
+      context.strokeStyle = sphereOutlineColor;
+      context.lineWidth = 1.3;
+      context.stroke();
+
+      context.restore();
+
+      animId = requestAnimationFrame(render);
     };
 
-    const city = rotateCities[currentCityIndex].toLowerCase();
-    const coordinates = cityCoordinates[city];
-
-    if (coordinates) {
-      animateRotationTo(
-        [-coordinates[1], -coordinates[0]],
-        rotationSpeed * 0.6,
-      );
-    }
-
-    rotationInterval.current = setInterval(rotateToNextCity, rotationSpeed);
+    animId = requestAnimationFrame(render);
 
     return () => {
-      if (rotationInterval.current) clearInterval(rotationInterval.current);
+      cancelAnimationFrame(animId);
     };
-  }, [
-    rotateCities,
-    currentCityIndex,
-    rotationSpeed,
-    isVisible,
-    animateRotationTo,
-  ]);
+  }, [worldData, autoRotate, autoRotateSpeed, strokeColor, sphereOutlineColor, graticuleColor]);
 
-  useEffect(() => {
-    if (!rotateToLocation) return;
-
-    let coordinates: [number, number];
-    if (typeof rotateToLocation === "string") {
-      const city = rotateToLocation.toLowerCase();
-      coordinates = cityCoordinates[city] || [0, 0];
-    } else {
-      coordinates = rotateToLocation;
-    }
-
-    setRotation([-coordinates[1], -coordinates[0]]);
-  }, [rotateToLocation]);
-
-  const handleMouseDown = (event: React.MouseEvent) => {
+  // Interactive mouse dragging
+  const handleMouseDown = (e: React.MouseEvent) => {
     if (!enableInteraction) return;
-    setIsDragging(true);
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (rect) {
-      setLastMouse([event.clientX - rect.left, event.clientY - rect.top]);
-    }
+    isDraggingRef.current = true;
+    lastMouseRef.current = [e.clientX, e.clientY];
   };
 
-  const handleMouseMove = (event: React.MouseEvent) => {
-    if (!isDragging || !enableInteraction) return;
-    const rect = svgRef.current?.getBoundingClientRect();
-    if (!rect) return;
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDraggingRef.current || !enableInteraction) return;
+    const dx = e.clientX - lastMouseRef.current[0];
+    const dy = e.clientY - lastMouseRef.current[1];
+    lastMouseRef.current = [e.clientX, e.clientY];
 
-    const currentMouse = [event.clientX - rect.left, event.clientY - rect.top];
-    const dx = currentMouse[0] - lastMouse[0];
-    const dy = currentMouse[1] - lastMouse[1];
-
-    const sensitivity = 0.45;
-
-    setRotation((prev) => [
-      prev[0] + dx * sensitivity,
-      Math.max(-90, Math.min(90, prev[1] - dy * sensitivity)),
-    ]);
-
-    setLastMouse(currentMouse);
+    rotationRef.current[0] += dx * 0.4;
+    rotationRef.current[1] = Math.max(-80, Math.min(80, rotationRef.current[1] - dy * 0.4));
   };
 
   const handleMouseUp = () => {
-    setIsDragging(false);
+    isDraggingRef.current = false;
   };
-
-  const handleMouseLeave = () => {
-    setIsDragging(false);
-  };
-
-  useEffect(() => {
-    if (!svgRef.current || worldData.length === 0 || !isVisible) return;
-    if (useResponsive && dimensions.width === 0) return;
-
-    const svg = d3.select(svgRef.current);
-    svg.selectAll("*").remove();
-
-    let finalCountryFill = defaultCountryFillColor;
-    let finalStrokeWidth = strokeWidth;
-    let finalOpacity = 1.0;
-    let renderGraticule = showGraticule;
-    let finalGraticuleOpacity = graticuleOpacity;
-    let finalSphereOutlineWidth = sphereOutlineWidth;
-
-    if (variant === "wireframe") {
-      finalCountryFill = "none";
-      finalStrokeWidth = strokeWidth;
-      finalOpacity = 1.0;
-      renderGraticule = showGraticule;
-      finalGraticuleOpacity = graticuleOpacity;
-      finalSphereOutlineWidth = sphereOutlineWidth;
-    } else if (variant === "wireframesolid") {
-      finalCountryFill = "none";
-      finalStrokeWidth = strokeWidth;
-      finalOpacity = 1.0;
-      renderGraticule = false;
-      finalGraticuleOpacity = 0;
-      finalSphereOutlineWidth = 1.5;
-    }
-
-    if (defaultBackgroundColor !== "transparent") {
-      const radius = (Math.min(finalWidth, finalHeight) / 2) * scale * 0.9;
-      svg
-        .append("circle")
-        .attr("cx", finalWidth / 2)
-        .attr("cy", finalHeight / 2)
-        .attr("r", radius)
-        .attr("fill", defaultBackgroundColor);
-    }
-
-    const projection = d3
-      .geoOrthographic()
-      .scale((Math.min(finalWidth, finalHeight) / 2) * scale * 0.9)
-      .translate([finalWidth / 2, finalHeight / 2])
-      .rotate([rotation[0], rotation[1]])
-      .precision(0.1);
-
-    const path = d3.geoPath().projection(projection);
-
-    if (renderGraticule && finalGraticuleOpacity > 0) {
-      try {
-        const graticule = d3.geoGraticule();
-        const graticulePath = path(graticule());
-        if (graticulePath) {
-          svg
-            .append("path")
-            .datum(graticule())
-            .attr("d", graticulePath)
-            .attr("fill", "none")
-            .attr("stroke", defaultGraticuleColor)
-            .attr("stroke-width", 1)
-            .attr("opacity", finalGraticuleOpacity);
-        }
-      } catch (error) {
-        console.error("Error creating graticule:", error);
-      }
-    }
-
-    svg
-      .selectAll(".country")
-      .data(worldData)
-      .enter()
-      .append("path")
-      .attr("class", "country")
-      .attr("d", (d: GeoFeature) => {
-        try {
-          const pathString = path(d as unknown as GeoPermissibleObjects);
-          if (!pathString || pathString.includes("NaN")) return "";
-          return pathString;
-        } catch {
-          return "";
-        }
-      })
-      .attr("fill", finalCountryFill)
-      .attr("stroke", defaultStrokeColor)
-      .attr("stroke-width", finalStrokeWidth)
-      .attr("opacity", finalOpacity);
-
-    try {
-      const sphereOutline = path({ type: "Sphere" });
-      if (sphereOutline) {
-        svg
-          .append("path")
-          .datum({ type: "Sphere" })
-          .attr("d", sphereOutline)
-          .attr("fill", "none")
-          .attr("stroke", defaultSphereOutlineColor)
-          .attr("stroke-width", finalSphereOutlineWidth)
-          .attr("opacity", 1.0);
-      }
-    } catch (error) {
-      console.error("Error creating sphere outline:", error);
-    }
-  }, [
-    worldData,
-    rotation,
-    isVisible,
-    finalWidth,
-    finalHeight,
-    defaultStrokeColor,
-    strokeWidth,
-    defaultGraticuleColor,
-    graticuleOpacity,
-    defaultSphereOutlineColor,
-    sphereOutlineWidth,
-    showGraticule,
-    defaultCountryFillColor,
-    variant,
-    scale,
-    defaultBackgroundColor,
-    useResponsive,
-    dimensions.width,
-  ]);
 
   return (
-    <div ref={containerRef} className={`relative ${className}`}>
-      <svg
-        ref={svgRef}
-        width={finalWidth}
-        height={finalHeight}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onMouseLeave={handleMouseLeave}
-        className={
-          useResponsive
-            ? "w-full h-full opacity-0 transition-opacity duration-1000"
-            : ""
-        }
-        style={{
-          cursor: enableInteraction
-            ? isDragging
-              ? "grabbing"
-              : "grab"
-            : "default",
-          opacity: useResponsive ? (dimensions.width > 0 ? 1 : 0) : 1,
-        }}
-      />
+    <div
+      ref={containerRef}
+      className={cn("relative w-full h-full flex items-center justify-center select-none cursor-grab active:cursor-grabbing", className)}
+      onMouseDown={handleMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+    >
+      <canvas ref={canvasRef} className="w-full h-full block" />
     </div>
   );
 }
@@ -737,23 +362,24 @@ export default function ContactWithGlobe({
               ))}
             </div>
 
-            {/* Interactive 3D Rotating Wireframe Globe */}
-            <div className="relative overflow-hidden h-64 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 p-2 shadow-sm flex items-center justify-center">
+            {/* Interactive 3D Continuously Rotating Wireframe Globe */}
+            <div className="relative overflow-hidden h-64 sm:h-72 rounded-3xl bg-slate-900/90 dark:bg-[#070B14] border border-slate-800 shadow-xl flex items-center justify-center p-3">
               <GlobeWireframe
-                className="w-full aspect-square max-w-full"
-                variant="wireframesolid"
-                autoRotate
-                autoRotateSpeed={0.45}
-                strokeWidth={0.8}
-                strokeColor="rgb(59 130 246 / 0.7)"
-                sphereOutlineColor="rgb(59 130 246 / 0.5)"
-                graticuleColor="rgb(148 163 184 / 0.4)"
-                graticuleOpacity={0.2}
+                className="w-full h-full"
+                autoRotate={true}
+                autoRotateSpeed={0.7}
+                strokeColor="rgba(96, 165, 250, 0.85)"
+                sphereOutlineColor="rgba(59, 130, 246, 0.7)"
+                graticuleColor="rgba(148, 163, 184, 0.22)"
+                enableInteraction={true}
               />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-white dark:from-[#0F172A] to-transparent" />
-              <div className="absolute top-3 left-3 flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50/80 dark:bg-blue-950/80 border border-blue-200 dark:border-blue-800 text-[10px] font-mono text-blue-700 dark:text-blue-300">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                <span>Active Consortium Telemetry</span>
+              {/* Bottom Horizon Gradient Mask */}
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-slate-900/95 dark:from-[#070B14] to-transparent" />
+              
+              {/* Telemetry pill */}
+              <div className="absolute top-3 left-3 flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-950/80 border border-blue-800/80 text-[10px] font-mono text-blue-300 backdrop-blur-sm shadow-sm pointer-events-none">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span>Live Consortium Telemetry</span>
               </div>
             </div>
           </motion.div>
@@ -861,7 +487,7 @@ export default function ContactWithGlobe({
                     setIsSubmitted(false);
                     setMessage("");
                   }}
-                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline pt-2 inline-block"
+                  className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline pt-2 inline-block cursor-pointer"
                 >
                   Send another inquiry
                 </button>
