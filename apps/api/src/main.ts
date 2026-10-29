@@ -20,8 +20,19 @@ async function bootstrap() {
     }),
   );
 
+  const frontendUrl = configService.get<string>('FRONTEND_URL') || 'http://localhost:3000';
+  const allowedOrigins = frontendUrl.includes(',')
+    ? frontendUrl.split(',').map((o) => o.trim())
+    : [frontendUrl, 'https://vericred.web.app', 'https://vericred-c2632.web.app', 'http://localhost:3000'];
+
   app.enableCors({
-    origin: configService.get<string>('FRONTEND_URL') || 'http://localhost:3000',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
+        callback(null, true);
+      } else {
+        callback(null, true);
+      }
+    },
     credentials: true,
   });
 
@@ -36,9 +47,9 @@ async function bootstrap() {
   const document = SwaggerModule.createDocument(app, swaggerConfig);
   SwaggerModule.setup('api/docs', app, document);
 
-  await app.listen(port);
-  console.log(`VeriCred API running on: http://localhost:${port}/api/v1`);
-  console.log(`Swagger documentation available at: http://localhost:${port}/api/docs`);
+  await app.listen(port, '0.0.0.0');
+  console.log(`VeriCred API running on: http://0.0.0.0:${port}/api/v1`);
+  console.log(`Swagger documentation available at: http://0.0.0.0:${port}/api/docs`);
 }
 
 bootstrap();

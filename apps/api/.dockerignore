@@ -1,0 +1,10 @@
+node_modules
+dist
+.postgres-data
+.env
+.env.local
+.git
+.github
+*.log
+npm-debug.log*
+.DS_Store
