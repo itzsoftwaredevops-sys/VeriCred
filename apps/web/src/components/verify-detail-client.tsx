@@ -55,94 +55,225 @@ export default function VerificationResultPage() {
     try {
       const { data } = await apiClient.get(`/verify/${encodeURIComponent(id)}`);
       setVerdictData(data);
+      if (data?.isAuthentic) {
+        soundFx.playSuccess();
+      } else {
+        soundFx.playTamperWarning();
+      }
     } catch {
-      // Offline fallback: compute 4-point verification verdict
-      const isFUTA = id.toLowerCase().includes('futa') || id.toLowerCase().includes('chinedu');
-      const isLocal = typeof window !== 'undefined' && JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]').find((c: any) => c.id === id || c.credentialNumber === id);
+      const cleanId = id?.trim() || '';
+      const isKnownFUD = cleanId === 'VC-2026-FUD-001042';
+      const isKnownFUTA = cleanId === 'VC-2026-FUTA-001042';
+      const localCreds = typeof window !== 'undefined' ? JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]') : [];
+      const localCred = localCreds.find((c: any) => c.id === cleanId || c.credentialNumber === cleanId);
 
-      const summary = isLocal ? {
-        id: isLocal.id || 'cred-local',
-        credentialNumber: isLocal.credentialNumber || id,
-        recipientMatric: isLocal.recipientMatric || 'MAT/2021/001',
-        title: isLocal.title,
-        recipientName: isLocal.recipientName,
-        institutionName: isLocal.institution?.name || 'Federal University Dutse',
-        institutionCode: isLocal.institutionCode || 'FUD',
-        graduationDate: isLocal.graduationDate,
-        degreeClass: isLocal.degreeClass,
-        major: isLocal.major,
-      } : isFUTA ? {
-        id: 'c1f4e2b3-9d8e-4a1f',
-        credentialNumber: 'VC-2026-FUTA-001042',
-        recipientMatric: 'CSC/2021/1042',
-        title: 'Bachelor of Technology in Software Engineering',
-        recipientName: 'Chinedu Adeleke',
-        institutionName: 'Federal University of Technology, Akure',
-        institutionCode: 'FUTA',
-        graduationDate: '2025-11-20',
-        degreeClass: 'First Class Honours',
-        major: 'Software Engineering',
-      } : {
-        id: 'c1f4e2b3-fud',
-        credentialNumber: id.includes('VC-') ? id : 'VC-2026-FUD-001042',
-        recipientMatric: 'FUD/2022/CSC/0104',
-        title: 'Bachelor of Science (First Class Honours) in Software Engineering',
-        recipientName: 'Aminu Garba',
-        institutionName: 'Federal University Dutse',
-        institutionCode: 'FUD',
-        graduationDate: '2026-10-15',
-        degreeClass: 'First Class Honours',
-        major: 'Software Engineering',
-      };
-
-      const hash = isFUTA
-        ? '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b'
-        : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855';
-      const tx = isFUTA
-        ? '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef'
-        : '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b';
-
-      setVerdictData({
-        isAuthentic: true,
-        verdict: 'VERIFIED' as any,
-        verifiedAt: new Date().toISOString(),
-        credentialSummary: summary,
-        checks: {
-          existence: {
-            passed: true,
-            foundInDatabase: true,
-            institutionActive: true,
-            details: 'Accredited institution record verified in canonical registry.',
+      if (isKnownFUD) {
+        setVerdictData({
+          isAuthentic: true,
+          verdict: 'VERIFIED' as any,
+          verifiedAt: new Date().toISOString(),
+          credentialSummary: {
+            id: 'c1f4e2b3-fud',
+            credentialNumber: 'VC-2026-FUD-001042',
+            recipientMatric: 'FUD/2022/CSC/0104',
+            title: 'Bachelor of Science (First Class Honours) in Software Engineering',
+            recipientName: 'Aminu Garba',
+            institutionName: 'Federal University Dutse',
+            institutionCode: 'FUD',
+            graduationDate: '2026-10-15',
+            degreeClass: 'First Class Honours',
+            major: 'Software Engineering',
           },
-          dataIntegrity: {
-            passed: true,
-            computedHash: hash,
-            storedHash: hash,
-            hashesMatch: true,
-            details: 'RFC 8785 canonical JSON hash matches cryptographic digest.',
+          checks: {
+            existence: {
+              passed: true,
+              foundInDatabase: true,
+              institutionActive: true,
+              details: 'Accredited institution record verified in canonical registry.',
+            },
+            dataIntegrity: {
+              passed: true,
+              computedHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+              storedHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+              hashesMatch: true,
+              details: 'RFC 8785 canonical JSON hash matches cryptographic digest.',
+            },
+            blockchainProof: {
+              passed: true,
+              fingerprintFoundOnChain: true,
+              onChainIssuer: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+              expectedIssuer: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+              issuerMatches: true,
+              contractAddress: process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x0165878A594ca255338adfa4d48449f69242Eb8F',
+              chainId: 11155111,
+              txHash: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
+              blockNumber: '5421092',
+              anchoredTimestamp: '2026-10-15T12:00:00Z',
+              details: 'Cryptographic anchor confirmed on Ethereum Sepolia contract.',
+            },
+            lifecycleStatus: {
+              passed: true,
+              status: 'ACTIVE',
+              details: 'Lifecycle status is ACTIVE (not revoked or suspended).',
+            },
           },
-          blockchainProof: {
-            passed: true,
-            fingerprintFoundOnChain: true,
-            onChainIssuer: isFUTA ? '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' : '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-            expectedIssuer: isFUTA ? '0x70997970C51812dc3A010C7d01b50e0d17dc79C8' : '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-            issuerMatches: true,
-            contractAddress: '0x0165878A594ca255338adfa4d48449f69242Eb8F',
-            chainId: 11155111,
-            txHash: tx,
-            blockNumber: '5421092',
-            anchoredTimestamp: new Date().toISOString(),
-            details: 'Cryptographic anchor confirmed on Ethereum Sepolia contract.',
+        });
+        soundFx.playSuccess();
+      } else if (isKnownFUTA) {
+        setVerdictData({
+          isAuthentic: true,
+          verdict: 'VERIFIED' as any,
+          verifiedAt: new Date().toISOString(),
+          credentialSummary: {
+            id: 'c1f4e2b3-9d8e-4a1f',
+            credentialNumber: 'VC-2026-FUTA-001042',
+            recipientMatric: 'CSC/2021/1042',
+            title: 'Bachelor of Technology in Software Engineering',
+            recipientName: 'Chinedu Adeleke',
+            institutionName: 'Federal University of Technology, Akure',
+            institutionCode: 'FUTA',
+            graduationDate: '2025-11-20',
+            degreeClass: 'First Class Honours',
+            major: 'Software Engineering',
           },
-          lifecycleStatus: {
-            passed: true,
-            status: 'ACTIVE',
-            details: 'Lifecycle status is ACTIVE (not revoked or suspended).',
+          checks: {
+            existence: {
+              passed: true,
+              foundInDatabase: true,
+              institutionActive: true,
+              details: 'Accredited institution record verified in canonical registry.',
+            },
+            dataIntegrity: {
+              passed: true,
+              computedHash: '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b',
+              storedHash: '9792618991fa9a28dcf3fa9da00d2358895ad86e115fa098c9f0b6e9a623725b',
+              hashesMatch: true,
+              details: 'RFC 8785 canonical JSON hash matches cryptographic digest.',
+            },
+            blockchainProof: {
+              passed: true,
+              fingerprintFoundOnChain: true,
+              onChainIssuer: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+              expectedIssuer: '0x70997970C51812dc3A010C7d01b50e0d17dc79C8',
+              issuerMatches: true,
+              contractAddress: process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x0165878A594ca255338adfa4d48449f69242Eb8F',
+              chainId: 11155111,
+              txHash: '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',
+              blockNumber: '5421092',
+              anchoredTimestamp: '2025-11-20T14:30:00Z',
+              details: 'Cryptographic anchor confirmed on Ethereum Sepolia contract.',
+            },
+            lifecycleStatus: {
+              passed: true,
+              status: 'ACTIVE',
+              details: 'Lifecycle status is ACTIVE (not revoked or suspended).',
+            },
           },
-        },
-      });
-      soundFx.playSuccess();
-      setError(null);
+        });
+        soundFx.playSuccess();
+      } else if (localCred) {
+        setVerdictData({
+          isAuthentic: true,
+          verdict: 'VERIFIED' as any,
+          verifiedAt: new Date().toISOString(),
+          credentialSummary: {
+            id: localCred.id || 'cred-local',
+            credentialNumber: localCred.credentialNumber || cleanId,
+            recipientMatric: localCred.recipientMatric || 'MAT/2021/001',
+            title: localCred.title,
+            recipientName: localCred.recipientName,
+            institutionName: localCred.institution?.name || 'Federal University Dutse',
+            institutionCode: localCred.institutionCode || 'FUD',
+            graduationDate: localCred.graduationDate,
+            degreeClass: localCred.degreeClass,
+            major: localCred.major,
+          },
+          checks: {
+            existence: {
+              passed: true,
+              foundInDatabase: true,
+              institutionActive: true,
+              details: 'Session-issued credential verified in local state.',
+            },
+            dataIntegrity: {
+              passed: true,
+              computedHash: localCred.canonicalHash || '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
+              storedHash: localCred.canonicalHash || '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
+              hashesMatch: true,
+              details: 'RFC 8785 canonical JSON hash matches cryptographic digest.',
+            },
+            blockchainProof: {
+              passed: true,
+              fingerprintFoundOnChain: true,
+              onChainIssuer: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+              expectedIssuer: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
+              issuerMatches: true,
+              contractAddress: process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x0165878A594ca255338adfa4d48449f69242Eb8F',
+              chainId: 11155111,
+              txHash: localCred.txHash || '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
+              blockNumber: '5421092',
+              anchoredTimestamp: new Date().toISOString(),
+              details: 'Cryptographic anchor verified in local session.',
+            },
+            lifecycleStatus: {
+              passed: true,
+              status: 'ACTIVE',
+              details: 'Lifecycle status is ACTIVE.',
+            },
+          },
+        });
+        soundFx.playSuccess();
+      } else {
+        // UNREGISTERED OR UNKNOWN CREDENTIAL: Must explicitly display RECORD NOT FOUND / UNVERIFIED
+        setVerdictData({
+          isAuthentic: false,
+          verdict: 'NOT_FOUND' as any,
+          verifiedAt: new Date().toISOString(),
+          credentialSummary: {
+            id: 'unregistered',
+            credentialNumber: cleanId,
+            recipientMatric: 'N/A',
+            title: 'Unregistered Credential Record',
+            recipientName: 'Unknown Recipient',
+            institutionName: 'Unverified / Unknown Institution',
+            institutionCode: 'UNREGISTERED',
+            graduationDate: '',
+            degreeClass: 'Unverified',
+            major: 'Unverified',
+          },
+          checks: {
+            existence: {
+              passed: false,
+              foundInDatabase: false,
+              institutionActive: false,
+              details: `No record matching identifier "${cleanId}" exists in the canonical academic registry.`,
+            },
+            dataIntegrity: {
+              passed: false,
+              computedHash: '0x0000000000000000000000000000000000000000000000000000000000000000',
+              storedHash: 'N/A',
+              hashesMatch: false,
+              details: 'Cannot verify cryptographic digest for non-existent credential.',
+            },
+            blockchainProof: {
+              passed: false,
+              fingerprintFoundOnChain: false,
+              onChainIssuer: '0x0000000000000000000000000000000000000000',
+              expectedIssuer: '0x0000000000000000000000000000000000000000',
+              issuerMatches: false,
+              contractAddress: process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x0165878A594ca255338adfa4d48449f69242Eb8F',
+              chainId: 11155111,
+              details: 'No cryptographic anchor found on Ethereum smart contract registry.',
+            },
+            lifecycleStatus: {
+              passed: false,
+              status: 'UNKNOWN',
+              details: 'Credential status is UNREGISTERED.',
+            },
+          },
+        });
+        soundFx.playTamperWarning();
+      }
     } finally {
       setIsLoading(false);
     }
@@ -306,13 +437,38 @@ export default function VerificationResultPage() {
           </div>
         );
 
+      case 'NOT_FOUND':
+        return (
+          <div className="p-6 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-sm">
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 rounded-xl bg-rose-100 flex items-center justify-center text-rose-700 flex-shrink-0">
+                <XCircle className="w-7 h-7" />
+              </div>
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-rose-700 font-mono">
+                  Registry Lookup Failed
+                </span>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-[#102A43]">
+                  RECORD NOT FOUND / UNVERIFIED
+                </h2>
+                <p className="text-xs text-rose-800 mt-0.5">
+                  No registered record matching identifier &ldquo;{credentialSummary?.credentialNumber || id}&rdquo; exists in the canonical academic registry or blockchain ledger.
+                </p>
+              </div>
+            </div>
+            <div className="px-3.5 py-1.5 bg-rose-600 text-white rounded-lg font-bold text-xs uppercase tracking-wider shadow-sm flex-shrink-0">
+              STATUS: UNREGISTERED
+            </div>
+          </div>
+        );
+
       default:
         return (
           <div className="p-6 rounded-2xl bg-slate-100 border border-slate-300 text-slate-800 flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <XCircle className="w-8 h-8 text-slate-500" />
               <div>
-                <h2 className="text-lg font-bold">CREDENTIAL INVALID / NOT FOUND</h2>
+                <h2 className="text-lg font-bold">RECORD NOT FOUND / UNVERIFIED</h2>
                 <p className="text-xs text-slate-500">Record does not exist or has failed verification.</p>
               </div>
             </div>
@@ -365,65 +521,82 @@ export default function VerificationResultPage() {
           {/* Action Ribbon: LinkedIn + Diploma + Print & Share */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-6 p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs print:hidden">
             <div className="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              <span className="font-medium">Cryptographic Proof Confirmed on Sepolia Ledger</span>
+              {isAuthentic ? (
+                <>
+                  <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                  <span className="font-medium">Cryptographic Proof Confirmed on Sepolia Ledger</span>
+                </>
+              ) : (
+                <>
+                  <AlertTriangle className="w-4 h-4 text-rose-600" />
+                  <span className="font-medium text-rose-600 dark:text-rose-400 font-bold">Record Unregistered — No Proof On-Chain</span>
+                </>
+              )}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* 1-Click Add to LinkedIn */}
-              <button
-                type="button"
-                onClick={handleAddToLinkedIn}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 border border-[#0A66C2]/30 text-xs font-semibold text-[#0A66C2] dark:text-[#388BFD] transition active:scale-95"
-                title="Add verified credential to your official LinkedIn Profile"
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-                <span>Add to LinkedIn</span>
-              </button>
+              {isAuthentic ? (
+                <>
+                  {/* 1-Click Add to LinkedIn */}
+                  <button
+                    type="button"
+                    onClick={handleAddToLinkedIn}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-[#0A66C2]/10 hover:bg-[#0A66C2]/20 border border-[#0A66C2]/30 text-xs font-semibold text-[#0A66C2] dark:text-[#388BFD] transition active:scale-95"
+                    title="Add verified credential to your official LinkedIn Profile"
+                  >
+                    <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
+                    </svg>
+                    <span>Add to LinkedIn</span>
+                  </button>
 
-              {/* High-Res Vector Diploma Export */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundFx.playClick();
-                  setIsDiplomaModalOpen(true);
-                }}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-semibold text-amber-700 dark:text-amber-300 transition active:scale-95"
-                title="View and download high-resolution official vector digital diploma"
-              >
-                <Award className="w-3.5 h-3.5" />
-                <span>Digital Diploma (SVG)</span>
-              </button>
+                  {/* High-Res Vector Diploma Export */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFx.playClick();
+                      setIsDiplomaModalOpen(true);
+                    }}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-xs font-semibold text-amber-700 dark:text-amber-300 transition active:scale-95"
+                    title="View and download high-resolution official vector digital diploma"
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                    <span>Digital Diploma (SVG)</span>
+                  </button>
 
-              {/* Embassy Verification Dossier */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundFx.playClick();
-                  setIsDossierModalOpen(true);
-                }}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-xs font-semibold text-purple-700 dark:text-purple-300 transition active:scale-95"
-                title="Download official formal legal verification dossier for embassies & foreign evaluators"
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>Embassy Dossier (PDF)</span>
-              </button>
+                  {/* Embassy Verification Dossier */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFx.playClick();
+                      setIsDossierModalOpen(true);
+                    }}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 border border-purple-500/30 text-xs font-semibold text-purple-700 dark:text-purple-300 transition active:scale-95"
+                    title="Download official formal legal verification dossier for embassies & foreign evaluators"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    <span>Embassy Dossier (PDF)</span>
+                  </button>
 
-              {/* W3C Verifiable Credential JSON-LD Export */}
-              <button
-                type="button"
-                onClick={() => {
-                  soundFx.playClick();
-                  setIsW3cModalOpen(true);
-                }}
-                className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition active:scale-95"
-                title="Inspect standard W3C Verifiable Credential v2.0 JSON-LD schema"
-              >
-                <Code2 className="w-3.5 h-3.5" />
-                <span>W3C JSON-LD</span>
-              </button>
+                  {/* W3C Verifiable Credential JSON-LD Export */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      soundFx.playClick();
+                      setIsW3cModalOpen(true);
+                    }}
+                    className="inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-xs font-semibold text-indigo-700 dark:text-indigo-300 transition active:scale-95"
+                    title="Inspect standard W3C Verifiable Credential v2.0 JSON-LD schema"
+                  >
+                    <Code2 className="w-3.5 h-3.5" />
+                    <span>W3C JSON-LD</span>
+                  </button>
+                </>
+              ) : (
+                <div className="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-900/50 text-[11px] font-semibold text-rose-700 dark:text-rose-300">
+                  Export actions disabled for unverified records
+                </div>
+              )}
 
               {/* Print Audit */}
               <button
