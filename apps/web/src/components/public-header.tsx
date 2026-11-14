@@ -99,10 +99,6 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
           {/* Brand Logo */}
           <div className="flex-shrink-0 flex items-center space-x-3">
             <VeriCredLogo size="md" theme="auto" />
-            <span className="hidden xl:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse mr-1" />
-              FUD Flagship Node
-            </span>
           </div>
 
           {/* Center Desktop Navigation */}
