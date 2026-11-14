@@ -6,12 +6,13 @@ Allow: /docs
 Allow: /pricing
 Allow: /institutions
 Allow: /verify
+Allow: /contact
 Allow: /credentials/demo
 Allow: /register
 Allow: /login
 Allow: /google*.html
 
-# Keep internal administrative dashboards and private management routes out of search results
+# Disallow internal administrative and private mutation routes
 Disallow: /dashboard
 Disallow: /dashboard/
 Disallow: /settings
@@ -23,3 +24,4 @@ Disallow: /audit/
 Disallow: /credentials/new
 
 Sitemap: https://vericred.web.app/sitemap.xml
+Host: https://vericred.web.app
