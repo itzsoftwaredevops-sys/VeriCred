@@ -35,6 +35,7 @@ interface EmbassyDossierModalProps {
     graduationDate?: string;
     canonicalHash?: string;
     txHash?: string;
+    contractAddress?: string;
     verifiedAt?: string;
   };
 }
@@ -214,7 +215,7 @@ export function EmbassyDossierModal({
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                 <span className="text-slate-500">Smart Contract Anchor:</span>
                 <span className="text-slate-800 font-bold">
-                  0x0165878A594ca255338adfa4d48449f69242Eb8F (Chain ID: 11155111)
+                  {credential.contractAddress || process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || 'Pending Deployment'} (Chain ID: 11155111)
                 </span>
               </div>
             </div>

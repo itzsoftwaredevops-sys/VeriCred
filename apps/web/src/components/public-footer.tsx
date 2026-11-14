@@ -85,12 +85,16 @@ export function PublicFooter() {
                 <span className="text-[10px] text-slate-400 font-mono">Chain ID: 11155111</span>
               </div>
               <div className="font-mono text-[11px] text-slate-300 break-all bg-black/40 p-2 rounded-lg border border-white/5">
-                0x0165878A594ca255338adfa4d48449f69242Eb8F
+                {process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || 'Pending Sepolia Deployment'}
               </div>
               <div className="flex items-center justify-between text-[11px] text-slate-400 pt-0.5">
                 <span>EIP-712 Gasless Meta-Tx</span>
                 <a
-                  href="https://sepolia.etherscan.io/address/0x0165878A594ca255338adfa4d48449f69242Eb8F"
+                  href={
+                    process.env.NEXT_PUBLIC_REGISTRY_ADDRESS
+                      ? `https://sepolia.etherscan.io/address/${process.env.NEXT_PUBLIC_REGISTRY_ADDRESS}`
+                      : 'https://sepolia.etherscan.io'
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className="text-teal-400 hover:text-teal-300 inline-flex items-center gap-1 transition"
@@ -201,12 +205,6 @@ export function PublicFooter() {
               <span>Consortium Nodes</span>
             </h4>
             <ul className="space-y-2.5 text-xs text-slate-300">
-              <li>
-                <Link href="/institutions" className="hover:text-white transition font-medium text-white flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-teal-400" />
-                  <span>Federal Univ. Dutse (Flagship)</span>
-                </Link>
-              </li>
               <li>
                 <Link href="/institutions" className="hover:text-white transition">
                   Fed. Univ. of Tech. Akure (FUTA)

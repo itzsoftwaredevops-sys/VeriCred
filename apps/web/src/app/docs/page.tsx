@@ -231,10 +231,14 @@ export default function DocsPage() {
                   <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                 </div>
                 <div className="text-[10px] font-mono text-slate-700 dark:text-slate-300 break-all bg-slate-50 dark:bg-slate-900 p-2 rounded-lg border border-slate-200 dark:border-slate-800">
-                  0x0165878A594ca255338adfa4d48449f69242Eb8F
+                  {process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || 'Pending Sepolia Deployment'}
                 </div>
                 <a
-                  href="https://sepolia.etherscan.io/address/0x0165878A594ca255338adfa4d48449f69242Eb8F"
+                  href={
+                    process.env.NEXT_PUBLIC_REGISTRY_ADDRESS
+                      ? `https://sepolia.etherscan.io/address/${process.env.NEXT_PUBLIC_REGISTRY_ADDRESS}`
+                      : 'https://sepolia.etherscan.io'
+                  }
                   target="_blank"
                   rel="noreferrer"
                   className="text-[10px] text-blue-600 dark:text-blue-400 font-bold hover:underline inline-flex items-center gap-1 pt-0.5"

@@ -44,4 +44,5 @@ export interface IBlockchainService {
   getFingerprintById(credentialId: string): Promise<string | null>;
   isCredentialActive(fingerprint: string): Promise<boolean>;
   getNetworkInfo(): Promise<NetworkInfo>;
+  getRelayerBalance(): Promise<{ balanceEth: string; isLow: boolean }>;
 }

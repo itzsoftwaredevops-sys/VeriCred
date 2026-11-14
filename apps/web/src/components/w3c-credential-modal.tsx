@@ -27,6 +27,7 @@ interface W3cCredentialModalProps {
     graduationDate?: string;
     canonicalHash?: string;
     txHash?: string;
+    contractAddress?: string;
   };
 }
 
@@ -64,7 +65,7 @@ export function W3cCredentialModal({
       type: 'EthereumSepoliaSmartContractProof2026',
       created: new Date().toISOString(),
       proofPurpose: 'assertionMethod',
-      verificationMethod: '0x0165878A594ca255338adfa4d48449f69242Eb8F#key-1',
+      verificationMethod: `${credential.contractAddress || process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || 'did:pkh:eip155:11155111:registry'}#key-1`,
       jcsStandard: 'RFC-8785-JCS',
       canonicalDigest: credential.canonicalHash || '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
       ethereumTx: credential.txHash || '0x8f1e2d3c4b5a69781029384756abcdef1234567890abcdef1234567890abcdef',

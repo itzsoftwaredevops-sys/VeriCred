@@ -87,6 +87,57 @@ export class BlockchainService implements IBlockchainService, OnModuleInit {
     return { contract: this.contract, wallet: this.relayerWallet };
   }
 
+  /**
+   * Sequential execution queue to prevent nonce collisions under concurrent requests.
+   */
+  private txQueue: Promise<any> = Promise.resolve();
+
+  private enqueueTx<T>(operation: () => Promise<T>): Promise<T> {
+    const next = this.txQueue.then(operation, operation);
+    this.txQueue = next.catch(() => {});
+    return next;
+  }
+
+  /**
+   * Retrieves dynamic EIP-1559 gas fee overrides with a safety tip buffer.
+   */
+  private async getGasOverrides(): Promise<ethers.Overrides> {
+    if (!this.provider) return {};
+    try {
+      const feeData = await this.provider.getFeeData();
+      if (feeData.maxFeePerGas && feeData.maxPriorityFeePerGas) {
+        // 25% buffer on top of base fee and priority fee to avoid mempool stalls on Sepolia
+        const maxPriorityFeePerGas = (feeData.maxPriorityFeePerGas * 125n) / 100n;
+        const maxFeePerGas = (feeData.maxFeePerGas * 125n) / 100n;
+        return { maxFeePerGas, maxPriorityFeePerGas };
+      }
+      if (feeData.gasPrice) {
+        return { gasPrice: (feeData.gasPrice * 125n) / 100n };
+      }
+    } catch (err: any) {
+      this.logger.warn(`Failed to estimate dynamic gas overrides: ${err.message}. Relying on provider defaults.`);
+    }
+    return {};
+  }
+
+  /**
+   * Queries the current ETH balance of the relayer wallet.
+   */
+  async getRelayerBalance(): Promise<{ balanceEth: string; isLow: boolean }> {
+    if (!this.provider || !this.relayerWallet) {
+      return { balanceEth: '0', isLow: true };
+    }
+    try {
+      const balanceWei = await this.provider.getBalance(this.relayerWallet.address);
+      const balanceEth = ethers.formatEther(balanceWei);
+      const isLow = balanceWei < ethers.parseEther('0.02');
+      return { balanceEth, isLow };
+    } catch (err: any) {
+      this.logger.warn(`Failed to query relayer balance: ${err.message}`);
+      return { balanceEth: '0', isLow: true };
+    }
+  }
+
   private formatFingerprint(fingerprint: string): string {
     const clean = fingerprint.startsWith('0x') ? fingerprint : `0x${fingerprint}`;
     if (clean.length !== 66) {
@@ -105,39 +156,42 @@ export class BlockchainService implements IBlockchainService, OnModuleInit {
     const { contract } = this.ensureReady();
     const formattedFingerprint = this.formatFingerprint(fingerprint);
 
-    try {
-      this.logger.log(
-        `Submitting credential registration on-chain. Credential ID: ${credentialId} | Fingerprint: ${formattedFingerprint}`,
-      );
+    return this.enqueueTx(async () => {
+      try {
+        this.logger.log(
+          `Submitting credential registration on-chain. Credential ID: ${credentialId} | Fingerprint: ${formattedFingerprint}`,
+        );
 
-      const tx = await contract.registerCredential(credentialId, formattedFingerprint);
-      this.logger.log(`Transaction broadcasted: ${tx.hash}. Awaiting confirmation receipt...`);
+        const overrides = await this.getGasOverrides();
+        const tx = await contract.registerCredential(credentialId, formattedFingerprint, overrides);
+        this.logger.log(`Transaction broadcasted: ${tx.hash}. Awaiting confirmation receipt...`);
 
-      const receipt = await tx.wait(1);
-      if (!receipt || receipt.status !== 1) {
-        throw new Error(`Transaction reverted or failed. Hash: ${tx.hash}`);
+        const receipt = await tx.wait(1);
+        if (!receipt || receipt.status !== 1) {
+          throw new Error(`Transaction reverted or failed. Hash: ${tx.hash}`);
+        }
+
+        const block = await this.provider?.getBlock(receipt.blockNumber);
+        const anchoredAt = block ? new Date(Number(block.timestamp) * 1000) : new Date();
+
+        this.logger.log(
+          `Credential anchored successfully on-chain! Tx: ${receipt.hash} | Block: ${receipt.blockNumber}`,
+        );
+
+        return {
+          txHash: receipt.hash,
+          blockNumber: Number(receipt.blockNumber),
+          contractAddress: this.contractAddress,
+          chainId: this.chainId,
+          anchoredAt,
+          fingerprint: formattedFingerprint,
+          credentialId,
+        };
+      } catch (error: any) {
+        this.handleContractError(error, formattedFingerprint);
+        throw error;
       }
-
-      const block = await this.provider?.getBlock(receipt.blockNumber);
-      const anchoredAt = block ? new Date(Number(block.timestamp) * 1000) : new Date();
-
-      this.logger.log(
-        `Credential anchored successfully on-chain! Tx: ${receipt.hash} | Block: ${receipt.blockNumber}`,
-      );
-
-      return {
-        txHash: receipt.hash,
-        blockNumber: Number(receipt.blockNumber),
-        contractAddress: this.contractAddress,
-        chainId: this.chainId,
-        anchoredAt,
-        fingerprint: formattedFingerprint,
-        credentialId,
-      };
-    } catch (error: any) {
-      this.handleContractError(error, formattedFingerprint);
-      throw error;
-    }
+    });
   }
 
   /**
@@ -147,28 +201,31 @@ export class BlockchainService implements IBlockchainService, OnModuleInit {
     const { contract } = this.ensureReady();
     const formattedFingerprint = this.formatFingerprint(fingerprint);
 
-    try {
-      this.logger.log(`Submitting credential suspension on-chain. Fingerprint: ${formattedFingerprint}`);
-      const tx = await contract.suspendCredential(formattedFingerprint, reason);
-      const receipt = await tx.wait(1);
+    return this.enqueueTx(async () => {
+      try {
+        this.logger.log(`Submitting credential suspension on-chain. Fingerprint: ${formattedFingerprint}`);
+        const overrides = await this.getGasOverrides();
+        const tx = await contract.suspendCredential(formattedFingerprint, reason, overrides);
+        const receipt = await tx.wait(1);
 
-      if (!receipt || receipt.status !== 1) {
-        throw new Error(`Suspension transaction failed. Hash: ${tx.hash}`);
+        if (!receipt || receipt.status !== 1) {
+          throw new Error(`Suspension transaction failed. Hash: ${tx.hash}`);
+        }
+
+        return {
+          txHash: receipt.hash,
+          blockNumber: Number(receipt.blockNumber),
+          contractAddress: this.contractAddress,
+          chainId: this.chainId,
+          updatedAt: new Date(),
+          fingerprint: formattedFingerprint,
+          newStatus: OnChainStatus.SUSPENDED,
+        };
+      } catch (error: any) {
+        this.handleContractError(error, formattedFingerprint);
+        throw error;
       }
-
-      return {
-        txHash: receipt.hash,
-        blockNumber: Number(receipt.blockNumber),
-        contractAddress: this.contractAddress,
-        chainId: this.chainId,
-        updatedAt: new Date(),
-        fingerprint: formattedFingerprint,
-        newStatus: OnChainStatus.SUSPENDED,
-      };
-    } catch (error: any) {
-      this.handleContractError(error, formattedFingerprint);
-      throw error;
-    }
+    });
   }
 
   /**
@@ -178,28 +235,31 @@ export class BlockchainService implements IBlockchainService, OnModuleInit {
     const { contract } = this.ensureReady();
     const formattedFingerprint = this.formatFingerprint(fingerprint);
 
-    try {
-      this.logger.log(`Submitting credential reactivation on-chain. Fingerprint: ${formattedFingerprint}`);
-      const tx = await contract.reactivateCredential(formattedFingerprint, reason);
-      const receipt = await tx.wait(1);
+    return this.enqueueTx(async () => {
+      try {
+        this.logger.log(`Submitting credential reactivation on-chain. Fingerprint: ${formattedFingerprint}`);
+        const overrides = await this.getGasOverrides();
+        const tx = await contract.reactivateCredential(formattedFingerprint, reason, overrides);
+        const receipt = await tx.wait(1);
 
-      if (!receipt || receipt.status !== 1) {
-        throw new Error(`Reactivation transaction failed. Hash: ${tx.hash}`);
+        if (!receipt || receipt.status !== 1) {
+          throw new Error(`Reactivation transaction failed. Hash: ${tx.hash}`);
+        }
+
+        return {
+          txHash: receipt.hash,
+          blockNumber: Number(receipt.blockNumber),
+          contractAddress: this.contractAddress,
+          chainId: this.chainId,
+          updatedAt: new Date(),
+          fingerprint: formattedFingerprint,
+          newStatus: OnChainStatus.ACTIVE,
+        };
+      } catch (error: any) {
+        this.handleContractError(error, formattedFingerprint);
+        throw error;
       }
-
-      return {
-        txHash: receipt.hash,
-        blockNumber: Number(receipt.blockNumber),
-        contractAddress: this.contractAddress,
-        chainId: this.chainId,
-        updatedAt: new Date(),
-        fingerprint: formattedFingerprint,
-        newStatus: OnChainStatus.ACTIVE,
-      };
-    } catch (error: any) {
-      this.handleContractError(error, formattedFingerprint);
-      throw error;
-    }
+    });
   }
 
   /**
@@ -209,28 +269,31 @@ export class BlockchainService implements IBlockchainService, OnModuleInit {
     const { contract } = this.ensureReady();
     const formattedFingerprint = this.formatFingerprint(fingerprint);
 
-    try {
-      this.logger.log(`Submitting credential revocation on-chain. Fingerprint: ${formattedFingerprint}`);
-      const tx = await contract.revokeCredential(formattedFingerprint, reason);
-      const receipt = await tx.wait(1);
+    return this.enqueueTx(async () => {
+      try {
+        this.logger.log(`Submitting credential revocation on-chain. Fingerprint: ${formattedFingerprint}`);
+        const overrides = await this.getGasOverrides();
+        const tx = await contract.revokeCredential(formattedFingerprint, reason, overrides);
+        const receipt = await tx.wait(1);
 
-      if (!receipt || receipt.status !== 1) {
-        throw new Error(`Revocation transaction failed. Hash: ${tx.hash}`);
+        if (!receipt || receipt.status !== 1) {
+          throw new Error(`Revocation transaction failed. Hash: ${tx.hash}`);
+        }
+
+        return {
+          txHash: receipt.hash,
+          blockNumber: Number(receipt.blockNumber),
+          contractAddress: this.contractAddress,
+          chainId: this.chainId,
+          updatedAt: new Date(),
+          fingerprint: formattedFingerprint,
+          newStatus: OnChainStatus.REVOKED,
+        };
+      } catch (error: any) {
+        this.handleContractError(error, formattedFingerprint);
+        throw error;
       }
-
-      return {
-        txHash: receipt.hash,
-        blockNumber: Number(receipt.blockNumber),
-        contractAddress: this.contractAddress,
-        chainId: this.chainId,
-        updatedAt: new Date(),
-        fingerprint: formattedFingerprint,
-        newStatus: OnChainStatus.REVOKED,
-      };
-    } catch (error: any) {
-      this.handleContractError(error, formattedFingerprint);
-      throw error;
-    }
+    });
   }
 
   /**

@@ -4,6 +4,11 @@ import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { ConfigService } from '@nestjs/config';
 
+// Ensure BigInt values (e.g., Ethereum block numbers) serialize safely in JSON responses
+(BigInt.prototype as any).toJSON = function () {
+  return this.toString();
+};
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
@@ -30,7 +35,7 @@ async function bootstrap() {
       if (!origin || allowedOrigins.includes(origin) || allowedOrigins.includes('*')) {
         callback(null, true);
       } else {
-        callback(null, true);
+        callback(new Error(`Origin '${origin}' not allowed by CORS policy`));
       }
     },
     credentials: true,

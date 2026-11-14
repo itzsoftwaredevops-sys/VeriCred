@@ -180,10 +180,14 @@ export class VerificationService {
     const fingerprintFoundOnChain = !!onChainRecord;
     const expectedIssuer = institution.issuerAddress.toLowerCase();
     const onChainIssuer = onChainRecord ? onChainRecord.issuer.toLowerCase() : '';
-    const issuerMatches =
-      fingerprintFoundOnChain && onChainIssuer === expectedIssuer;
-
     const networkInfo = await this.blockchainService.getNetworkInfo();
+    const relayerAddress = networkInfo.relayerAddress ? networkInfo.relayerAddress.toLowerCase() : '';
+
+    // The on-chain issuer is authentic if it matches the institution's designated wallet
+    // OR the authorized system relayer wallet anchoring on behalf of the institution.
+    const isDirectIssuer = onChainIssuer === expectedIssuer;
+    const isRelayerIssuer = relayerAddress ? onChainIssuer === relayerAddress : false;
+    const issuerMatches = fingerprintFoundOnChain && (isDirectIssuer || isRelayerIssuer);
 
     const blockchainProofCheck = {
       passed: blockchainAvailable && fingerprintFoundOnChain && issuerMatches,
@@ -201,7 +205,9 @@ export class VerificationService {
         : !fingerprintFoundOnChain
         ? 'Fingerprint is not anchored on the public blockchain registry.'
         : !issuerMatches
-        ? `On-chain issuer (${onChainIssuer}) does not match authorized institution wallet (${expectedIssuer}).`
+        ? `On-chain issuer (${onChainIssuer}) does not match authorized institution wallet (${expectedIssuer}) or system relayer.`
+        : isRelayerIssuer && !isDirectIssuer
+        ? `Cryptographic proof anchored via verified system relayer (${onChainIssuer}) on behalf of ${institution.code} at contract ${credential.contractAddress || networkInfo.contractAddress}.`
         : `Cryptographic proof verified on-chain at contract ${credential.contractAddress || networkInfo.contractAddress} (Chain ID: ${credential.chainId || networkInfo.chainId}).`,
     };
 

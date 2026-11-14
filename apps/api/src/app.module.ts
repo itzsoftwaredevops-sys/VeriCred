@@ -8,6 +8,7 @@ import { CredentialsModule } from './modules/credentials/credentials.module';
 import { BlockchainModule } from './modules/blockchain/blockchain.module';
 import { VerificationModule } from './modules/verification/verification.module';
 import { InstitutionsModule } from './modules/institutions/institutions.module';
+import { HealthModule } from './modules/health/health.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { validateEnvironment } from './config/env.validation';
@@ -24,6 +25,7 @@ import { validateEnvironment } from './config/env.validation';
         limit: 100,
       },
     ]),
+    HealthModule,
     PrismaModule,
     AuditModule,
     AuthModule,

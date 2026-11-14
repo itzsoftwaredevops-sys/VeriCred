@@ -57,3 +57,7 @@ firebase-debug.log
 firebase-debug.*.log
 *.tsbuildinfo
 
+# Nested duplicate clones / scratch
+/VeriCred/
+
+

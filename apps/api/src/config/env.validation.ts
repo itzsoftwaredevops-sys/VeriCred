@@ -1,5 +1,5 @@
 import { plainToInstance } from 'class-transformer';
-import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, validateSync } from 'class-validator';
+import { IsEnum, IsNotEmpty, IsNumber, IsOptional, IsString, Matches, validateSync } from 'class-validator';
 
 enum Environment {
   Development = 'development',
@@ -30,6 +30,9 @@ export class EnvironmentVariables {
 
   @IsString()
   @IsNotEmpty()
+  @Matches(/^(https?|wss?):\/\/.+/, {
+    message: 'RPC_URL must be a valid HTTP(S) or WS(S) URL',
+  })
   RPC_URL: string;
 
   @IsNumber()
@@ -46,7 +49,13 @@ export class EnvironmentVariables {
 }
 
 export function validateEnvironment(config: Record<string, unknown>) {
-  const validatedConfig = plainToInstance(EnvironmentVariables, config, {
+  // Support SEPOLIA_RPC_URL fallback when RPC_URL is not explicitly provided
+  const normalizedConfig: Record<string, unknown> = { ...config };
+  if (!normalizedConfig.RPC_URL && normalizedConfig.SEPOLIA_RPC_URL) {
+    normalizedConfig.RPC_URL = normalizedConfig.SEPOLIA_RPC_URL;
+  }
+
+  const validatedConfig = plainToInstance(EnvironmentVariables, normalizedConfig, {
     enableImplicitConversion: true,
   });
   const errors = validateSync(validatedConfig, { skipMissingProperties: false });

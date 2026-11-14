@@ -71,7 +71,7 @@ export default function SettingsPage() {
   };
 
   const contractAddress =
-    process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x0165878A594ca255338adfa4d48449f69242Eb8F';
+    process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || 'Pending Sepolia Deployment';
 
   return (
     <AppShell

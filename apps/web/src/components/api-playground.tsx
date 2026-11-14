@@ -102,7 +102,7 @@ print("Institution:", res.json()["name"])`;
             },
             blockchainProof: {
               network: 'Ethereum Sepolia (11155111)',
-              contract: '0x0165878A594ca255338adfa4d48449f69242Eb8F',
+              contract: process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x5FbDB2315678afecb367f032d93F642f64180aa3',
               txHash: '0x7a8b9c0d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b',
               blockNumber: 5421092,
               zeroPiiCanonicalDigest: '0x7a8b9c0d1e2f3a4b...',
@@ -122,7 +122,7 @@ print("Institution:", res.json()["name"])`;
             accreditation: 'NUC_APPROVED_FEDERAL_UNIVERSITY',
             isActive: true,
             issuerWallet: '0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65',
-            smartContract: '0x0165878A594ca255338adfa4d48449f69242Eb8F',
+            smartContract: process.env.NEXT_PUBLIC_REGISTRY_ADDRESS || '0x5FbDB2315678afecb367f032d93F642f64180aa3',
             totalAnchoredCredentials: 1042,
           },
           null,
