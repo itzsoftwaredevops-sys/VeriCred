@@ -20,6 +20,7 @@ import {
   X,
   LogOut,
   Shield,
+  ShieldCheck,
   ArrowRight,
   ExternalLink,
 } from 'lucide-react';
@@ -123,6 +124,7 @@ export function AppShell({
         { label: 'Sample Diploma', href: '/credentials/demo' },
       ],
     },
+    { label: 'Issuer & Trust', href: '/dashboard/issuer', icon: ShieldCheck },
     { label: 'Institutions', href: '/institutions', icon: Building2 },
     { label: 'Users', href: '/users', icon: Users },
     { label: 'Audit Logs', href: '/audit', icon: FileText },

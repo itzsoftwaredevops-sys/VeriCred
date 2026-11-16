@@ -11,7 +11,7 @@ import { PrismaService } from '../../prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
-import { Role, AuditAction } from '@prisma/client';
+import { Role, AuditAction, IssuerCategory, IssuerTrustTier, VerificationReviewStatus } from '@prisma/client';
 import * as bcrypt from 'bcrypt';
 import * as crypto from 'crypto';
 
@@ -44,18 +44,19 @@ export class AuthService {
     let institutionId: string | null = null;
 
     if (dto.role !== Role.SUPER_ADMIN) {
-      if (!dto.institutionCode) {
-        throw new BadRequestException('Institution code is required for non-superadmin accounts');
-      }
+      if (dto.institutionCode) {
+        const institution = await this.prisma.institution.findUnique({
+          where: { code: dto.institutionCode },
+        });
 
-      const institution = await this.prisma.institution.findUnique({
-        where: { code: dto.institutionCode },
-      });
-
-      if (!institution || !institution.isActive) {
-        throw new NotFoundException(`Active institution with code '${dto.institutionCode}' not found`);
+        if (!institution || !institution.isActive) {
+          throw new NotFoundException(`Active institution with code '${dto.institutionCode}' not found`);
+        }
+        institutionId = institution.id;
+      } else if (dto.role !== Role.ISSUER) {
+        // Individual issuers are permitted without an institution code; other roles require an institution
+        throw new BadRequestException('Institution code is required for institutional student and admin accounts');
       }
-      institutionId = institution.id;
     }
 
     // Hash password with bcrypt - NEVER store plaintext passwords
@@ -86,6 +87,52 @@ export class AuthService {
         createdAt: true,
       },
     });
+
+    // Auto-provision initial IssuerProfile if user registered as an individual ISSUER
+    if (user.role === Role.ISSUER && !institutionId) {
+      const fullName = `${user.firstName} ${user.lastName}`.trim();
+      const baseSlug = fullName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'educator';
+      const slug = `${baseSlug}-${crypto.randomBytes(2).toString('hex')}`;
+
+      await this.prisma.issuerProfile.create({
+        data: {
+          category: IssuerCategory.INDIVIDUAL,
+          displayName: fullName,
+          slug,
+          contactEmail: user.email,
+          trustTier: IssuerTrustTier.TIER_0_REGISTERED,
+          verificationStatus: VerificationReviewStatus.NOT_SUBMITTED,
+          userId: user.id,
+        },
+      });
+    } else if (institutionId) {
+      // Ensure the associated institution has an IssuerProfile
+      const existingProfile = await this.prisma.issuerProfile.findUnique({
+        where: { institutionId },
+      });
+      if (!existingProfile) {
+        const institution = await this.prisma.institution.findUnique({
+          where: { id: institutionId },
+        });
+        if (institution) {
+          const baseSlug = institution.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'institution';
+          const slug = `${baseSlug}-${crypto.randomBytes(2).toString('hex')}`;
+          await this.prisma.issuerProfile.create({
+            data: {
+              category: IssuerCategory.ORGANISATION,
+              displayName: institution.name,
+              slug,
+              contactEmail: user.email,
+              website: institution.website,
+              logoUrl: institution.logoUrl,
+              trustTier: IssuerTrustTier.TIER_0_REGISTERED,
+              verificationStatus: VerificationReviewStatus.NOT_SUBMITTED,
+              institutionId: institution.id,
+            },
+          });
+        }
+      }
+    }
 
     // Record audit log
     await this.auditService.log({

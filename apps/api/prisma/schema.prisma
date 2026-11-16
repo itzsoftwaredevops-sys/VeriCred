@@ -48,6 +48,32 @@ enum AuditAction {
   AUTH_REFRESH_SUCCESS
   AUTH_REFRESH_REUSE_DETECTED
   AUTH_UNAUTHORIZED_ACCESS_ATTEMPT
+  ISSUER_PROFILE_CREATED
+  ISSUER_PROFILE_UPDATED
+  ISSUER_VERIFICATION_SUBMITTED
+  ISSUER_VERIFICATION_APPROVED
+  ISSUER_VERIFICATION_REJECTED
+  ISSUER_VERIFICATION_SUSPENDED
+  ISSUER_VERIFICATION_REINSTATED
+}
+
+enum IssuerCategory {
+  ORGANISATION
+  INDIVIDUAL
+}
+
+enum IssuerTrustTier {
+  TIER_0_REGISTERED
+  TIER_1_IDENTITY_VERIFIED
+  TIER_2_ORGANISATION_VERIFIED
+}
+
+enum VerificationReviewStatus {
+  NOT_SUBMITTED
+  PENDING_REVIEW
+  APPROVED
+  REJECTED
+  SUSPENDED
 }
 
 model Institution {
@@ -64,6 +90,7 @@ model Institution {
   users         User[]
   credentials   Credential[]
   auditLogs     AuditLog[]
+  issuerProfile IssuerProfile?
 
   @@index([issuerAddress])
   @@index([code])
@@ -85,10 +112,12 @@ model User {
   institutionId String?
   institution   Institution? @relation(fields: [institutionId], references: [id], onDelete: SetNull)
 
-  issuedCredentials Credential[]   @relation("IssuedByUser")
-  ownedCredentials  Credential[]   @relation("StudentCredentials")
-  refreshTokens     RefreshToken[]
-  auditLogs         AuditLog[]
+  issuedCredentials       Credential[]         @relation("IssuedByUser")
+  ownedCredentials        Credential[]         @relation("StudentCredentials")
+  refreshTokens           RefreshToken[]
+  auditLogs               AuditLog[]
+  individualIssuerProfile IssuerProfile?       @relation("IndividualIssuerProfile")
+  reviewedVerifications   IssuerVerification[] @relation("ReviewerUser")
 
   @@index([email])
   @@index([institutionId, role])
@@ -166,4 +195,61 @@ model AuditLog {
   @@index([credentialId])
   @@index([performedById])
   @@index([institutionId])
+}
+
+model IssuerProfile {
+  id                 String                   @id @default(uuid())
+  category           IssuerCategory           @default(ORGANISATION)
+  displayName        String
+  slug               String                   @unique
+  description        String?
+  logoUrl            String?
+  signatureUrl       String?
+  contactEmail       String
+  contactPhone       String?
+  country            String?                  @default("Nigeria")
+  state              String?
+  city               String?
+  website            String?
+  trustTier          IssuerTrustTier          @default(TIER_0_REGISTERED)
+  verificationStatus VerificationReviewStatus @default(NOT_SUBMITTED)
+  isActive           Boolean                  @default(true)
+  createdAt          DateTime                 @default(now())
+  updatedAt          DateTime                 @updatedAt
+
+  // Link to legacy Institution (if ORGANISATION) or User (if INDIVIDUAL)
+  institutionId      String?                  @unique
+  institution        Institution?             @relation(fields: [institutionId], references: [id], onDelete: Cascade)
+
+  userId             String?                  @unique
+  user               User?                    @relation("IndividualIssuerProfile", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Submissions for identity / organization verification
+  verifications      IssuerVerification[]
+
+  @@index([category])
+  @@index([trustTier])
+  @@index([verificationStatus])
+}
+
+model IssuerVerification {
+  id               String                   @id @default(uuid())
+  issuerProfileId  String
+  issuerProfile    IssuerProfile            @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  submittedTier    IssuerTrustTier
+  documentType     String                   // e.g. "GOVERNMENT_ID", "CAC_REGISTRATION", "TAX_CERTIFICATE", "OPERATING_LICENSE"
+  documentUrl      String
+  documentMetadata Json?                    // document reference no, registration number, etc.
+  status           VerificationReviewStatus @default(PENDING_REVIEW)
+  rejectionReason  String?
+  reviewerUserId   String?
+  reviewer         User?                    @relation("ReviewerUser", fields: [reviewerUserId], references: [id], onDelete: SetNull)
+  reviewedAt       DateTime?
+  notes            String?
+  createdAt        DateTime                 @default(now())
+  updatedAt        DateTime                 @updatedAt
+
+  @@index([issuerProfileId])
+  @@index([status])
+  @@index([submittedTier])
 }

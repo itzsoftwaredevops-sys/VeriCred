@@ -52,6 +52,71 @@ export enum AuditAction {
   AUTH_REFRESH_SUCCESS = 'AUTH_REFRESH_SUCCESS',
   AUTH_REFRESH_REUSE_DETECTED = 'AUTH_REFRESH_REUSE_DETECTED',
   AUTH_UNAUTHORIZED_ACCESS_ATTEMPT = 'AUTH_UNAUTHORIZED_ACCESS_ATTEMPT',
+  ISSUER_PROFILE_CREATED = 'ISSUER_PROFILE_CREATED',
+  ISSUER_PROFILE_UPDATED = 'ISSUER_PROFILE_UPDATED',
+  ISSUER_VERIFICATION_SUBMITTED = 'ISSUER_VERIFICATION_SUBMITTED',
+  ISSUER_VERIFICATION_APPROVED = 'ISSUER_VERIFICATION_APPROVED',
+  ISSUER_VERIFICATION_REJECTED = 'ISSUER_VERIFICATION_REJECTED',
+  ISSUER_VERIFICATION_SUSPENDED = 'ISSUER_VERIFICATION_SUSPENDED',
+  ISSUER_VERIFICATION_REINSTATED = 'ISSUER_VERIFICATION_REINSTATED',
+}
+
+export enum IssuerCategory {
+  ORGANISATION = 'ORGANISATION',
+  INDIVIDUAL = 'INDIVIDUAL',
+}
+
+export enum IssuerTrustTier {
+  TIER_0_REGISTERED = 'TIER_0_REGISTERED',
+  TIER_1_IDENTITY_VERIFIED = 'TIER_1_IDENTITY_VERIFIED',
+  TIER_2_ORGANISATION_VERIFIED = 'TIER_2_ORGANISATION_VERIFIED',
+}
+
+export enum VerificationReviewStatus {
+  NOT_SUBMITTED = 'NOT_SUBMITTED',
+  PENDING_REVIEW = 'PENDING_REVIEW',
+  APPROVED = 'APPROVED',
+  REJECTED = 'REJECTED',
+  SUSPENDED = 'SUSPENDED',
+}
+
+export interface IssuerProfileRecord {
+  id: string;
+  category: IssuerCategory;
+  displayName: string;
+  slug: string;
+  description?: string;
+  logoUrl?: string;
+  signatureUrl?: string;
+  contactEmail: string;
+  contactPhone?: string;
+  country?: string;
+  state?: string;
+  city?: string;
+  website?: string;
+  trustTier: IssuerTrustTier;
+  verificationStatus: VerificationReviewStatus;
+  isActive: boolean;
+  institutionId?: string;
+  userId?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IssuerVerificationRecord {
+  id: string;
+  issuerProfileId: string;
+  submittedTier: IssuerTrustTier;
+  documentType: string;
+  documentUrl: string;
+  documentMetadata?: Record<string, any>;
+  status: VerificationReviewStatus;
+  rejectionReason?: string;
+  reviewerUserId?: string;
+  reviewedAt?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
 }
 
 /**
