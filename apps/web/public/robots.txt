@@ -1,3 +1,6 @@
+# VeriCred Robots Policy
+# https://vericred.web.app/robots.txt
+
 User-agent: *
 Allow: /
 Allow: /about
@@ -12,7 +15,30 @@ Allow: /register
 Allow: /login
 Allow: /google*.html
 
-# Disallow internal administrative and private mutation routes
+# Specific rules for primary search engine crawlers
+User-agent: Googlebot
+Allow: /
+Allow: /verify*
+Allow: /institutions*
+Allow: /about*
+Allow: /features*
+Allow: /docs*
+Allow: /pricing*
+Allow: /contact*
+
+User-agent: Googlebot-Image
+Allow: /logo-full.png
+Allow: /logo-icon.png
+Allow: /favicon.png
+Allow: /apple-touch-icon.png
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Disallow private administrative mutation and internal dashboard routes
 Disallow: /dashboard
 Disallow: /dashboard/
 Disallow: /settings

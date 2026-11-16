@@ -10,11 +10,11 @@ const inter = Inter({ subsets: ["latin"] });
 export const metadata: Metadata = {
   metadataBase: new URL("https://vericred.web.app"),
   title: {
-    default: "VeriCred — Decentralized Academic Credential Verification Platform",
+    default: "VeriCred — Official Academic Credential & Degree Verification Platform",
     template: "%s | VeriCred",
   },
   description:
-    "VeriCred is a decentralized academic credential platform engineered to eradicate diploma fraud globally. Powered by RFC 8785 deterministic canonicalization, Zero-PII student privacy, and Ethereum Sepolia smart contract anchoring.",
+    "Official VeriCred portal (vericred.web.app). The decentralized academic credential and degree verification platform trusted by foreign embassies, multinational organisations, universities, and background check agencies worldwide. Sub-second zero-auth verification anchored to Ethereum Sepolia.",
   applicationName: "VeriCred",
   authors: [{ name: "Abdulganiyyu Mustapha Muhammad", url: "https://github.com/itzsoftwaredevops-sys" }],
   creator: "Abdulganiyyu Mustapha Muhammad",
@@ -36,12 +36,25 @@ export const metadata: Metadata = {
   },
   keywords: [
     "VeriCred",
-    "VeriCred app",
-    "VeriCred web app",
+    "Vericred",
+    "Veri Cred",
     "vericred.web.app",
+    "vericred app",
+    "VeriCred official",
+    "VeriCred website",
+    "VeriCred verification",
+    "VeriCred portal",
+    "VeriCred degree verification",
+    "VeriCred diploma verification",
+    "VeriCred embassy verification",
+    "VeriCred organization verification",
+    "VeriCred login",
+    "VeriCred verify",
     "Academic Credentials",
     "Degree Verification",
-    "Blockchain Verification Nigeria",
+    "Diploma Verification Nigeria",
+    "Embassy degree verification portal",
+    "University certificate verification online",
     "Decentralized Academic Credentials",
     "Zero-PII Verification",
     "RFC 8785 Canonicalization",
@@ -77,18 +90,18 @@ export const metadata: Metadata = {
     locale: "en_US",
     url: "https://vericred.web.app",
     siteName: "VeriCred",
-    title: "VeriCred — Decentralized Academic Credential Verification Platform",
+    title: "VeriCred — Official Academic Credential & Degree Verification Platform",
     description:
-      "Decentralized academic credential platform. Instant zero-auth degree verification powered by RFC 8785 deterministic canonicalization, Zero-Knowledge student privacy, and Ethereum Sepolia smart contract anchoring.",
+      "Official VeriCred portal. The decentralized academic credential platform trusted by foreign embassies, multinational organisations, and universities worldwide for sub-second, zero-auth degree verification.",
     images: [
       {
-        url: "/logo-full.png",
+        url: "https://vericred.web.app/logo-full.png",
         width: 1200,
         height: 630,
-        alt: "VeriCred — Decentralized Academic Credential Verification Platform",
+        alt: "VeriCred — Official Academic Credential & Degree Verification Platform",
       },
       {
-        url: "/logo-icon.png",
+        url: "https://vericred.web.app/logo-icon.png",
         width: 512,
         height: 512,
         alt: "VeriCred 3D Hex Cryptographic Shield Icon",
@@ -99,10 +112,10 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     site: "@VeriCredOrg",
     creator: "@itzsoftwaredev",
-    title: "VeriCred — Decentralized Academic Credential Verification Platform",
+    title: "VeriCred — Official Academic Credential & Degree Verification Platform",
     description:
-      "Decentralized academic credential platform. Instant zero-auth degree verification powered by RFC 8785 canonicalization and Ethereum Sepolia smart contract anchoring.",
-    images: ["/logo-full.png"],
+      "Official VeriCred portal. Instant zero-auth degree verification for foreign embassies, employers, and universities worldwide.",
+    images: ["https://vericred.web.app/logo-full.png"],
   },
   verification: {
     google: "googlec4f8a539da09158f",
@@ -134,6 +147,13 @@ export default function RootLayout({
         "@id": "https://vericred.web.app/#organization",
         "name": "VeriCred",
         "legalName": "VeriCred Global Academic Infrastructure",
+        "alternateName": [
+          "Vericred",
+          "Veri Cred",
+          "VeriCred Protocol",
+          "VeriCred Official",
+          "vericred.web.app"
+        ],
         "url": "https://vericred.web.app",
         "logo": {
           "@type": "ImageObject",
@@ -142,7 +162,7 @@ export default function RootLayout({
           "height": 630,
           "caption": "VeriCred Logo"
         },
-        "description": "Decentralized academic credential infrastructure engineered to eradicate diploma forgery globally through cryptographic canonicalization and blockchain anchoring.",
+        "description": "Decentralized academic credential infrastructure engineered to eradicate diploma forgery globally through cryptographic canonicalization and blockchain anchoring. Trusted by foreign embassies, corporate hiring teams, and accredited universities.",
         "founder": {
           "@type": "Person",
           "name": "Abdulganiyyu Mustapha Muhammad",
@@ -155,14 +175,42 @@ export default function RootLayout({
           "RFC 8785 Canonicalization",
           "Ethereum Sepolia Smart Contracts",
           "W3C Verifiable Credentials v2.0",
-          "Diploma Fraud Prevention"
+          "Diploma Fraud Prevention",
+          "Section 84 Evidence Act 2023 Digital Admissibility",
+          "UNESCO Global Higher Education Convention"
         ],
-        "contactPoint": {
-          "@type": "ContactPoint",
-          "contactType": "Consortium Technical Desk",
-          "email": "security@vericred.org",
-          "availableLanguage": ["English", "Hausa"]
-        },
+        "audience": [
+          {
+            "@type": "Audience",
+            "audienceType": "Foreign Embassies & Consular Visa Sections"
+          },
+          {
+            "@type": "Audience",
+            "audienceType": "Multinational Organisations & Background Check Agencies"
+          },
+          {
+            "@type": "Audience",
+            "audienceType": "Accredited Universities & Academic Registrars"
+          },
+          {
+            "@type": "Audience",
+            "audienceType": "Graduates, Students & Academic Scholars"
+          }
+        ],
+        "contactPoint": [
+          {
+            "@type": "ContactPoint",
+            "contactType": "Consortium Technical Desk",
+            "email": "security@vericred.org",
+            "availableLanguage": ["English", "Hausa"]
+          },
+          {
+            "@type": "ContactPoint",
+            "contactType": "Embassy & Institutional Inquiries",
+            "email": "partners@vericred.org",
+            "availableLanguage": ["English", "Hausa"]
+          }
+        ],
         "sameAs": [
           "https://github.com/itzsoftwaredevops-sys/VeriCred",
           "https://vericred.web.app"
@@ -173,7 +221,14 @@ export default function RootLayout({
         "@id": "https://vericred.web.app/#website",
         "url": "https://vericred.web.app",
         "name": "VeriCred",
-        "description": "Decentralized academic credential issuance and zero-PII public verification anchored to Ethereum Sepolia blockchain.",
+        "alternateName": [
+          "Vericred",
+          "Veri Cred",
+          "VeriCred App",
+          "VeriCred Official Portal",
+          "vericred.web.app"
+        ],
+        "description": "Official portal for VeriCred: Decentralized academic credential issuance and zero-PII public verification anchored to the Ethereum Sepolia blockchain.",
         "publisher": {
           "@id": "https://vericred.web.app/#organization"
         },
@@ -186,6 +241,55 @@ export default function RootLayout({
           },
           "query-input": "required name=search_term_string"
         }
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://vericred.web.app/#sitelinks",
+        "name": "VeriCred Key Services & Sitelinks",
+        "itemListElement": [
+          {
+            "@type": "SiteNavigationElement",
+            "position": 1,
+            "name": "Public Verifier (Zero Auth)",
+            "description": "Instant degree verification for embassies, background checkers, and employers.",
+            "url": "https://vericred.web.app/verify"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 2,
+            "name": "Consortium Universities",
+            "description": "Accredited higher education institutions and registrar node network.",
+            "url": "https://vericred.web.app/institutions"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 3,
+            "name": "Protocol Architecture",
+            "description": "4-Point verification invariants, RFC 8785 canonicalization, and smart contract anchoring.",
+            "url": "https://vericred.web.app/features"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 4,
+            "name": "Developer APIs & Docs",
+            "description": "REST APIs, EIP-712 gasless relayer, and W3C JSON-LD credential schema documentation.",
+            "url": "https://vericred.web.app/docs"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 5,
+            "name": "Institutional Pricing & ROI",
+            "description": "University ROI calculator and transparent consortium deployment tiers.",
+            "url": "https://vericred.web.app/pricing"
+          },
+          {
+            "@type": "SiteNavigationElement",
+            "position": 6,
+            "name": "Contact Consortium Desk",
+            "description": "Direct support desk for university onboarding and technical inquiries.",
+            "url": "https://vericred.web.app/contact"
+          }
+        ]
       },
       {
         "@type": "SoftwareApplication",
@@ -210,6 +314,7 @@ export default function RootLayout({
           "RFC 8785 Deterministic Canonicalization Engine",
           "Ethereum Sepolia Smart Contract Immutability",
           "Sub-second Instant Public QR Verification",
+          "Foreign Embassy Visa Credential Audit",
           "Cryptographic SVG & PDF Diploma Export",
           "Multi-Sig Senate Ceremony Simulator",
           "Accredited Registrar Consortium Network"
@@ -221,10 +326,34 @@ export default function RootLayout({
         "mainEntity": [
           {
             "@type": "Question",
+            "name": "How do foreign embassies, organisations, and employers verify degrees on VeriCred?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Embassies, employers, and background screening agencies can simply visit https://vericred.web.app/verify or scan the QR code printed on any VeriCred digital diploma. The system returns an instant cryptographic verdict in under 800 milliseconds without requiring any login, subscription, or Ethereum wallet."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is VeriCred free to use for embassies and background check agencies?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. Public verification on VeriCred is 100% free with zero fees, zero authentication gates, and zero blockchain gas requirements for verifiers."
+            }
+          },
+          {
+            "@type": "Question",
             "name": "How does VeriCred verify university degrees without exposing student personal information?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "VeriCred utilizes RFC 8785 deterministic JSON canonicalization paired with SHA-256 cryptographic hashing. Only mathematical digest proofs (fingerprints) are anchored on-chain. Zero personally identifiable information (PII) such as student names, dates of birth, or grades ever touches the public blockchain."
+              "text": "VeriCred utilizes RFC 8785 deterministic JSON canonicalization paired with SHA-256 cryptographic hashing. Only mathematical digest proofs (fingerprints) are anchored on-chain. Zero personally identifiable information (PII) such as student names, dates of birth, or grades ever touches the public blockchain, guaranteeing full compliance with GDPR and NDPR."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Is VeriCred legally admissible for official qualification verification?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Yes. VeriCred complies with Section 84 of the Nigerian Evidence Act 2023 for digital evidence admissibility, adheres to the UNESCO Global Convention on the Recognition of Higher Education Qualifications, and generates standard W3C Verifiable Credentials v2.0 JSON-LD schemas."
             }
           },
           {
@@ -233,22 +362,6 @@ export default function RootLayout({
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "VeriCred anchors cryptographic diploma commitments directly to the Ethereum Sepolia network via gasless EIP-712 meta-transactions and audited smart contracts."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "Is VeriCred legally admissible for official qualification verification?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Yes. VeriCred complies with Section 84 of the Evidence Act 2023 for digital admissibility, adheres to the UNESCO Global Convention on the Recognition of Higher Education Qualifications, and generates W3C Verifiable Credentials v2.0 JSON-LD schemas."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "How fast is a degree verification on VeriCred?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "Public verification is instantaneous (under 800 milliseconds) with zero authentication or login required for employers, background check agencies, and embassies worldwide."
             }
           }
         ]

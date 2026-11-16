@@ -29,10 +29,10 @@ import {
 const vericredSections = [
   {
     id: "hero",
-    badge: "DECENTRALIZED CREDENTIAL PROTOCOL",
-    title: "Academic Trust,",
+    badge: "OFFICIAL ACADEMIC CREDENTIAL PROTOCOL",
+    title: "VeriCred: Academic Trust,",
     subtitle: "Decoupled From Fraud.",
-    description: "VeriCred eliminates diploma forgery and verification bottlenecks through deterministic mathematical canonicalization and blockchain anchoring. Zero student PII touches the public ledger.",
+    description: "VeriCred is the official decentralized academic credential and degree verification platform. Trusted by embassies, multinational organisations, universities, and background check agencies worldwide with sub-second zero-auth verification.",
     align: "left" as const,
     actions: [
       {
@@ -491,6 +491,103 @@ export default function HomePage() {
         </section>
 
         {/* ========================================================= */}
+        {/* BUILT FOR EMBASSIES, ORGANISATIONS, UNIVERSITIES & EMPLOYERS */}
+        {/* ========================================================= */}
+        <section className="py-16 lg:py-24 bg-white dark:bg-[#070B12] border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-200">
+          <div className="container mx-auto px-4 lg:px-8 max-w-7xl">
+            <div className="text-center max-w-3xl mx-auto mb-14 space-y-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 block font-mono">
+                GLOBAL STAKEHOLDER ARCHITECTURE
+              </span>
+              <h2 className="text-3xl sm:text-4xl font-extrabold text-[#102A43] dark:text-white tracking-tight">
+                Trusted by Embassies, Organisations & Academic Registrars
+              </h2>
+              <p className="text-sm sm:text-base text-slate-600 dark:text-slate-400 leading-relaxed">
+                VeriCred establishes a shared cryptographic trust bridge across international diplomatic missions, corporate hiring teams, and higher education senates.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              {/* Card 1: Embassies & Consular Missions */}
+              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-4 hover:border-blue-400 dark:hover:border-blue-500 transition shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+                  <Building2 className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Foreign Embassies & Consulates
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Instant, zero-auth verification for visa applicants and scholarship candidates. Validates Section 84 Evidence Act 2023 legal digital admissibility and UNESCO Global Convention compliance in under 800ms.
+                </p>
+                <div className="pt-1">
+                  <Link href="/verify" className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline inline-flex items-center gap-1">
+                    <span>Audit Visa Degree</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Card 2: Multinational Organisations & Employers */}
+              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-4 hover:border-blue-400 dark:hover:border-blue-500 transition shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <ShieldCheck className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Enterprises & Background Screening
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Eliminates candidate diploma fraud and 30-day manual university email response delays. Inspect tamper-proof W3C Verifiable Credentials and cryptographic SHA-256 integrity proofs directly.
+                </p>
+                <div className="pt-1">
+                  <Link href="/verify" className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline inline-flex items-center gap-1">
+                    <span>Scan Candidate QR</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Card 3: Academic Registrars & Universities */}
+              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-4 hover:border-blue-400 dark:hover:border-blue-500 transition shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-purple-100 dark:bg-purple-950/80 text-purple-600 dark:text-purple-400 flex items-center justify-center">
+                  <GraduationCap className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Universities & Registrars
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Zero-gas relayer infrastructure subsidizes on-chain Ethereum Sepolia anchoring. Multi-Sig Senate convocation ceremonies and batch transcript issuance with automated fraud eradication.
+                </p>
+                <div className="pt-1">
+                  <Link href="/institutions" className="text-xs font-semibold text-purple-600 dark:text-purple-400 hover:underline inline-flex items-center gap-1">
+                    <span>Consortium Network</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+
+              {/* Card 4: Students, Alumni & Scholars */}
+              <div className="p-6 rounded-2xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 space-y-4 hover:border-blue-400 dark:hover:border-blue-500 transition shadow-sm">
+                <div className="w-12 h-12 rounded-xl bg-amber-100 dark:bg-amber-950/80 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                  <Award className="w-6 h-6" />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                  Graduates & Alumni
+                </h3>
+                <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+                  Permanent digital diploma ownership with cryptographic SVG and PDF exports. Sovereign, portable academic proof that can never be seized, forged, or lost.
+                </p>
+                <div className="pt-1">
+                  <Link href="/credentials/demo" className="text-xs font-semibold text-amber-600 dark:text-amber-400 hover:underline inline-flex items-center gap-1">
+                    <span>Inspect Sample Diploma</span>
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ========================================================= */}
         {/* UNIVERSITY COALITION SHOWCASE                             */}
         {/* ========================================================= */}
         <section className="py-14 bg-white dark:bg-[#0B0F17] border-b border-slate-200/80 dark:border-slate-800 transition-colors duration-200">
@@ -506,13 +603,13 @@ export default function HomePage() {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5">
               <div className="p-4 rounded-xl bg-slate-50 dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 text-center hover:border-blue-400 dark:hover:border-blue-500 hover:bg-white dark:hover:bg-[#131D31] transition shadow-sm">
-                <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold mx-auto mb-1.5 flex items-center justify-center text-xs">
-                  FUD
+                <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-700 dark:text-blue-300 font-bold mx-auto mb-1.5 flex items-center justify-center text-xs">
+                  FUTA
                 </div>
-                <div className="text-xs font-bold text-slate-900 dark:text-white">Federal University Dutse</div>
+                <div className="text-xs font-bold text-slate-900 dark:text-white">Fed. Univ. of Technology Akure</div>
                 <div className="text-[10px] text-emerald-600 dark:text-emerald-400 mt-1 flex items-center justify-center font-medium">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400 mr-1 animate-pulse" />
-                  Flagship Node Active
+                  Pilot Node Active
                 </div>
               </div>
 

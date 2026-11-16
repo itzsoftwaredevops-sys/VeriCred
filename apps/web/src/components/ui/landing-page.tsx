@@ -236,27 +236,47 @@ export function ScrollGlobe({ sections, globeConfig = defaultGlobeConfig, classN
             "opacity-100 translate-y-0"
           )}>
             
-            <h1 className={cn(
-              "font-bold mb-6 sm:mb-8 leading-[1.1] tracking-tight",
-              index === 0 
-                ? "text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl" 
-                : "text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl"
-            )}>
-              {section.subtitle ? (
-                <div className="space-y-1 sm:space-y-2">
-                  <div className="bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
+            {index === 0 ? (
+              <h1 className={cn(
+                "font-bold mb-6 sm:mb-8 leading-[1.1] tracking-tight",
+                "text-3xl sm:text-4xl md:text-5xl lg:text-6xl xl:text-7xl 2xl:text-8xl"
+              )}>
+                {section.subtitle ? (
+                  <div className="space-y-1 sm:space-y-2">
+                    <div className="bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
+                      {section.title}
+                    </div>
+                    <div className="text-muted-foreground/90 text-[0.6em] sm:text-[0.7em] font-medium tracking-wider">
+                      {section.subtitle}
+                    </div>
+                  </div>
+                ) : (
+                  <div className="bg-gradient-to-r from-foreground via-foreground to-foreground/80 bg-clip-text text-transparent">
                     {section.title}
                   </div>
-                  <div className="text-muted-foreground/90 text-[0.6em] sm:text-[0.7em] font-medium tracking-wider">
-                    {section.subtitle}
+                )}
+              </h1>
+            ) : (
+              <h2 className={cn(
+                "font-bold mb-6 sm:mb-8 leading-[1.1] tracking-tight",
+                "text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl 2xl:text-7xl"
+              )}>
+                {section.subtitle ? (
+                  <div className="space-y-1 sm:space-y-2">
+                    <div className="bg-gradient-to-r from-foreground to-foreground/80 bg-clip-text text-transparent">
+                      {section.title}
+                    </div>
+                    <div className="text-muted-foreground/90 text-[0.6em] sm:text-[0.7em] font-medium tracking-wider">
+                      {section.subtitle}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="bg-gradient-to-r from-foreground via-foreground to-foreground/80 bg-clip-text text-transparent">
-                  {section.title}
-                </div>
-              )}
-            </h1>
+                ) : (
+                  <div className="bg-gradient-to-r from-foreground via-foreground to-foreground/80 bg-clip-text text-transparent">
+                    {section.title}
+                  </div>
+                )}
+              </h2>
+            )}
             
             <div className={cn(
               "text-muted-foreground/80 leading-relaxed mb-8 sm:mb-10 text-base sm:text-lg lg:text-xl font-light",
