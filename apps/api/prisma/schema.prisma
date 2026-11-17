@@ -60,6 +60,15 @@ enum AuditAction {
   TEMPLATE_VERSION_PUBLISHED
   TEMPLATE_ARCHIVED
   TEMPLATE_DUPLICATED
+  COURSE_CREATED
+  COURSE_UPDATED
+  COURSE_ARCHIVED
+}
+
+enum CourseStatus {
+  DRAFT
+  ACTIVE
+  ARCHIVED
 }
 
 enum CredentialCategory {
@@ -245,6 +254,7 @@ model IssuerProfile {
   // Submissions for identity / organization verification
   verifications      IssuerVerification[]
   templates          CertificateTemplate[]
+  courses            Course[]
 
   @@index([category])
   @@index([trustTier])
@@ -287,6 +297,7 @@ model CertificateTemplate {
   updatedAt       DateTime                   @updatedAt
 
   versions        CertificateTemplateVersion[]
+  courses         Course[]
 
   @@index([issuerProfileId])
   @@index([category])
@@ -305,4 +316,31 @@ model CertificateTemplateVersion {
 
   @@unique([templateId, versionNumber])
   @@index([templateId])
+}
+
+model Course {
+  id                 String              @id @default(uuid())
+  issuerProfileId    String
+  issuerProfile      IssuerProfile       @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  title              String
+  code               String?             // e.g. "BC-101", "CS-50"
+  category           CredentialCategory  @default(COURSE_COMPLETION)
+  description        String?
+  instructorName     String?
+  durationHours      Float?
+  startDate          DateTime?
+  endDate            DateTime?
+  completionCriteria String?             // e.g. "Minimum 80% Capstone score + Attendance"
+  status             CourseStatus        @default(ACTIVE)
+
+  // Default certificate template associated with this course
+  templateId         String?
+  template           CertificateTemplate? @relation(fields: [templateId], references: [id], onDelete: SetNull)
+
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  @@index([issuerProfileId])
+  @@index([category])
+  @@index([status])
 }

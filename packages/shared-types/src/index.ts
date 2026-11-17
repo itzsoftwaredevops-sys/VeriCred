@@ -64,6 +64,15 @@ export enum AuditAction {
   TEMPLATE_VERSION_PUBLISHED = 'TEMPLATE_VERSION_PUBLISHED',
   TEMPLATE_ARCHIVED = 'TEMPLATE_ARCHIVED',
   TEMPLATE_DUPLICATED = 'TEMPLATE_DUPLICATED',
+  COURSE_CREATED = 'COURSE_CREATED',
+  COURSE_UPDATED = 'COURSE_UPDATED',
+  COURSE_ARCHIVED = 'COURSE_ARCHIVED',
+}
+
+export enum CourseStatus {
+  DRAFT = 'DRAFT',
+  ACTIVE = 'ACTIVE',
+  ARCHIVED = 'ARCHIVED',
 }
 
 export enum CredentialCategory {
@@ -331,4 +340,23 @@ export interface CertificateTemplateVersionRecord {
   sampleData?: Record<string, string>;
   changeSummary?: string;
   createdAt: string;
+}
+
+export interface CourseRecord {
+  id: string;
+  issuerProfileId: string;
+  title: string;
+  code?: string;
+  category: CredentialCategory;
+  description?: string;
+  instructorName?: string;
+  durationHours?: number;
+  startDate?: string;
+  endDate?: string;
+  completionCriteria?: string;
+  status: CourseStatus;
+  templateId?: string;
+  template?: CertificateTemplateRecord;
+  createdAt: string;
+  updatedAt: string;
 }
