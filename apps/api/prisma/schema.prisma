@@ -55,6 +55,24 @@ enum AuditAction {
   ISSUER_VERIFICATION_REJECTED
   ISSUER_VERIFICATION_SUSPENDED
   ISSUER_VERIFICATION_REINSTATED
+  TEMPLATE_CREATED
+  TEMPLATE_UPDATED
+  TEMPLATE_VERSION_PUBLISHED
+  TEMPLATE_ARCHIVED
+  TEMPLATE_DUPLICATED
+}
+
+enum CredentialCategory {
+  ACADEMIC_DEGREE
+  COURSE_COMPLETION
+  PROFESSIONAL_CERTIFICATION
+  WORKSHOP_ATTENDANCE
+  ACHIEVEMENT
+}
+
+enum TemplateOrientation {
+  LANDSCAPE
+  PORTRAIT
 }
 
 enum IssuerCategory {
@@ -226,6 +244,7 @@ model IssuerProfile {
 
   // Submissions for identity / organization verification
   verifications      IssuerVerification[]
+  templates          CertificateTemplate[]
 
   @@index([category])
   @@index([trustTier])
@@ -252,4 +271,38 @@ model IssuerVerification {
   @@index([issuerProfileId])
   @@index([status])
   @@index([submittedTier])
+}
+
+model CertificateTemplate {
+  id              String                     @id @default(uuid())
+  issuerProfileId String
+  issuerProfile   IssuerProfile              @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  title           String
+  description     String?
+  category        CredentialCategory         @default(COURSE_COMPLETION)
+  orientation     TemplateOrientation        @default(LANDSCAPE)
+  isArchived      Boolean                    @default(false)
+  activeVersionId String?
+  createdAt       DateTime                   @default(now())
+  updatedAt       DateTime                   @updatedAt
+
+  versions        CertificateTemplateVersion[]
+
+  @@index([issuerProfileId])
+  @@index([category])
+  @@index([isArchived])
+}
+
+model CertificateTemplateVersion {
+  id           String              @id @default(uuid())
+  templateId   String
+  template     CertificateTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  versionNumber Int                @default(1)
+  layoutConfig Json                // Structured layout nodes, typography, borders, background, placeholders
+  sampleData   Json?               // Preview sample values
+  changeSummary String?
+  createdAt    DateTime            @default(now())
+
+  @@unique([templateId, versionNumber])
+  @@index([templateId])
 }

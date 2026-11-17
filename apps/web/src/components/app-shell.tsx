@@ -8,6 +8,7 @@ import { VeriCredLogo } from './vericred-logo';
 import { ThemeToggle } from './theme-toggle';
 import {
   LayoutDashboard,
+  Layout,
   Award,
   Building2,
   Users,
@@ -125,6 +126,7 @@ export function AppShell({
       ],
     },
     { label: 'Issuer & Trust', href: '/dashboard/issuer', icon: ShieldCheck },
+    { label: 'Templates', href: '/dashboard/templates', icon: Layout },
     { label: 'Institutions', href: '/institutions', icon: Building2 },
     { label: 'Users', href: '/users', icon: Users },
     { label: 'Audit Logs', href: '/audit', icon: FileText },

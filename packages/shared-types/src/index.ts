@@ -59,6 +59,24 @@ export enum AuditAction {
   ISSUER_VERIFICATION_REJECTED = 'ISSUER_VERIFICATION_REJECTED',
   ISSUER_VERIFICATION_SUSPENDED = 'ISSUER_VERIFICATION_SUSPENDED',
   ISSUER_VERIFICATION_REINSTATED = 'ISSUER_VERIFICATION_REINSTATED',
+  TEMPLATE_CREATED = 'TEMPLATE_CREATED',
+  TEMPLATE_UPDATED = 'TEMPLATE_UPDATED',
+  TEMPLATE_VERSION_PUBLISHED = 'TEMPLATE_VERSION_PUBLISHED',
+  TEMPLATE_ARCHIVED = 'TEMPLATE_ARCHIVED',
+  TEMPLATE_DUPLICATED = 'TEMPLATE_DUPLICATED',
+}
+
+export enum CredentialCategory {
+  ACADEMIC_DEGREE = 'ACADEMIC_DEGREE',
+  COURSE_COMPLETION = 'COURSE_COMPLETION',
+  PROFESSIONAL_CERTIFICATION = 'PROFESSIONAL_CERTIFICATION',
+  WORKSHOP_ATTENDANCE = 'WORKSHOP_ATTENDANCE',
+  ACHIEVEMENT = 'ACHIEVEMENT',
+}
+
+export enum TemplateOrientation {
+  LANDSCAPE = 'LANDSCAPE',
+  PORTRAIT = 'PORTRAIT',
 }
 
 export enum IssuerCategory {
@@ -235,4 +253,82 @@ export interface VerificationVerdict {
     };
   };
   verifiedAt: string;
+}
+
+export type TemplateElementType =
+  | 'text'
+  | 'image'
+  | 'qr'
+  | 'signature'
+  | 'badge'
+  | 'border'
+  | 'divider';
+
+export interface TemplateElement {
+  id: string;
+  type: TemplateElementType;
+  name: string;
+  x: number; // percentage from left 0-100
+  y: number; // percentage from top 0-100
+  width?: number; // percentage width
+  height?: number; // percentage height
+  content?: string; // Text string or template interpolation (e.g. {{recipient_name}})
+  fontSize?: number; // in pt / px
+  fontFamily?: string; // e.g. "Inter", "Playfair Display", "Cinzel", "Montserrat"
+  fontWeight?: 'normal' | '500' | '600' | 'bold' | '700' | '800';
+  color?: string; // Hex color code
+  textAlign?: 'left' | 'center' | 'right';
+  letterSpacing?: number;
+  lineHeight?: number;
+  opacity?: number;
+  zIndex?: number;
+  isDynamic?: boolean;
+  variableKey?: string; // e.g. "recipient_name", "course_title", "issue_date", "credential_id", "issuer_name"
+  src?: string; // for image / signature elements
+}
+
+export interface TemplateBackgroundConfig {
+  type: 'color' | 'gradient' | 'image';
+  value: string; // color hex, CSS gradient, or image URL
+  borderColor?: string;
+  borderWidth?: number; // in px
+  borderStyle?: 'solid' | 'double' | 'dashed';
+  borderRadius?: number;
+  innerBorderPadding?: number;
+  innerBorderColor?: string;
+}
+
+export interface TemplateLayoutConfig {
+  orientation: TemplateOrientation;
+  dimensions: {
+    width: number;
+    height: number;
+    unit: 'mm' | 'px';
+  };
+  background: TemplateBackgroundConfig;
+  elements: TemplateElement[];
+}
+
+export interface CertificateTemplateRecord {
+  id: string;
+  issuerProfileId: string;
+  title: string;
+  description?: string;
+  category: CredentialCategory;
+  orientation: TemplateOrientation;
+  isArchived: boolean;
+  activeVersionId?: string;
+  createdAt: string;
+  updatedAt: string;
+  versions?: CertificateTemplateVersionRecord[];
+}
+
+export interface CertificateTemplateVersionRecord {
+  id: string;
+  templateId: string;
+  versionNumber: number;
+  layoutConfig: TemplateLayoutConfig;
+  sampleData?: Record<string, string>;
+  changeSummary?: string;
+  createdAt: string;
 }
