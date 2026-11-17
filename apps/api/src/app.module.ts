@@ -12,6 +12,7 @@ import { IssuersModule } from './modules/issuers/issuers.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { CoursesModule } from './modules/courses/courses.module';
 import { RecipientsModule } from './modules/recipients/recipients.module';
+import { BillingModule } from './modules/billing/billing.module';
 import { HealthModule } from './modules/health/health.module';
 import { ThrottlerModule, ThrottlerGuard } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
@@ -39,6 +40,7 @@ import { validateEnvironment } from './config/env.validation';
     TemplatesModule,
     CoursesModule,
     RecipientsModule,
+    BillingModule,
     CredentialsModule,
     BlockchainModule,
     VerificationModule,

@@ -66,6 +66,33 @@ enum AuditAction {
   RECIPIENT_CREATED
   RECIPIENT_UPDATED
   RECIPIENTS_BATCH_IMPORTED
+  PAYMENT_INITIALIZED
+  PAYMENT_VERIFIED
+  PAYMENT_FAILED
+  CREDIT_PURCHASED
+  CREDIT_DEDUCTED
+  CREDIT_REFUNDED
+}
+
+enum PricingPlanType {
+  PAY_PER_CERTIFICATE
+  PREPAID_CREDIT_BUNDLE
+  SUBSCRIPTION
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum CreditLedgerAction {
+  PURCHASE
+  ISSUANCE_DEDUCTION
+  REFUND
+  MANUAL_ADJUSTMENT
 }
 
 enum CourseStatus {
@@ -260,6 +287,8 @@ model IssuerProfile {
   courses            Course[]
   recipients         Recipient[]
   recipientBatches   RecipientBatch[]
+  creditAccount      CreditAccount?
+  orders             IssuanceOrder[]
 
   @@index([category])
   @@index([trustTier])
@@ -385,4 +414,81 @@ model RecipientBatch {
 
   @@index([issuerProfileId])
   @@index([status])
+}
+
+model PricingPlan {
+  id              String          @id @default(uuid())
+  code            String          @unique // e.g. 'PAY_PER_CERT', 'BUNDLE_50', 'BUNDLE_500', 'SUB_PRO'
+  name            String
+  description     String?
+  type            PricingPlanType
+  priceAmount     Decimal         @db.Decimal(12, 2)
+  currency        String          @default("NGN") // NGN, USD, etc.
+  creditAmount    Int             // Number of certificates/credits granted
+  isActive        Boolean         @default(true)
+  metadata        Json?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  orders          IssuanceOrder[]
+
+  @@index([code])
+  @@index([type])
+  @@index([isActive])
+}
+
+model CreditAccount {
+  id              String          @id @default(uuid())
+  issuerProfileId String          @unique
+  issuerProfile   IssuerProfile   @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  balance         Int             @default(0) // Total usable certificate credits
+  lifetimeGranted Int             @default(0)
+  lifetimeUsed    Int             @default(0)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  ledgerEntries   CreditLedgerEntry[]
+
+  @@index([issuerProfileId])
+}
+
+model CreditLedgerEntry {
+  id              String              @id @default(uuid())
+  accountId       String
+  creditAccount   CreditAccount       @relation(fields: [accountId], references: [id], onDelete: Cascade)
+  amount          Int                 // Positive for credit addition, negative for deduction
+  balanceAfter    Int
+  action          CreditLedgerAction
+  referenceId     String?             // Order ID or Credential ID
+  notes           String?
+  createdAt       DateTime            @default(now())
+
+  @@index([accountId])
+  @@index([action])
+  @@index([referenceId])
+}
+
+model IssuanceOrder {
+  id              String          @id @default(uuid())
+  orderNumber     String          @unique // e.g. ORD-2026-XXXXXX
+  issuerProfileId String
+  issuerProfile   IssuerProfile   @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  planId          String
+  plan            PricingPlan     @relation(fields: [planId], references: [id], onDelete: Restrict)
+  amount          Decimal         @db.Decimal(12, 2)
+  currency        String          @default("NGN")
+  creditAmount    Int
+  status          PaymentStatus   @default(PENDING)
+  paymentProvider String          @default("PAYSTACK")
+  paymentReference String         @unique // Gateway reference e.g. paystack ref
+  idempotencyKey  String          @unique
+  paidAt          DateTime?
+  metadata        Json?           // Gateway response, customer IP, etc.
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([issuerProfileId])
+  @@index([status])
+  @@index([paymentReference])
+  @@index([idempotencyKey])
 }

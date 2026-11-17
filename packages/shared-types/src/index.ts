@@ -413,3 +413,77 @@ export interface RecipientBatchRecord {
   createdAt: string;
   updatedAt: string;
 }
+
+// ============================================================================
+// Phase 5: Commercial Pricing, Billing & Credit Ledger
+// ============================================================================
+
+export type PricingPlanType = 'PAY_PER_CERTIFICATE' | 'PREPAID_CREDIT_BUNDLE' | 'SUBSCRIPTION';
+
+export type PaymentStatus = 'PENDING' | 'SUCCESS' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
+
+export type CreditLedgerAction = 'PURCHASE' | 'ISSUANCE_DEDUCTION' | 'REFUND' | 'MANUAL_ADJUSTMENT';
+
+export interface PricingPlanRecord {
+  id: string;
+  code: string;
+  name: string;
+  description?: string;
+  type: PricingPlanType;
+  priceAmount: number;
+  currency: string;
+  creditAmount: number;
+  isActive: boolean;
+  metadata?: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreditAccountRecord {
+  id: string;
+  issuerProfileId: string;
+  balance: number;
+  lifetimeGranted: number;
+  lifetimeUsed: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreditLedgerRecord {
+  id: string;
+  accountId: string;
+  amount: number;
+  balanceAfter: number;
+  action: CreditLedgerAction;
+  referenceId?: string;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface IssuanceOrderRecord {
+  id: string;
+  orderNumber: string;
+  issuerProfileId: string;
+  planId: string;
+  plan?: PricingPlanRecord;
+  amount: number;
+  currency: string;
+  creditAmount: number;
+  status: PaymentStatus;
+  paymentProvider: string;
+  paymentReference: string;
+  idempotencyKey: string;
+  paidAt?: string;
+  metadata?: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InitializePaymentResult {
+  orderId: string;
+  orderNumber: string;
+  paymentReference: string;
+  authorizationUrl: string;
+  amount: number;
+  currency: string;
+}
