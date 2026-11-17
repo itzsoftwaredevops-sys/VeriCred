@@ -63,6 +63,9 @@ enum AuditAction {
   COURSE_CREATED
   COURSE_UPDATED
   COURSE_ARCHIVED
+  RECIPIENT_CREATED
+  RECIPIENT_UPDATED
+  RECIPIENTS_BATCH_IMPORTED
 }
 
 enum CourseStatus {
@@ -255,6 +258,8 @@ model IssuerProfile {
   verifications      IssuerVerification[]
   templates          CertificateTemplate[]
   courses            Course[]
+  recipients         Recipient[]
+  recipientBatches   RecipientBatch[]
 
   @@index([category])
   @@index([trustTier])
@@ -342,5 +347,42 @@ model Course {
 
   @@index([issuerProfileId])
   @@index([category])
+  @@index([status])
+}
+
+model Recipient {
+  id              String        @id @default(uuid())
+  issuerProfileId String
+  issuerProfile   IssuerProfile @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  fullName        String
+  email           String
+  phone           String?
+  externalId      String?       // Matric / Student / Employee number
+  metadata        Json?         // Custom attributes (cohort, department, grade)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@unique([issuerProfileId, email])
+  @@index([issuerProfileId])
+  @@index([email])
+  @@index([externalId])
+}
+
+model RecipientBatch {
+  id              String        @id @default(uuid())
+  issuerProfileId String
+  issuerProfile   IssuerProfile @relation(fields: [issuerProfileId], references: [id], onDelete: Cascade)
+  fileName        String
+  totalRows       Int
+  validRows       Int
+  invalidRows     Int
+  duplicateRows   Int
+  errors          Json?         // Array of row-level errors: [{ rowNumber, field, reason, rawData }]
+  stagedData      Json?         // Validated rows ready for issuance
+  status          String        @default("STAGED") // STAGED, ISSUED, FAILED
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([issuerProfileId])
   @@index([status])
 }

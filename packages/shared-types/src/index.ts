@@ -67,6 +67,9 @@ export enum AuditAction {
   COURSE_CREATED = 'COURSE_CREATED',
   COURSE_UPDATED = 'COURSE_UPDATED',
   COURSE_ARCHIVED = 'COURSE_ARCHIVED',
+  RECIPIENT_CREATED = 'RECIPIENT_CREATED',
+  RECIPIENT_UPDATED = 'RECIPIENT_UPDATED',
+  RECIPIENTS_BATCH_IMPORTED = 'RECIPIENTS_BATCH_IMPORTED',
 }
 
 export enum CourseStatus {
@@ -357,6 +360,56 @@ export interface CourseRecord {
   status: CourseStatus;
   templateId?: string;
   template?: CertificateTemplateRecord;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface RecipientRecord {
+  id: string;
+  issuerProfileId: string;
+  fullName: string;
+  email: string;
+  phone?: string;
+  externalId?: string;
+  metadata?: Record<string, any>;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CsvValidationRowError {
+  rowNumber: number;
+  field: string;
+  value?: string;
+  reason: string;
+  rawData?: Record<string, string>;
+}
+
+export interface CsvValidationSummary {
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  duplicateRows: number;
+  validPreview: Array<{
+    fullName: string;
+    email: string;
+    phone?: string;
+    externalId?: string;
+    metadata?: Record<string, any>;
+  }>;
+  errors: CsvValidationRowError[];
+}
+
+export interface RecipientBatchRecord {
+  id: string;
+  issuerProfileId: string;
+  fileName: string;
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  duplicateRows: number;
+  errors?: CsvValidationRowError[];
+  stagedData?: any[];
+  status: 'STAGED' | 'ISSUED' | 'FAILED';
   createdAt: string;
   updatedAt: string;
 }
