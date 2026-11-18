@@ -206,6 +206,14 @@ model Credential {
   gpa              Float?
   metadata         Json?            // Course grades, honours, departmental attributes
 
+  // Extension: Commercial Course / Certificate Builder Linkages
+  courseId         String?
+  course           Course?          @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  templateVersionId String?
+  templateVersion  CertificateTemplateVersion? @relation(fields: [templateVersionId], references: [id], onDelete: SetNull)
+  issuerProfileId  String?
+  issuerProfile    IssuerProfile?   @relation(fields: [issuerProfileId], references: [id], onDelete: SetNull)
+
   // Integrity & Blockchain Anchoring Fields (Zero-PII On-Chain)
   canonicalHash    String           @unique // 0x + 64 hex chars (32 bytes SHA-256)
   status           CredentialStatus @default(DRAFT)
@@ -289,6 +297,7 @@ model IssuerProfile {
   recipientBatches   RecipientBatch[]
   creditAccount      CreditAccount?
   orders             IssuanceOrder[]
+  issuedCredentials  Credential[]
 
   @@index([category])
   @@index([trustTier])
@@ -348,6 +357,8 @@ model CertificateTemplateVersion {
   changeSummary String?
   createdAt    DateTime            @default(now())
 
+  credentials  Credential[]
+
   @@unique([templateId, versionNumber])
   @@index([templateId])
 }
@@ -373,6 +384,8 @@ model Course {
 
   createdAt          DateTime            @default(now())
   updatedAt          DateTime            @updatedAt
+
+  credentials        Credential[]
 
   @@index([issuerProfileId])
   @@index([category])

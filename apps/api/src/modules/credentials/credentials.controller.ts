@@ -8,6 +8,7 @@ import {
   Query,
   UseGuards,
   Req,
+  Res,
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import { CredentialsService } from './credentials.service';
 import { CreateCredentialDto } from './dto/create-credential.dto';
 import { UpdateCredentialStatusDto } from './dto/update-credential-status.dto';
 import { QueryCredentialDto } from './dto/query-credential.dto';
+import { IssueCourseCertificateDto } from './dto/issue-course-certificate.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
 import { RolesGuard } from '../auth/guards/roles.guard';
 import { Roles } from '../auth/decorators/roles.decorator';
@@ -141,5 +143,32 @@ export class CredentialsController {
       userAgent: req.headers['user-agent'],
     });
     return this.verificationService.generateVerificationQr(id);
+  }
+
+  @Post('course-certificate')
+  @Roles(Role.SUPER_ADMIN, Role.INSTITUTION_ADMIN, Role.ISSUER)
+  @ApiOperation({ summary: 'Issue an official commercial certificate for a course' })
+  @ApiResponse({ status: 201, description: 'Certificate successfully created and 1 credit deducted' })
+  async issueCourseCertificate(
+    @Body() dto: IssueCourseCertificateDto,
+    @CurrentUser() user: AuthenticatedUser,
+    @Req() req: Request,
+  ) {
+    return this.credentialsService.issueCourseCertificate(dto, user, {
+      ip: req.ip,
+      userAgent: req.headers['user-agent'],
+    });
+  }
+
+  @Get(':id/pdf')
+  @ApiOperation({ summary: 'Download high-resolution vector PDF certificate' })
+  async getCertificatePdf(@Param('id') id: string, @Res() res: any) {
+    const pdfBuffer = await this.credentialsService.getCertificatePdf(id);
+    res.set({
+      'Content-Type': 'application/pdf',
+      'Content-Disposition': `attachment; filename="VeriCred-${id}.pdf"`,
+      'Content-Length': pdfBuffer.length,
+    });
+    res.end(pdfBuffer);
   }
 }

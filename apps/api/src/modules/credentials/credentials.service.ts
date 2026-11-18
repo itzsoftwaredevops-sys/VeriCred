@@ -18,6 +18,10 @@ import * as crypto from 'crypto';
 
 import { BlockchainService } from '../blockchain/blockchain.service';
 
+import { IssueCourseCertificateDto } from './dto/issue-course-certificate.dto';
+import { CertificatePdfService } from './certificate-pdf.service';
+import { CreditLedgerAction } from '@prisma/client';
+
 export interface RequestMeta {
   ip?: string;
   userAgent?: string;
@@ -29,6 +33,7 @@ export class CredentialsService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly blockchainService: BlockchainService,
+    private readonly pdfService: CertificatePdfService,
   ) {}
 
   /**
@@ -670,5 +675,228 @@ export class CredentialsService {
 
       throw error;
     }
+  }
+
+  /**
+   * Commercial Course Certificate Issuance Engine
+   * Validates course, template version, checks credit balance,
+   * atomically deducts 1 credit, computes RFC 8785 hash, and generates credential.
+   */
+  async issueCourseCertificate(
+    dto: IssueCourseCertificateDto,
+    currentUser: AuthenticatedUser,
+    meta?: RequestMeta,
+  ) {
+    // 1. Resolve issuer profile
+    let issuerProfile = null;
+    if (currentUser.role === Role.INSTITUTION_ADMIN || currentUser.role === Role.ISSUER) {
+      if (currentUser.institutionId) {
+        issuerProfile = await this.prisma.issuerProfile.findUnique({
+          where: { institutionId: currentUser.institutionId },
+          include: { creditAccount: true },
+        });
+      }
+    } else {
+      issuerProfile = await this.prisma.issuerProfile.findUnique({
+        where: { userId: currentUser.id },
+        include: { creditAccount: true },
+      });
+    }
+
+    if (!issuerProfile) {
+      throw new BadRequestException('Active issuer profile not found for user');
+    }
+
+    // 2. Fetch course with template details
+    const course = await this.prisma.course.findUnique({
+      where: { id: dto.courseId },
+      include: {
+        template: {
+          include: {
+            versions: {
+              orderBy: { versionNumber: 'desc' },
+              take: 1,
+            },
+          },
+        },
+      },
+    });
+
+    if (!course || course.issuerProfileId !== issuerProfile.id) {
+      throw new NotFoundException('Course not found or does not belong to this issuer');
+    }
+
+    if (!course.template || course.template.versions.length === 0) {
+      throw new BadRequestException('Course does not have an active certificate template version assigned');
+    }
+
+    const activeVersion = course.template.versions[0];
+
+    // 3. Check credit balance (unless SuperAdmin)
+    const creditAccount = issuerProfile.creditAccount;
+    if (currentUser.role !== Role.SUPER_ADMIN) {
+      if (!creditAccount || creditAccount.balance < 1) {
+        throw new BadRequestException('Insufficient issuance credits. Please purchase a credit package.');
+      }
+    }
+
+    // 4. Generate deterministic credential identifiers
+    const credentialId = crypto.randomUUID();
+    const issueYear = new Date().getFullYear();
+    const prefix = issuerProfile.slug ? issuerProfile.slug.toUpperCase().slice(0, 4) : 'CERT';
+    const randomSuffix = crypto.randomBytes(3).toString('hex').toUpperCase();
+    const credentialNumber = `VC-${issueYear}-${prefix}-${randomSuffix}`;
+
+    const normalizedName = dto.recipientName.trim();
+    const normalizedEmail = dto.recipientEmail.trim().toLowerCase();
+    const normalizedMatric = (dto.recipientMatric || `REC-${randomSuffix}`).trim().toUpperCase();
+
+    // 5. Build Canonical Payload (RFC 8785)
+    const canonicalPayload: CanonicalCredentialPayload = {
+      credentialId,
+      credentialNumber,
+      institutionCode: prefix,
+      institutionIssuerAddress: '0x0000000000000000000000000000000000000000',
+      recipientName: normalizedName,
+      recipientMatric: normalizedMatric,
+      degreeTitle: course.title,
+      degreeClass: dto.grade || 'Certificate of Completion',
+      graduationDate: dto.completionDate,
+      major: course.category,
+    };
+
+    const { fingerprint, canonicalJson } = computeCredentialFingerprint(canonicalPayload);
+
+    // 6. Execute atomic creation and credit deduction in a transaction
+    const credential = await this.prisma.$transaction(async (tx) => {
+      // Deduct credit if creditAccount exists
+      if (creditAccount && currentUser.role !== Role.SUPER_ADMIN) {
+        const newBalance = creditAccount.balance - 1;
+        await tx.creditAccount.update({
+          where: { id: creditAccount.id },
+          data: {
+            balance: newBalance,
+            lifetimeUsed: creditAccount.lifetimeUsed + 1,
+          },
+        });
+
+        await tx.creditLedgerEntry.create({
+          data: {
+            accountId: creditAccount.id,
+            amount: -1,
+            balanceAfter: newBalance,
+            action: CreditLedgerAction.ISSUANCE_DEDUCTION,
+            referenceId: credentialId,
+            notes: `Issued credential ${credentialNumber} for course ${course.title}`,
+          },
+        });
+      }
+
+      // Default fallback institution if user has none
+      let targetInstitutionId = currentUser.institutionId;
+      if (!targetInstitutionId) {
+        const defaultInst = await tx.institution.findFirst({ where: { isActive: true } });
+        if (defaultInst) {
+          targetInstitutionId = defaultInst.id;
+        } else {
+          const createdInst = await tx.institution.create({
+            data: {
+              name: issuerProfile.displayName,
+              code: prefix,
+              issuerAddress: '0x0000000000000000000000000000000000000000',
+              website: issuerProfile.website || null,
+            },
+          });
+          targetInstitutionId = createdInst.id;
+        }
+      }
+
+      return tx.credential.create({
+        data: {
+          id: credentialId,
+          credentialNumber,
+          title: course.title,
+          recipientName: normalizedName,
+          recipientMatric: normalizedMatric,
+          recipientEmail: normalizedEmail,
+          graduationDate: new Date(dto.completionDate),
+          degreeClass: dto.grade || 'Certificate of Completion',
+          major: course.category,
+          gpa: dto.gpa,
+          metadata: {
+            ...(dto.metadata || {}),
+            courseId: course.id,
+            courseCode: course.code,
+            templateId: course.templateId,
+            templateVersionId: activeVersion.id,
+            canonicalPayload: canonicalJson,
+          },
+          canonicalHash: fingerprint,
+          status: CredentialStatus.ACTIVE,
+          institutionId: targetInstitutionId,
+          issuerId: currentUser.id,
+          courseId: course.id,
+          templateVersionId: activeVersion.id,
+          issuerProfileId: issuerProfile.id,
+        },
+      });
+    });
+
+    await this.auditService.log({
+      action: AuditAction.CREDENTIAL_CREATED,
+      performedById: currentUser.id,
+      institutionId: credential.institutionId,
+      credentialId: credential.id,
+      ipAddress: meta?.ip,
+      userAgent: meta?.userAgent,
+      details: {
+        credentialNumber: credential.credentialNumber,
+        canonicalHash: credential.canonicalHash,
+        courseId: course.id,
+        templateVersionId: activeVersion.id,
+      },
+    });
+
+    return credential;
+  }
+
+  /**
+   * Generates certificate PDF for any valid credential
+   */
+  async getCertificatePdf(id: string): Promise<Buffer> {
+    const credential = await this.prisma.credential.findFirst({
+      where: {
+        OR: [{ id }, { credentialNumber: id }],
+      },
+      include: {
+        institution: true,
+        issuerProfile: true,
+        templateVersion: true,
+      },
+    });
+
+    if (!credential) {
+      throw new NotFoundException(`Credential with ID or Number '${id}' not found`);
+    }
+
+    const verificationUrl = `${process.env.APP_URL || 'https://vericred.org'}/verify/${credential.credentialNumber}`;
+
+    const issuerName =
+      credential.issuerProfile?.displayName ||
+      credential.institution?.name ||
+      'VeriCred Official Issuer';
+
+    return this.pdfService.generateCertificatePdf({
+      credentialNumber: credential.credentialNumber,
+      recipientName: credential.recipientName,
+      courseTitle: credential.title,
+      issuerDisplayName: issuerName,
+      issueDate: credential.createdAt.toISOString().substring(0, 10),
+      completionDate: credential.graduationDate.toISOString().substring(0, 10),
+      grade: credential.degreeClass,
+      canonicalHash: credential.canonicalHash,
+      verificationUrl,
+      layoutConfig: credential.templateVersion?.layoutConfig,
+    });
   }
 }
