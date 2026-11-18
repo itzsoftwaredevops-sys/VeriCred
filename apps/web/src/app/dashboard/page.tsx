@@ -40,16 +40,17 @@ export default function DashboardPage() {
   const [timeRange, setTimeRange] = useState<'30d' | '7d'>('30d');
   const [activeTab, setActiveTab] = useState<'cards' | 'table'>('table');
   const [credentials, setCredentials] = useState<any[]>([]);
+  const [recentAudit, setRecentAudit] = useState<any[]>([]);
   const [stats, setStats] = useState<{
     total: number;
     active: number;
     suspended: number;
     revoked: number;
   }>({
-    total: 1248,
-    active: 1186,
-    suspended: 24,
-    revoked: 12,
+    total: 0,
+    active: 0,
+    suspended: 0,
+    revoked: 0,
   });
   const [isLoading, setIsLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -65,22 +66,33 @@ export default function DashboardPage() {
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const [credRes, statsRes] = await Promise.allSettled([
+      const [credRes, statsRes, auditRes] = await Promise.allSettled([
         apiClient.get('/credentials', { params: { limit: 10 } }),
         apiClient.get('/credentials/stats'),
+        apiClient.get('/audit', { params: { limit: 5 } }),
       ]);
 
-      if (credRes.status === 'fulfilled' && credRes.value?.data?.data) {
-        setCredentials(credRes.value.data.data);
+      if (credRes.status === 'fulfilled') {
+        const credData = credRes.value?.data?.data || credRes.value?.data;
+        if (Array.isArray(credData)) {
+          setCredentials(credData);
+        }
       }
 
       if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
         setStats({
-          total: statsRes.value.data.total ?? 1248,
-          active: statsRes.value.data.active ?? 1186,
-          suspended: statsRes.value.data.suspended ?? 24,
-          revoked: statsRes.value.data.revoked ?? 12,
+          total: Number(statsRes.value.data.total ?? 0),
+          active: Number(statsRes.value.data.active ?? 0),
+          suspended: Number(statsRes.value.data.suspended ?? 0),
+          revoked: Number(statsRes.value.data.revoked ?? 0),
         });
+      }
+
+      if (auditRes.status === 'fulfilled') {
+        const auditData = auditRes.value?.data?.data || auditRes.value?.data;
+        if (Array.isArray(auditData)) {
+          setRecentAudit(auditData);
+        }
       }
     } catch {
       // Retain defaults gracefully
@@ -101,7 +113,7 @@ export default function DashboardPage() {
 
   const handleViewQr = async (id: string) => {
     const targetCred = credentials.find((c) => c.id === id);
-    const credNum = targetCred?.credentialNumber || 'VC-2026-FUD-001042';
+    const credNum = targetCred?.credentialNumber || id;
     const recipient = targetCred?.recipientName || 'Graduate';
     const verifyUrl = typeof window !== 'undefined'
       ? `${window.location.origin}/verify/${credNum}`
@@ -158,6 +170,16 @@ export default function DashboardPage() {
   };
 
   const displayName = user?.firstName || 'Administrator';
+
+  const totalCount = stats.total || 0;
+  const activePct = totalCount > 0 ? ((stats.active / totalCount) * 100).toFixed(1) : '0.0';
+  const suspendedPct = totalCount > 0 ? ((stats.suspended / totalCount) * 100).toFixed(1) : '0.0';
+  const revokedPct = totalCount > 0 ? ((stats.revoked / totalCount) * 100).toFixed(1) : '0.0';
+
+  const circumference = 238.7;
+  const activeStroke = totalCount > 0 ? (stats.active / totalCount) * circumference : 0;
+  const suspendedStroke = totalCount > 0 ? (stats.suspended / totalCount) * circumference : 0;
+  const revokedStroke = totalCount > 0 ? (stats.revoked / totalCount) * circumference : 0;
 
   return (
     <AppShell>
@@ -422,87 +444,94 @@ export default function DashboardPage() {
           </div>
 
           {/* Donut Chart: Credential Distribution (4 cols) */}
-          <div className="lg:col-span-4 p-6 rounded-2xl bg-white border border-slate-200 shadow-subtle flex flex-col justify-between">
+          <div className="lg:col-span-4 p-6 rounded-2xl bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 shadow-subtle flex flex-col justify-between">
             <div>
-              <h3 className="text-base font-bold text-slate-900">Status Distribution</h3>
-              <p className="text-xs text-slate-500 mt-0.5">Real-time ledger breakdown</p>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">Status Distribution</h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Real-time ledger breakdown</p>
             </div>
 
             <div className="flex items-center justify-center my-6 relative">
               <svg width="170" height="170" viewBox="0 0 100 100" className="transform -rotate-90">
                 {/* Background Ring */}
-                <circle cx="50" cy="50" r="38" stroke="#f1f5f9" strokeWidth="12" fill="none" />
-                {/* Active Segment (94.9%) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  stroke="#2563eb"
-                  strokeWidth="12"
-                  fill="none"
-                  strokeDasharray="238.7"
-                  strokeDashoffset="12"
-                />
-                {/* Suspended Segment (1.9%) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  stroke="#f59e0b"
-                  strokeWidth="12"
-                  fill="none"
-                  strokeDasharray="238.7"
-                  strokeDashoffset="230"
-                />
-                {/* Revoked Segment (1.0%) */}
-                <circle
-                  cx="50"
-                  cy="50"
-                  r="38"
-                  stroke="#ef4444"
-                  strokeWidth="12"
-                  fill="none"
-                  strokeDasharray="238.7"
-                  strokeDashoffset="235"
-                />
+                <circle cx="50" cy="50" r="38" stroke="#f1f5f9" strokeWidth="12" fill="none" className="dark:stroke-slate-800" />
+                {totalCount > 0 && activeStroke > 0 && (
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    stroke="#2563eb"
+                    strokeWidth="12"
+                    fill="none"
+                    strokeDasharray={`${activeStroke} ${circumference}`}
+                    strokeDashoffset="0"
+                  />
+                )}
+                {totalCount > 0 && suspendedStroke > 0 && (
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    stroke="#f59e0b"
+                    strokeWidth="12"
+                    fill="none"
+                    strokeDasharray={`${suspendedStroke} ${circumference}`}
+                    strokeDashoffset={String(-activeStroke)}
+                  />
+                )}
+                {totalCount > 0 && revokedStroke > 0 && (
+                  <circle
+                    cx="50"
+                    cy="50"
+                    r="38"
+                    stroke="#ef4444"
+                    strokeWidth="12"
+                    fill="none"
+                    strokeDasharray={`${revokedStroke} ${circumference}`}
+                    strokeDashoffset={String(-(activeStroke + suspendedStroke))}
+                  />
+                )}
               </svg>
 
               {/* Center Donut Text */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none">
-                <span className="text-2xl font-extrabold text-slate-900 leading-none">1,248</span>
-                <span className="text-[11px] text-slate-400 font-medium mt-1">Total Anchored</span>
+              <div className="absolute inset-0 flex flex-col items-center justify-center pointer-events-none select-none text-center">
+                <span className="text-2xl font-extrabold text-slate-900 dark:text-white leading-none">
+                  {totalCount.toLocaleString()}
+                </span>
+                <span className="text-[11px] text-slate-400 font-medium mt-1">
+                  {totalCount === 1 ? 'Credential' : 'Total Anchored'}
+                </span>
               </div>
             </div>
 
             {/* Legend */}
-            <div className="space-y-2.5 pt-3 border-t border-slate-100 text-xs">
+            <div className="space-y-2.5 pt-3 border-t border-slate-100 dark:border-slate-800 text-xs">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-blue-600" />
-                  <span className="text-slate-600 font-medium">Active (Valid)</span>
+                  <span className="text-slate-600 dark:text-slate-300 font-medium">Active (Valid)</span>
                 </div>
-                <div className="font-semibold text-slate-900">
-                  1,186 <span className="text-slate-400 text-[11px] font-normal">(95.0%)</span>
+                <div className="font-semibold text-slate-900 dark:text-white">
+                  {stats.active.toLocaleString()} <span className="text-slate-400 text-[11px] font-normal">({activePct}%)</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-                  <span className="text-slate-600 font-medium">Suspended</span>
+                  <span className="text-slate-600 dark:text-slate-300 font-medium">Suspended</span>
                 </div>
-                <div className="font-semibold text-slate-900">
-                  24 <span className="text-slate-400 text-[11px] font-normal">(1.9%)</span>
+                <div className="font-semibold text-slate-900 dark:text-white">
+                  {stats.suspended.toLocaleString()} <span className="text-slate-400 text-[11px] font-normal">({suspendedPct}%)</span>
                 </div>
               </div>
 
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500" />
-                  <span className="text-slate-600 font-medium">Revoked</span>
+                  <span className="text-slate-600 dark:text-slate-300 font-medium">Revoked</span>
                 </div>
-                <div className="font-semibold text-slate-900">
-                  12 <span className="text-slate-400 text-[11px] font-normal">(1.0%)</span>
+                <div className="font-semibold text-slate-900 dark:text-white">
+                  {stats.revoked.toLocaleString()} <span className="text-slate-400 text-[11px] font-normal">({revokedPct}%)</span>
                 </div>
               </div>
             </div>
@@ -518,128 +547,77 @@ export default function DashboardPage() {
                   <Globe2 className="w-4 h-4" />
                 </div>
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Global Embassy &amp; Talent Verification Telemetry
+                  Verification Telemetry Radar
                 </h3>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Real-time zero-knowledge verification requests processed from diplomatic missions, credential evaluators, and multinational employers.
+                Real-time cryptographic verification requests processed across international evaluators and employers.
               </p>
             </div>
 
             <div className="flex items-center gap-2 flex-wrap">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                Live Invariant Telemetry
+                Active Ledger Sync
               </span>
               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-mono bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-                42 Countries Active
+                {credentials.length} Records Monitored
               </span>
             </div>
           </div>
 
-          {/* Real-time Query Activity Stream */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-            {[
-              {
-                flag: '🇬🇧',
-                org: 'UK Visas & Immigration (UKVI)',
-                city: 'London, United Kingdom',
-                credId: 'VC-2026-FUD-001042',
-                degree: 'B.Sc. Software Engineering',
-                time: '2 mins ago',
-                status: 'Authentic (100% Invariant)',
-                statusColor: 'emerald',
-              },
-              {
-                flag: '🇺🇸',
-                org: 'US Embassy Consular Section',
-                city: 'Abuja, Diplomatic Zone',
-                credId: 'VC-2026-FUTA-001042',
-                degree: 'B.Tech Computer Science',
-                time: '14 mins ago',
-                status: 'Authentic (100% Invariant)',
-                statusColor: 'emerald',
-              },
-              {
-                flag: '🇨🇦',
-                org: 'World Education Services (WES)',
-                city: 'Toronto, Ontario, Canada',
-                credId: 'VC-2025-FUD-000891',
-                degree: 'B.Sc. Information Technology',
-                time: '38 mins ago',
-                status: 'Authentic (100% Invariant)',
-                statusColor: 'emerald',
-              },
-              {
-                flag: '🇳🇬',
-                org: 'Federal Ministry of Education',
-                city: 'Abuja, FCT Bureau',
-                credId: 'Sepolia Batch Block #5421092',
-                degree: 'Senate Convocation Quorum',
-                time: '1 hr ago',
-                status: '2/2 Multi-Sig Confirmed',
-                statusColor: 'blue',
-              },
-              {
-                flag: '🇩🇪',
-                org: 'DAAD German Academic Exchange',
-                city: 'Bonn, Germany',
-                credId: 'VC-2026-UNILAG-000311',
-                degree: 'M.Sc. Systems Engineering',
-                time: '2 hrs ago',
-                status: 'Authentic (100% Invariant)',
-                statusColor: 'emerald',
-              },
-              {
-                flag: '🌐',
-                org: 'Amazon Web Services EMEA Talent',
-                city: 'Dublin, Ireland',
-                credId: 'VC-2026-FUD-001042',
-                degree: 'First Class Degree Attestation',
-                time: '3 hrs ago',
-                status: 'Authentic (100% Invariant)',
-                statusColor: 'emerald',
-              },
-            ].map((stream, idx) => (
-              <div
-                key={idx}
-                className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 transition space-y-2 text-xs"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base select-none">{stream.flag}</span>
-                    <div>
-                      <div className="font-bold text-slate-900 dark:text-white leading-tight">
-                        {stream.org}
-                      </div>
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
-                        <MapPin className="w-2.5 h-2.5 text-slate-400" />
-                        <span>{stream.city}</span>
+          {/* Verification Activity Stream */}
+          {credentials.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+              {credentials.slice(0, 6).map((cred) => (
+                <div
+                  key={cred.id}
+                  className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 hover:border-blue-400 dark:hover:border-blue-500 transition space-y-2 text-xs"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-base select-none">🎓</span>
+                      <div>
+                        <div className="font-bold text-slate-900 dark:text-white leading-tight">
+                          {cred.recipientName}
+                        </div>
+                        <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
+                          <MapPin className="w-2.5 h-2.5 text-slate-400" />
+                          <span>{cred.institution || 'Verified Issuer'}</span>
+                        </div>
                       </div>
                     </div>
+                    <span className="text-[10px] text-slate-400 font-mono flex-shrink-0">
+                      {cred.issuedDate ? new Date(cred.issuedDate).toLocaleDateString() : 'Active'}
+                    </span>
                   </div>
-                  <span className="text-[10px] text-slate-400 font-mono flex-shrink-0">
-                    {stream.time}
-                  </span>
-                </div>
 
-                <div className="p-2 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 text-[11px] space-y-1">
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-blue-600 dark:text-teal-400 font-semibold truncate pr-1">
-                      {stream.credId}
-                    </span>
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
-                      <CheckCircle2 className="w-3 h-3" />
-                      {stream.status.split(' ')[0]}
-                    </span>
-                  </div>
-                  <div className="text-slate-600 dark:text-slate-300 text-[10px] truncate">
-                    {stream.degree}
+                  <div className="p-2 rounded-lg bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/60 text-[11px] space-y-1">
+                    <div className="flex items-center justify-between">
+                      <span className="font-mono text-blue-600 dark:text-teal-400 font-semibold truncate pr-1">
+                        {cred.credentialNumber}
+                      </span>
+                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-0.5">
+                        <CheckCircle2 className="w-3 h-3" />
+                        {cred.status || 'ACTIVE'}
+                      </span>
+                    </div>
+                    <div className="text-slate-600 dark:text-slate-300 text-[10px] truncate">
+                      {cred.title || cred.degree || 'Certified Credential'}
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="p-8 text-center rounded-xl bg-slate-50/70 dark:bg-slate-900/40 border border-dashed border-slate-200 dark:border-slate-800 space-y-2">
+              <Globe2 className="w-8 h-8 mx-auto text-slate-400 dark:text-slate-500" />
+              <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">No External Verification Queries Yet</p>
+              <p className="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                Once credentials are issued and verifiers (embassies, employers, academic institutions) scan the QR codes or inspect certificates on the public portal, real-time verification activity will stream here.
+              </p>
+            </div>
+          )}
         </div>
 
         {/* 4. RECENT CREDENTIALS TABLE SECTION */}
@@ -679,63 +657,95 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                {credentials.map((cred) => (
-                  <tr key={cred.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition-colors">
-                    <td className="py-3.5 px-5">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-semibold text-blue-600 dark:text-teal-400">
-                          {cred.credentialNumber}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleCopy(cred.credentialNumber, cred.id)}
-                          className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition"
-                          title="Copy Credential ID"
-                        >
-                          {copiedId === cred.id ? (
-                            <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                          ) : (
-                            <Copy className="w-3.5 h-3.5" />
-                          )}
-                        </button>
-                      </div>
-                    </td>
-                    <td className="py-3.5 px-5 font-medium text-slate-900 dark:text-white">
-                      <div>{cred.recipientName}</div>
-                      {cred.degree && (
-                        <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">{cred.degree}</div>
-                      )}
-                    </td>
-                    <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300">
-                      {cred.institution || 'Federal University Dutse'}
-                    </td>
-                    <td className="py-3.5 px-5">
-                      {getStatusBadge(cred.status)}
-                    </td>
-                    <td className="py-3.5 px-5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                      {cred.issuedDate || '2026-10-15'}
-                    </td>
-                    <td className="py-3.5 px-5 text-right">
-                      <div className="flex items-center justify-end gap-1">
-                        <button
-                          type="button"
-                          onClick={() => handleViewQr(cred.id)}
-                          className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-teal-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition"
-                          title="Generate QR Code"
-                        >
-                          <QrCode className="w-4 h-4" />
-                        </button>
-                        <Link
-                          href={`/verify/${cred.credentialNumber || 'VC-2026-FUD-001042'}`}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
-                          title="Public Verification View"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </Link>
-                      </div>
+                {isLoading ? (
+                  Array.from({ length: 3 }).map((_, i) => (
+                    <tr key={i} className="animate-pulse">
+                      <td className="py-4 px-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-32" /></td>
+                      <td className="py-4 px-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-40" /></td>
+                      <td className="py-4 px-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-28" /></td>
+                      <td className="py-4 px-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-16" /></td>
+                      <td className="py-4 px-5"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-20" /></td>
+                      <td className="py-4 px-5 text-right"><div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12 ml-auto" /></td>
+                    </tr>
+                  ))
+                ) : credentials.length > 0 ? (
+                  credentials.map((cred) => (
+                    <tr key={cred.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-850/50 transition-colors">
+                      <td className="py-3.5 px-5">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-semibold text-blue-600 dark:text-teal-400">
+                            {cred.credentialNumber}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => handleCopy(cred.credentialNumber, cred.id)}
+                            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition"
+                            title="Copy Credential ID"
+                          >
+                            {copiedId === cred.id ? (
+                              <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                            ) : (
+                              <Copy className="w-3.5 h-3.5" />
+                            )}
+                          </button>
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-5 font-medium text-slate-900 dark:text-white">
+                        <div>{cred.recipientName}</div>
+                        {(cred.major || cred.degree || cred.title) && (
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400 font-normal">
+                            {cred.title || cred.degree || cred.major}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300">
+                        {cred.institution?.name || cred.institution || user?.institution?.name || 'Verified Institution'}
+                      </td>
+                      <td className="py-3.5 px-5">
+                        {getStatusBadge(cred.status)}
+                      </td>
+                      <td className="py-3.5 px-5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
+                        {cred.createdAt ? new Date(cred.createdAt).toLocaleDateString() : (cred.issuedDate || 'Recently')}
+                      </td>
+                      <td className="py-3.5 px-5 text-right">
+                        <div className="flex items-center justify-end gap-1">
+                          <button
+                            type="button"
+                            onClick={() => handleViewQr(cred.id)}
+                            className="p-1.5 rounded-lg text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-teal-400 hover:bg-blue-50 dark:hover:bg-slate-800 transition"
+                            title="Generate QR Code"
+                          >
+                            <QrCode className="w-4 h-4" />
+                          </button>
+                          <Link
+                            href={`/verify/${cred.credentialNumber}`}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition"
+                            title="Public Verification View"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  ))
+                ) : (
+                  <tr>
+                    <td colSpan={6} className="py-12 text-center">
+                      <FileText className="w-9 h-9 mx-auto text-slate-300 dark:text-slate-600 mb-2" />
+                      <p className="text-sm font-semibold text-slate-800 dark:text-slate-200">No credentials anchored yet</p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-4 max-w-sm mx-auto">
+                        Your institution registry is ready. Issue your first credential to anchor it on the blockchain.
+                      </p>
+                      <Link
+                        href="/credentials/new"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 transition shadow-sm"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Issue First Credential</span>
+                      </Link>
                     </td>
                   </tr>
-                ))}
+                )}
               </tbody>
             </table>
           </div>
@@ -757,44 +767,55 @@ export default function DashboardPage() {
               </div>
 
               <div className="space-y-3">
-                <div className="flex items-start justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <CheckCircle2 className="w-4 h-4" />
+                {recentAudit.length > 0 ? (
+                  recentAudit.slice(0, 3).map((log: any) => (
+                    <div key={log.id} className="flex items-start justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <CheckCircle2 className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-slate-900 dark:text-white">
+                            {log.action?.replace(/_/g, ' ') || 'Cryptographic Event'}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {log.entityType ? `${log.entityType} ID: ${log.entityId?.slice(0, 12)}...` : 'System Audit Log'}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-slate-400 font-mono">
+                        {log.createdAt ? new Date(log.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent'}
+                      </span>
                     </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">Credential Anchored on Sepolia</div>
-                      <div className="text-[11px] text-slate-500">B.Sc. Computer Science &bull; FUD (Tx 0x8f2a...c91e)</div>
+                  ))
+                ) : credentials.length > 0 ? (
+                  credentials.slice(0, 3).map((cred: any) => (
+                    <div key={cred.id} className="flex items-start justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+                      <div className="flex items-start gap-3">
+                        <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-900/50 dark:text-emerald-300 flex items-center justify-center flex-shrink-0 mt-0.5">
+                          <CheckCircle2 className="w-4 h-4" />
+                        </div>
+                        <div>
+                          <div className="text-xs font-bold text-slate-900 dark:text-white">Credential Anchored</div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {cred.credentialNumber} &bull; {cred.recipientName}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-[11px] text-slate-400 font-mono">
+                        {cred.createdAt ? new Date(cred.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active'}
+                      </span>
                     </div>
+                  ))
+                ) : (
+                  <div className="p-6 text-center rounded-xl bg-slate-50/60 dark:bg-slate-900/40 border border-slate-100 dark:border-slate-800">
+                    <Shield className="w-6 h-6 mx-auto text-slate-400 dark:text-slate-500 mb-1" />
+                    <p className="text-xs font-semibold text-slate-700 dark:text-slate-300">No cryptographic activity recorded yet</p>
+                    <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                      Cryptographic anchors, dispute reviews, and state mutations will appear here automatically.
+                    </p>
                   </div>
-                  <span className="text-[11px] text-slate-400 font-mono">12m ago</span>
-                </div>
-
-                <div className="flex items-start justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <Eye className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">Public Verification Verified</div>
-                      <div className="text-[11px] text-slate-500">VC-2026-BUK-000451 &bull; Verifier: Shell Nigeria HR</div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] text-slate-400 font-mono">45m ago</span>
-                </div>
-
-                <div className="flex items-start justify-between p-3.5 rounded-xl bg-slate-50 border border-slate-100">
-                  <div className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <AlertTriangle className="w-4 h-4" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-bold text-slate-900">Dispute Review Requested</div>
-                      <div className="text-[11px] text-slate-500">VC-2025-ABU-000892 marked as Suspended pending senate review</div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] text-slate-400 font-mono">3h ago</span>
-                </div>
+                )}
               </div>
             </div>
           </div>
