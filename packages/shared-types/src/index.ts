@@ -224,6 +224,10 @@ export interface VerificationVerdict {
     major: string;
     institutionName: string;
     institutionCode: string;
+    issuerTrustTier?: 'TIER_0_REGISTERED' | 'TIER_1_IDENTITY_VERIFIED' | 'TIER_2_ORGANISATION_VERIFIED';
+    issuerDisplayName?: string;
+    issuerCategory?: 'ORGANISATION' | 'INDIVIDUAL';
+    pdfDownloadUrl?: string;
   };
   checks: {
     // Point 1: Credential Existence

@@ -68,6 +68,14 @@ export class VerificationService {
             isActive: true,
           },
         },
+        issuerProfile: {
+          select: {
+            id: true,
+            displayName: true,
+            category: true,
+            trustTier: true,
+          },
+        },
       },
     });
 
@@ -304,6 +312,10 @@ export class VerificationService {
         major: credential.major,
         institutionName: institution.name,
         institutionCode: institution.code,
+        issuerTrustTier: credential.issuerProfile?.trustTier || 'TIER_0_REGISTERED',
+        issuerDisplayName: credential.issuerProfile?.displayName || institution.name,
+        issuerCategory: credential.issuerProfile?.category || 'ORGANISATION',
+        pdfDownloadUrl: `/api/credentials/${credential.credentialNumber}/pdf`,
       },
       checks: {
         existence: existenceCheck,

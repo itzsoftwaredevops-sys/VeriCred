@@ -12,6 +12,7 @@ import { SepoliaExplorerModal } from './sepolia-explorer-modal';
 import { DiplomaExportModal } from './diploma-export-modal';
 import { EmbassyDossierModal } from './embassy-dossier-modal';
 import { W3cCredentialModal } from './w3c-credential-modal';
+import { TrustTierBadge } from './trust-tier-badge';
 import {
   ShieldCheck,
   ShieldAlert,
@@ -631,19 +632,37 @@ export default function VerificationResultPage() {
             <div className="bg-white dark:bg-[#0F172A] border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm p-6 sm:p-8 mb-6">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-slate-100 dark:border-slate-800 pb-4 mb-5 gap-2">
                 <div>
-                  <div className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-teal-400 flex items-center">
-                    <Building className="w-4 h-4 mr-1.5" />
-                    {credentialSummary.institutionName} ({credentialSummary.institutionCode})
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <span className="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-teal-400 flex items-center">
+                      <Building className="w-4 h-4 mr-1.5" />
+                      {credentialSummary.issuerDisplayName || credentialSummary.institutionName} ({credentialSummary.institutionCode})
+                    </span>
+                    {credentialSummary.issuerTrustTier && (
+                      <TrustTierBadge tier={credentialSummary.issuerTrustTier as any} />
+                    )}
                   </div>
                   <h3 className="text-lg sm:text-xl font-bold text-[#102A43] dark:text-white mt-1">
                     {credentialSummary.title}
                   </h3>
                 </div>
-                <div className="sm:text-right">
-                  <div className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Certificate No</div>
-                  <div className="text-sm font-bold font-mono text-slate-900 dark:text-white">
-                    {credentialSummary.credentialNumber}
+                <div className="sm:text-right flex flex-col sm:items-end gap-1">
+                  <div>
+                    <div className="text-[10px] text-slate-400 dark:text-slate-500 uppercase tracking-wider font-mono">Certificate No</div>
+                    <div className="text-sm font-bold font-mono text-slate-900 dark:text-white">
+                      {credentialSummary.credentialNumber}
+                    </div>
                   </div>
+                  {isAuthentic && (
+                    <a
+                      href={`/api/credentials/${encodeURIComponent(credentialSummary.credentialNumber)}/pdf`}
+                      download
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-[11px] font-semibold text-cyan-400 transition"
+                      title="Download official high-resolution vector PDF certificate"
+                    >
+                      <Download className="w-3.5 h-3.5" />
+                      <span>Download PDF</span>
+                    </a>
+                  )}
                 </div>
               </div>
 
