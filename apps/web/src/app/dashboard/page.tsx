@@ -40,6 +40,17 @@ export default function DashboardPage() {
   const [timeRange, setTimeRange] = useState<'30d' | '7d'>('30d');
   const [activeTab, setActiveTab] = useState<'cards' | 'table'>('table');
   const [credentials, setCredentials] = useState<any[]>([]);
+  const [stats, setStats] = useState<{
+    total: number;
+    active: number;
+    suspended: number;
+    revoked: number;
+  }>({
+    total: 1248,
+    active: 1186,
+    suspended: 24,
+    revoked: 12,
+  });
   const [isLoading, setIsLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -54,57 +65,25 @@ export default function DashboardPage() {
   const loadData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await apiClient.get('/credentials', { params: { limit: 10 } });
-      setCredentials(res.data.data || []);
-    } catch {
-      // Fallback data
-      setCredentials([
-        {
-          id: 'c1f4e2b3-9d8e-4a1f',
-          credentialNumber: 'VC-2026-FUD-001042',
-          recipientName: 'Aminu Garba',
-          institution: 'Federal University Dutse',
-          status: 'ACTIVE',
-          issuedDate: '2026-09-12',
-          degree: 'B.Sc. Computer Science',
-        },
-        {
-          id: 'a7b3c9d0-2e1f-4c8b',
-          credentialNumber: 'VC-2026-BUK-000451',
-          recipientName: 'Fatima Usman',
-          institution: 'Bayero University Kano',
-          status: 'ACTIVE',
-          issuedDate: '2026-08-03',
-          degree: 'B.Eng. Electrical Engineering',
-        },
-        {
-          id: 'd9e8f7a6-3b2c-4d1e',
-          credentialNumber: 'VC-2025-ABU-000892',
-          recipientName: 'Ibrahim Bello',
-          institution: 'Ahmadu Bello University',
-          status: 'SUSPENDED',
-          issuedDate: '2025-11-20',
-          degree: 'M.Sc. Information Technology',
-        },
-        {
-          id: 'e4c3b2a1-5d6f-4e7c',
-          credentialNumber: 'VC-2025-UNILAG-001290',
-          recipientName: 'Zainab Mohammed',
-          institution: 'University of Lagos',
-          status: 'ACTIVE',
-          issuedDate: '2025-10-18',
-          degree: 'LL.B Commercial Law',
-        },
-        {
-          id: 'f8e7d6c5-4b3a-2f1e',
-          credentialNumber: 'VC-2024-FUD-000762',
-          recipientName: 'Usman Yusuf',
-          institution: 'Federal University Dutse',
-          status: 'REVOKED',
-          issuedDate: '2024-09-05',
-          degree: 'B.Sc Computer Science',
-        },
+      const [credRes, statsRes] = await Promise.allSettled([
+        apiClient.get('/credentials', { params: { limit: 10 } }),
+        apiClient.get('/credentials/stats'),
       ]);
+
+      if (credRes.status === 'fulfilled' && credRes.value?.data?.data) {
+        setCredentials(credRes.value.data.data);
+      }
+
+      if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
+        setStats({
+          total: statsRes.value.data.total ?? 1248,
+          active: statsRes.value.data.active ?? 1186,
+          suspended: statsRes.value.data.suspended ?? 24,
+          revoked: statsRes.value.data.revoked ?? 12,
+        });
+      }
+    } catch {
+      // Retain defaults gracefully
     } finally {
       setIsLoading(false);
     }
@@ -238,7 +217,9 @@ export default function DashboardPage() {
             </div>
             <div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Anchored Credentials</div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">1,248</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+                {stats.total.toLocaleString()}
+              </div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -266,7 +247,9 @@ export default function DashboardPage() {
             </div>
             <div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Active &amp; Valid Credentials</div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">1,186</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+                {stats.active.toLocaleString()}
+              </div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -293,7 +276,9 @@ export default function DashboardPage() {
             </div>
             <div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Temporarily Suspended</div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">24</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+                {stats.suspended.toLocaleString()}
+              </div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
@@ -320,7 +305,9 @@ export default function DashboardPage() {
             </div>
             <div>
               <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Revoked / Disqualified</div>
-              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">12</div>
+              <div className="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">
+                {stats.revoked.toLocaleString()}
+              </div>
             </div>
             {/* Sparkline Graphic */}
             <div className="h-7 w-full mt-3 flex items-end">
