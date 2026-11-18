@@ -48,11 +48,18 @@ apiClient.interceptors.response.use(
         return Promise.reject(error);
       }
 
+      const token = localStorage.getItem('vericred_access_token');
+      if (token?.startsWith('demo-token-')) {
+        return Promise.reject(error);
+      }
+
       const refreshToken = localStorage.getItem('vericred_refresh_token');
       if (!refreshToken || originalRequest.url?.includes('/auth/login') || originalRequest.url?.includes('/auth/refresh')) {
-        localStorage.removeItem('vericred_access_token');
-        localStorage.removeItem('vericred_refresh_token');
-        localStorage.removeItem('vericred_user');
+        if (!token?.startsWith('demo-token-')) {
+          localStorage.removeItem('vericred_access_token');
+          localStorage.removeItem('vericred_refresh_token');
+          localStorage.removeItem('vericred_user');
+        }
         return Promise.reject(error);
       }
 

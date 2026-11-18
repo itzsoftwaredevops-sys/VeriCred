@@ -176,8 +176,27 @@ export const DEMO_ACCOUNTS: Record<string, UserProfile> = {
 };
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<UserProfile | null>(null);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  const [user, setUser] = useState<UserProfile | null>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const cached = localStorage.getItem('vericred_user');
+        return cached ? JSON.parse(cached) : null;
+      } catch {
+        return null;
+      }
+    }
+    return null;
+  });
+
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    if (typeof window !== 'undefined') {
+      const token = localStorage.getItem('vericred_access_token');
+      const cached = localStorage.getItem('vericred_user');
+      // If we already have token and user cached, don't block the UI in loading state
+      return !(token && cached);
+    }
+    return true;
+  });
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -188,29 +207,49 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         return;
       }
 
+      // In demo token mode (e.g. client-side test accounts or offline sandbox),
+      // retain session from cached user without making failing network requests
+      if (token.startsWith('demo-token-')) {
+        const cachedUser = localStorage.getItem('vericred_user');
+        if (cachedUser) {
+          try {
+            setUser(JSON.parse(cachedUser));
+          } catch {
+            // ignore JSON error
+          }
+        }
+        setIsLoading(false);
+        return;
+      }
+
       const { data } = await apiClient.get('/auth/me');
       setUser(data);
       localStorage.setItem('vericred_user', JSON.stringify(data));
-    } catch {
-      setUser(null);
-      localStorage.removeItem('vericred_access_token');
-      localStorage.removeItem('vericred_refresh_token');
-      localStorage.removeItem('vericred_user');
+    } catch (err: any) {
+      // Only invalidate session if the API explicitly rejects with 401 Unauthorized or 403 Forbidden
+      if (err.response && (err.response.status === 401 || err.response.status === 403)) {
+        setUser(null);
+        localStorage.removeItem('vericred_access_token');
+        localStorage.removeItem('vericred_refresh_token');
+        localStorage.removeItem('vericred_user');
+      } else {
+        // Network error, backend connection refused, or static deployment:
+        // RETAIN the cached user so page refresh NEVER kicks the user to login!
+        const cachedUser = localStorage.getItem('vericred_user');
+        if (cachedUser) {
+          try {
+            setUser(JSON.parse(cachedUser));
+          } catch {
+            // ignore JSON error
+          }
+        }
+      }
     } finally {
       setIsLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    // Attempt hydration from stored user first for instant rendering
-    const cachedUser = localStorage.getItem('vericred_user');
-    if (cachedUser) {
-      try {
-        setUser(JSON.parse(cachedUser));
-      } catch {
-        // ignore JSON parse error
-      }
-    }
     fetchProfile();
   }, [fetchProfile]);
 

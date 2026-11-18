@@ -72,20 +72,52 @@ export default function DashboardPage() {
         apiClient.get('/audit', { params: { limit: 5 } }),
       ]);
 
+      let remoteCreds: any[] = [];
       if (credRes.status === 'fulfilled') {
         const credData = credRes.value?.data?.data || credRes.value?.data;
         if (Array.isArray(credData)) {
-          setCredentials(credData);
+          remoteCreds = credData;
         }
       }
 
-      if (statsRes.status === 'fulfilled' && statsRes.value?.data) {
+      // Check client-side stored credentials (issued locally or in sandbox)
+      let localCreds: any[] = [];
+      if (typeof window !== 'undefined') {
+        try {
+          localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+        } catch {
+          localCreds = [];
+        }
+      }
+
+      // Merge local and remote credentials with local ones on top, deduplicated by id/number
+      const combined = [...localCreds];
+      for (const rc of remoteCreds) {
+        if (!combined.some((c) => c.id === rc.id || (c.credentialNumber && c.credentialNumber === rc.credentialNumber))) {
+          combined.push(rc);
+        }
+      }
+
+      setCredentials(combined);
+
+      // Dynamically calculate accurate stats across all available credentials
+      if (statsRes.status === 'fulfilled' && statsRes.value?.data && statsRes.value.data.total > 0) {
+        const remoteTotal = Number(statsRes.value.data.total ?? 0);
+        const localOnly = localCreds.filter(
+          (lc) => !remoteCreds.some((rc) => rc.id === lc.id || (rc.credentialNumber && rc.credentialNumber === lc.credentialNumber))
+        );
         setStats({
-          total: Number(statsRes.value.data.total ?? 0),
-          active: Number(statsRes.value.data.active ?? 0),
-          suspended: Number(statsRes.value.data.suspended ?? 0),
-          revoked: Number(statsRes.value.data.revoked ?? 0),
+          total: remoteTotal + localOnly.length,
+          active: Number(statsRes.value.data.active ?? 0) + localOnly.filter((c) => c.status === 'ACTIVE').length,
+          suspended: Number(statsRes.value.data.suspended ?? 0) + localOnly.filter((c) => c.status === 'SUSPENDED').length,
+          revoked: Number(statsRes.value.data.revoked ?? 0) + localOnly.filter((c) => c.status === 'REVOKED').length,
         });
+      } else {
+        const total = combined.length;
+        const active = combined.filter((c) => c.status === 'ACTIVE' || !c.status).length;
+        const suspended = combined.filter((c) => c.status === 'SUSPENDED').length;
+        const revoked = combined.filter((c) => c.status === 'REVOKED').length;
+        setStats({ total, active, suspended, revoked });
       }
 
       if (auditRes.status === 'fulfilled') {
@@ -103,6 +135,16 @@ export default function DashboardPage() {
 
   useEffect(() => {
     loadData();
+
+    // Listen for newly issued credentials across pages/tabs
+    if (typeof window !== 'undefined') {
+      window.addEventListener('vericred_credential_issued', loadData);
+      window.addEventListener('storage', loadData);
+      return () => {
+        window.removeEventListener('vericred_credential_issued', loadData);
+        window.removeEventListener('storage', loadData);
+      };
+    }
   }, [loadData]);
 
   const handleCopy = (text: string, id: string) => {

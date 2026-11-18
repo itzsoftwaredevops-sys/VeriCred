@@ -148,6 +148,19 @@ export default function NewCredentialPage() {
       try {
         const { data } = await apiClient.post('/credentials', payload);
         soundFx.playSuccess();
+
+        // Sync to local credentials cache for instant client-side retrieval across dashboard & verify
+        if (typeof window !== 'undefined') {
+          try {
+            const localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+            localCreds.unshift(data);
+            localStorage.setItem('vericred_local_credentials', JSON.stringify(localCreds));
+            window.dispatchEvent(new Event('vericred_credential_issued'));
+          } catch {
+            // ignore JSON error
+          }
+        }
+
         router.push(`/credentials/${data.id}?created=true`);
       } catch {
         // Local demo creation fallback
@@ -187,6 +200,7 @@ export default function NewCredentialPage() {
         localCreds.unshift(newCred);
         if (typeof window !== 'undefined') {
           localStorage.setItem('vericred_local_credentials', JSON.stringify(localCreds));
+          window.dispatchEvent(new Event('vericred_credential_issued'));
         }
         soundFx.playSuccess();
         router.push('/credentials?created=true');
