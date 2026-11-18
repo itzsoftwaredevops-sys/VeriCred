@@ -12,6 +12,7 @@ import { Role, CredentialStatus, AuditAction } from '@prisma/client';
 import { computeCredentialFingerprint } from '../src/common/utils/canonicalizer.util';
 import { AuthenticatedUser } from '../src/modules/auth/decorators/current-user.decorator';
 import { BlockchainService } from '../src/modules/blockchain/blockchain.service';
+import { CertificatePdfService } from '../src/modules/credentials/certificate-pdf.service';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -79,6 +80,7 @@ describe('Phase 2B: Credential Management Engine', () => {
         CredentialsService,
         PrismaService,
         AuditService,
+        CertificatePdfService,
         {
           provide: BlockchainService,
           useValue: {
