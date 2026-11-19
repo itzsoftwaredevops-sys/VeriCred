@@ -84,7 +84,10 @@ export default function DashboardPage() {
       let localCreds: any[] = [];
       if (typeof window !== 'undefined') {
         try {
-          localCreds = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+          const parsed = JSON.parse(localStorage.getItem('vericred_local_credentials') || '[]');
+          if (Array.isArray(parsed)) {
+            localCreds = parsed.filter((item) => item && typeof item === 'object');
+          }
         } catch {
           localCreds = [];
         }
@@ -93,8 +96,10 @@ export default function DashboardPage() {
       // Merge local and remote credentials with local ones on top, deduplicated by id/number
       const combined = [...localCreds];
       for (const rc of remoteCreds) {
-        if (!combined.some((c) => c.id === rc.id || (c.credentialNumber && c.credentialNumber === rc.credentialNumber))) {
-          combined.push(rc);
+        if (rc && typeof rc === 'object') {
+          if (!combined.some((c) => (c.id && rc.id && c.id === rc.id) || (c.credentialNumber && rc.credentialNumber && c.credentialNumber === rc.credentialNumber))) {
+            combined.push(rc);
+          }
         }
       }
 
@@ -211,17 +216,41 @@ export default function DashboardPage() {
     }
   };
 
+  const getInstitutionName = (inst: any): string => {
+    if (!inst) return 'Verified Institution';
+    if (typeof inst === 'string') return inst;
+    if (typeof inst === 'object') {
+      if (inst.name && typeof inst.name === 'string') return inst.name;
+      if (inst.code && typeof inst.code === 'string') return inst.code;
+    }
+    return 'Verified Institution';
+  };
+
+  const formatDateSafe = (d: any): string => {
+    if (!d) return 'Recently';
+    try {
+      const parsed = new Date(d);
+      return isNaN(parsed.getTime()) ? 'Recently' : parsed.toLocaleDateString();
+    } catch {
+      return 'Recently';
+    }
+  };
+
   const displayName = user?.firstName || 'Administrator';
 
-  const totalCount = stats.total || 0;
-  const activePct = totalCount > 0 ? ((stats.active / totalCount) * 100).toFixed(1) : '0.0';
-  const suspendedPct = totalCount > 0 ? ((stats.suspended / totalCount) * 100).toFixed(1) : '0.0';
-  const revokedPct = totalCount > 0 ? ((stats.revoked / totalCount) * 100).toFixed(1) : '0.0';
+  const totalCount = Number(stats.total || 0);
+  const activeCount = Number(stats.active || 0);
+  const suspendedCount = Number(stats.suspended || 0);
+  const revokedCount = Number(stats.revoked || 0);
+
+  const activePct = totalCount > 0 ? ((activeCount / totalCount) * 100).toFixed(1) : '0.0';
+  const suspendedPct = totalCount > 0 ? ((suspendedCount / totalCount) * 100).toFixed(1) : '0.0';
+  const revokedPct = totalCount > 0 ? ((revokedCount / totalCount) * 100).toFixed(1) : '0.0';
 
   const circumference = 238.7;
-  const activeStroke = totalCount > 0 ? (stats.active / totalCount) * circumference : 0;
-  const suspendedStroke = totalCount > 0 ? (stats.suspended / totalCount) * circumference : 0;
-  const revokedStroke = totalCount > 0 ? (stats.revoked / totalCount) * circumference : 0;
+  const activeStroke = totalCount > 0 ? (activeCount / totalCount) * circumference : 0;
+  const suspendedStroke = totalCount > 0 ? (suspendedCount / totalCount) * circumference : 0;
+  const revokedStroke = totalCount > 0 ? (revokedCount / totalCount) * circumference : 0;
 
   return (
     <AppShell>
@@ -625,12 +654,12 @@ export default function DashboardPage() {
                         </div>
                         <div className="text-[10px] text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-0.5">
                           <MapPin className="w-2.5 h-2.5 text-slate-400" />
-                          <span>{cred.institution || 'Verified Issuer'}</span>
+                          <span>{getInstitutionName(cred.institution)}</span>
                         </div>
                       </div>
                     </div>
                     <span className="text-[10px] text-slate-400 font-mono flex-shrink-0">
-                      {cred.issuedDate ? new Date(cred.issuedDate).toLocaleDateString() : 'Active'}
+                      {formatDateSafe(cred.issuedDate || cred.createdAt)}
                     </span>
                   </div>
 
@@ -741,13 +770,13 @@ export default function DashboardPage() {
                         )}
                       </td>
                       <td className="py-3.5 px-5 text-slate-600 dark:text-slate-300">
-                        {cred.institution?.name || cred.institution || user?.institution?.name || 'Verified Institution'}
+                        {getInstitutionName(cred.institution || user?.institution)}
                       </td>
                       <td className="py-3.5 px-5">
                         {getStatusBadge(cred.status)}
                       </td>
                       <td className="py-3.5 px-5 text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-                        {cred.createdAt ? new Date(cred.createdAt).toLocaleDateString() : (cred.issuedDate || 'Recently')}
+                        {formatDateSafe(cred.createdAt || cred.issuedDate)}
                       </td>
                       <td className="py-3.5 px-5 text-right">
                         <div className="flex items-center justify-end gap-1">
@@ -845,7 +874,7 @@ export default function DashboardPage() {
                         </div>
                       </div>
                       <span className="text-[11px] text-slate-400 font-mono">
-                        {cred.createdAt ? new Date(cred.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Active'}
+                        {formatDateSafe(cred.createdAt)}
                       </span>
                     </div>
                   ))

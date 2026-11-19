@@ -21,6 +21,7 @@ import {
   Wallet,
   Volume2,
   VolumeX,
+  LogOut,
 } from 'lucide-react';
 
 interface PublicHeaderProps {
@@ -29,7 +30,7 @@ interface PublicHeaderProps {
 
 export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
   const pathname = usePathname();
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { wallet, setIsModalOpen: openWalletModal } = useWeb3();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
@@ -187,13 +188,27 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
             </button>
 
             {isAuthenticated && user ? (
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] rounded-xl shadow-sm transition transform hover:-translate-y-0.5"
-              >
-                <LayoutDashboard className="w-3.5 h-3.5 mr-1.5" />
-                <span>Dashboard</span>
-              </Link>
+              <div className="flex items-center space-x-2">
+                <Link
+                  href="/dashboard"
+                  className="inline-flex items-center px-3.5 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] rounded-xl shadow-sm transition transform hover:-translate-y-0.5"
+                >
+                  <LayoutDashboard className="w-3.5 h-3.5 mr-1.5" />
+                  <span>Dashboard</span>
+                </Link>
+                <button
+                  type="button"
+                  onClick={async () => {
+                    soundFx.playClick();
+                    await logout();
+                  }}
+                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 hover:text-rose-600 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 transition shadow-sm"
+                  title="Sign out of current account"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  <span>Sign Out</span>
+                </button>
+              </div>
             ) : (
               <>
                 <Link
@@ -297,14 +312,28 @@ export function PublicHeader({ showSearch = true }: PublicHeaderProps) {
 
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col space-y-2">
               {isAuthenticated && user ? (
-                <Link
-                  href="/dashboard"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="w-full text-center py-2.5 px-4 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] rounded-xl shadow-sm flex items-center justify-center space-x-2"
-                >
-                  <LayoutDashboard className="w-4 h-4" />
-                  <span>Go to Dashboard</span>
-                </Link>
+                <div className="space-y-2">
+                  <Link
+                    href="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full text-center py-2.5 px-4 text-xs font-bold text-white bg-blue-600 hover:bg-blue-700 active:scale-[0.98] rounded-xl shadow-sm flex items-center justify-center space-x-2"
+                  >
+                    <LayoutDashboard className="w-4 h-4" />
+                    <span>Go to Dashboard</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      setMobileMenuOpen(false);
+                      soundFx.playClick();
+                      await logout();
+                    }}
+                    className="w-full text-center py-2 px-4 text-xs font-semibold text-rose-600 dark:text-rose-400 border border-slate-200 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 flex items-center justify-center space-x-1.5"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>Sign Out ({user.firstName || user.email})</span>
+                  </button>
+                </div>
               ) : (
                 <>
                   <Link
